@@ -1,7 +1,9 @@
 # WORLDSONG — Cloudflare setup
-Version 1.1 · 2026-12-01
+Version 1.2 · 2026-12-01
 
 Everything here happens in the Cloudflare dashboard, signed in as you, on free plans. The code is already in `tnvolman/worldsong` (private). About 15 minutes.
+
+**Status 2026-12-01:** steps 1–4 are done. The site is `https://worldsong-3jc.pages.dev`, locked to tnvolman@usa.com. worldsong.si is waiting on the .si registry (see the last section).
 
 ## 1. Create the Pages project from the private repo
 - [ ] Go to dash.cloudflare.com → **Workers & Pages** → **Create application**.

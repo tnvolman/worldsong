@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.3 · 2026-12-01
+Version 1.4 · 2026-12-01
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -69,4 +69,17 @@ Version 1.3 · 2026-12-01
 > worldsong will go on worldsong.si once it's complete
 
 **2026-12-01 · What that means.** Until then it stays on `worldsong.pages.dev` behind Access. A bare domain like `worldsong.si` only works on Pages if Cloudflare runs its DNS (the registrar's nameservers point to Cloudflare). A custom domain is not covered by the pages.dev Access lock, so attach it only when it is ready to be public, or give it its own Access application first. Anyone can register a .si domain; the registry checks the holder's details against official documents (NIS 2). The domain is the one part that isn't $0.
+
+## Cloudflare setup, done 2026-12-01
+
+**Michael's words, word for word:**
+> i want to put it on worldsong.si
+
+> i've already bout it
+
+- **Site:** Pages project `worldsong`, live at `https://worldsong-3jc.pages.dev` (Cloudflare added `-3jc` because the plain name was taken). Built from `main`, no build command, output `public`.
+- **GitHub:** the Cloudflare Workers and Pages app can see `tnvolman/worldsong` and `tnvolman/starhorn` only. Michael approved adding worldsong.
+- **Lock:** two Access applications, `worldsong production` (worldsong-3jc.pages.dev) and `worldsong - Cloudflare Pages` (every preview link), both allowing only `tnvolman@usa.com` with an emailed one-time code, 24-hour sessions.
+- **NASA key:** Michael typed it into the `NASA_API_KEY` secret himself; the site was redeployed. Checked live: all four relay feeds answer (6 asteroid passes today), no key in any answer, start screen says every layer is live.
+- **worldsong.si:** registered by Michael at Dynadot, now pointed at Cloudflare (`dell.ns.cloudflare.com`, `earl.ns.cloudflare.com`), added to Cloudflare on the Free plan. Waiting for the .si registry to publish it. When Cloudflare shows it active: lock it first (same email rule), then attach it to the Pages project. It stays locked until Michael says to make it public; his answer to "locked or public" didn't come through, so locked is the default.
 
