@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=public/app.js && esbuild src/day.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=public/day.js",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=public/app.js && esbuild src/day.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=public/day.js && node scripts/stamp.mjs",
     "data": "node scripts/build-data.mjs",
     "test": "node --test tests/*.test.mjs"
   },
