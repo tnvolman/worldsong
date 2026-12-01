@@ -100,12 +100,12 @@ test('relay refuses anything outside its allowlist', async () => {
   }
 });
 
-test('relay answers 502, not a crash, when NOAA is down', async () => {
+test('relay answers 424 (not a 5xx Cloudflare would replace), not a crash, when NOAA is down', async () => {
   const realFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response('down', { status: 503 });
   try {
     const res = await onRequestGet({ params: { source: 'solarwind' }, env: {}, request: new Request('https://worldsong.pages.dev/api/solarwind'), waitUntil() {} });
-    assert.equal(res.status, 502);
+    assert.equal(res.status, 424);
   } finally { globalThis.fetch = realFetch; }
 });
 
@@ -189,15 +189,15 @@ test('asteroids: the key goes only to NASA, never into the answer', async () => 
   assert.deepEqual([t, name, d, lunar, speed, haz], [1796100540000, '480883 (2001 YE4)', 284, 27.81, 11.58, true]);
 });
 
-test('asteroids: no key → 503 "no key"; NASA error → 502 without the URL', async () => {
+test('asteroids: no key → 424 "no key"; NASA error → 424 without the URL', async () => {
   const r1 = await onRequestGet({ params: { source: 'asteroids' }, env: {}, request: new Request('https://w.pages.dev/api/asteroids'), waitUntil() {} });
-  assert.equal(r1.status, 503);
+  assert.equal(r1.status, 424);
   assert.deepEqual(await r1.json(), { error: 'no key' });
   const realFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response('rate limited', { status: 429 });
   try {
     const r2 = await onRequestGet({ params: { source: 'asteroids' }, env: { NASA_API_KEY: 'k-123' }, request: new Request('https://w.pages.dev/api/asteroids'), waitUntil() {} });
-    assert.equal(r2.status, 502);
+    assert.equal(r2.status, 424);
     assert.ok(!(await r2.text()).includes('k-123'));
   } finally { globalThis.fetch = realFetch; }
 });

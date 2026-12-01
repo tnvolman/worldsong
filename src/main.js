@@ -43,7 +43,7 @@ class AsteroidSource {
       try {
         const r = await fetch('api/asteroids', { cache: 'no-store' });
         if (r.ok) j = await r.json();
-        else if (r.status === 503) { const e = await r.json().catch(() => null); noKey = !!(e && e.error === 'no key'); }
+        else { const e = await r.json().catch(() => null); noKey = !!(e && e.error === 'no key'); }
       } catch (e) { /* unreachable: status shows it */ }
       if (j && Array.isArray(j.approaches)) {
         this.list = j.approaches.map(a => ({ t: a[0], name: a[1], diameterM: a[2], missLunar: a[3], speedKms: a[4], hazardous: a[5], url: a[6], id: a[7] }));

@@ -8,12 +8,15 @@
 import { isDate, nextDay, SOURCES, OMNI_ID, FIRST, gfzUrl, parseGfz, pickOmniParams, omniDataUrl, parseHapiCsv, cadUrl, parseCad } from '../../src/history.js';
 
 const SWPC = 'https://services.swpc.noaa.gov';
+// Subrequest caching by status: keep good answers, never keep an upstream error
+// (a plain cacheTtl would cache a NASA outage page for as long as a good answer).
+export const cfCache = ttl => ({ cacheTtlByStatus: { '200-299': ttl, '404': 1, '500-599': 0 }, cacheEverything: true });
 const NASA = 'https://api.nasa.gov';
 const TTL = { solarwind: 60, kp: 300, aurora: 300, asteroids: 3600 };
 
 // Rows in NOAA's real-time files are flat JSON objects (no nesting), newest first.
 export async function headRows(url, wantActive, maxBytes, fetchImpl = fetch) {
-  const res = await fetchImpl(url, { cf: { cacheTtl: 30, cacheEverything: true } });
+  const res = await fetchImpl(url, { cf: cfCache(30) });
   if (!res.ok || !res.body) throw new Error(`upstream ${res.status}`);
   const reader = res.body.getReader();
   const dec = new TextDecoder();
@@ -61,7 +64,7 @@ export async function solarwind({ base, fetchImpl = fetch }) {
 }
 
 async function getJSON(url, ttl, fetchImpl) {
-  const r = await fetchImpl(url, { cf: { cacheTtl: ttl, cacheEverything: true } });
+  const r = await fetchImpl(url, { cf: cfCache(ttl) });
   if (!r.ok) throw new Error(`upstream ${r.status}`);
   return r.json();
 }
@@ -131,7 +134,7 @@ export function parseOvation(input) {
 }
 
 export async function aurora({ base, fetchImpl = fetch }) {
-  const r = await fetchImpl(`${base}/json/ovation_aurora_latest.json`, { cf: { cacheTtl: 240, cacheEverything: true } });
+  const r = await fetchImpl(`${base}/json/ovation_aurora_latest.json`, { cf: cfCache(240) });
   if (!r.ok) throw new Error(`upstream ${r.status}`);
   return parseOvation(new Uint8Array(await r.arrayBuffer()));
 }
@@ -141,7 +144,7 @@ export async function asteroids({ env, fetchImpl = fetch, now = Date.now() }) {
   if (!key) { const e = new Error('no key'); e.code = 'no_key'; throw e; }
   const day = ms => new Date(ms).toISOString().slice(0, 10);
   const url = `${(env && env.NASA_BASE) || NASA}/neo/rest/v1/feed?start_date=${day(now)}&end_date=${day(now + 86400000)}&api_key=${encodeURIComponent(key)}`;
-  const r = await fetchImpl(url, { cf: { cacheTtl: 3600, cacheEverything: true } });
+  const r = await fetchImpl(url, { cf: cfCache(3600) });
   if (!r.ok) throw new Error(`upstream ${r.status}`);   // never echo the URL: it holds the key
   const j = await r.json();
   const out = [];
@@ -185,7 +188,7 @@ export async function omni({ query, env, fetchImpl = fetch, now = Date.now() }) 
   const base = (env && env.HAPI_BASE) || SOURCES.hapi;
   const chosen = pickOmniParams(await getJSON(`${base}/info?id=${OMNI_ID}`, 2592000, fetchImpl));
   if (!chosen) throw new Error('no speed parameter');
-  const r = await fetchImpl(omniDataUrl(base, d, chosen), { cf: { cacheTtl: historyTtl(d, now), cacheEverything: true } });
+  const r = await fetchImpl(omniDataUrl(base, d, chosen), { cf: cfCache(historyTtl(d, now)) });
   if (!r.ok) throw new Error(`upstream ${r.status}`);
   return { date: d, fields: ['t', 'speed', 'density', 'bz', 'bt'], rows: parseHapiCsv(await r.text(), chosen), params: chosen.map(c => c.name), source: `NASA CDAWeb ${OMNI_ID} (hourly OMNI)` };
 }
@@ -238,8 +241,8 @@ export async function onRequestGet(context) {
     }
     return res;
   } catch (e) {
-    if (e && e.code === 'no_key') return json({ error: 'no key' }, 503);
+    if (e && e.code === 'no_key') return json({ error: 'no key' }, 424);
     if (e && e.code === 'bad_request') return json({ error: 'date out of range' }, 400);
-    return json({ error: 'upstream unavailable' }, 502);
+    return json({ error: 'upstream unavailable' }, 424);
   }
 }
