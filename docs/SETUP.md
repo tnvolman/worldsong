@@ -1,5 +1,5 @@
 # WORLDSONG — Cloudflare setup
-Version 1.0 · 2026-12-01
+Version 1.1 · 2026-12-01
 
 Everything here happens in the Cloudflare dashboard, signed in as you, on free plans. The code is already in `tnvolman/worldsong` (private). About 15 minutes.
 
@@ -63,3 +63,11 @@ The Wikipedia layer streams about 150 MB an hour while you can hear it. On cellu
 | The site opens without a sign-in page | Redo step 2; the `*` must be gone from the hostname |
 | Asteroids: needs key | Step 3, then redeploy |
 | Solar wind or Aurora: down | NOAA is briefly offline; the chip clears on its own |
+
+## Later: moving to worldsong.si
+Only when Worldsong is complete and ready to be public.
+- [ ] Register `worldsong.si` at any .si registrar. Not free (roughly $12–25 a year). Use your details exactly as on your ID; the .si registry checks them.
+- [ ] In Cloudflare: **Add a domain** → `worldsong.si` → **Free** plan. At your registrar, replace the nameservers with the two Cloudflare shows you.
+- [ ] In the Pages project: **Custom domains** → **Set up a custom domain** → `worldsong.si`. Cloudflare adds the DNS record and certificate.
+- [ ] Access: to make it public, there is nothing more to do (keep or drop the pages.dev lock). To keep it private a while longer, add an Access application for `worldsong.si` before attaching it, because the pages.dev lock doesn't cover it.
+

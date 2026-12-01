@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.2 · 2026-12-01
+Version 1.3 · 2026-12-01
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -62,4 +62,11 @@ Version 1.2 · 2026-12-01
 **2026-12-01 · Levels with all eight layers.** Worst case measured offline: storm pad, full aurora, Wikipedia at its cap with large edits, and a 900 m asteroid at 0.3 lunar distances landing on top of an M6.8 gong. A stacked gong pushed the peak to −0.24 dBFS, so the asteroid level went from 0.75 to 0.6 and the final trim from 0.85 to 0.78. Result: peak −1.28 dBFS, RMS −20.0 dBFS; drone bed alone −23.6 dBFS RMS.
 
 **2026-12-01 · The start screen names what isn't live.** Instead of one generic line, it lists each layer that is stale, down or waiting for a key ("The asteroids: needs key. Everything else is live.").
+
+## Hosting later
+
+**2026-12-01 · Michael's words, word for word:**
+> worldsong will go on worldsong.si once it's complete
+
+**2026-12-01 · What that means.** Until then it stays on `worldsong.pages.dev` behind Access. A bare domain like `worldsong.si` only works on Pages if Cloudflare runs its DNS (the registrar's nameservers point to Cloudflare). A custom domain is not covered by the pages.dev Access lock, so attach it only when it is ready to be public, or give it its own Access application first. Anyone can register a .si domain; the registry checks the holder's details against official documents (NIS 2). The domain is the one part that isn't $0.
 
