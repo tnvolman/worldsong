@@ -5,7 +5,7 @@
 // - NOAA OVATION aurora (~0.9 MB) is scanned with a hand-rolled integer parser.
 // - NASA NeoWs is read with the NASA_API_KEY secret, which never leaves the server.
 
-import { isDate, nextDay, SOURCES, OMNI_ID, FIRST, gfzUrl, parseGfz, pickOmniParams, omniDataUrl, parseHapiCsv, cadUrl, parseCad } from '../../src/history.js';
+import { isDate, nextDay, SOURCES, OMNI_ID, FIRST, gfzUrl, parseGfz, pickOmniParams, omniDataUrl, parseHapiCsv, hapiStatus, cadUrl, parseCad } from '../../src/history.js';
 
 const SWPC = 'https://services.swpc.noaa.gov';
 // Subrequest caching by status: keep good answers, never keep an upstream error
@@ -186,11 +186,19 @@ export async function kphist({ query, env, fetchImpl = fetch, now = Date.now() }
 export async function omni({ query, env, fetchImpl = fetch, now = Date.now() }) {
   const d = needDate(query, FIRST.omni, now);
   const base = (env && env.HAPI_BASE) || SOURCES.hapi;
-  const chosen = pickOmniParams(await getJSON(`${base}/info?id=${OMNI_ID}`, 2592000, fetchImpl));
+  // No edge caching of these two calls: CDAWeb sends its errors with HTTP 200.
+  // The relay's own cache keeps the finished answer instead.
+  const ri = await fetchImpl(`${base}/info?id=${OMNI_ID}`);
+  if (!ri.ok) throw new Error(`upstream ${ri.status}`);
+  const chosen = pickOmniParams(await ri.json());
   if (!chosen) throw new Error('no speed parameter');
-  const r = await fetchImpl(omniDataUrl(base, d, chosen), { cf: cfCache(historyTtl(d, now)) });
+  const r = await fetchImpl(omniDataUrl(base, d, chosen));
   if (!r.ok) throw new Error(`upstream ${r.status}`);
-  return { date: d, fields: ['t', 'speed', 'density', 'bz', 'bt'], rows: parseHapiCsv(await r.text(), chosen), params: chosen.map(c => c.name), source: `NASA CDAWeb ${OMNI_ID} (hourly OMNI)` };
+  const text = await r.text(), code = hapiStatus(text);
+  if (code !== 1200 && code !== 1201) throw new Error(`hapi ${code}`);
+  const rows = code === 1201 ? [] : parseHapiCsv(text, chosen);
+  // OMNI runs weeks behind; an empty day may fill in later, so keep it only a day.
+  return { date: d, fields: ['t', 'speed', 'density', 'bz', 'bt'], rows, params: chosen.map(c => c.name), source: `NASA CDAWeb ${OMNI_ID} (hourly OMNI)`, ...(rows.length ? {} : { cacheFor: 86400 }) };
 }
 
 export async function cad({ query, env, fetchImpl = fetch, now = Date.now() }) {
@@ -232,6 +240,7 @@ export async function onRequestGet(context) {
   }
   try {
     const body = await handler({ base: (env && env.SWPC_BASE) || SWPC, env, query, fetchImpl: fetch, now });
+    if (body.cacheFor) { ttl = Math.min(ttl, body.cacheFor); delete body.cacheFor; }
     body.relayedAt = now;
     const res = json(body, 200, ttl);
     if (cache) {

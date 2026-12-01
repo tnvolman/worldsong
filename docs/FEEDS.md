@@ -1,5 +1,5 @@
 # WORLDSONG — Feed check
-Version 1.3 · 2026-12-01
+Version 1.4 · 2026-12-01
 
 Checked on the night of Nov 30 to Dec 1, 2026, with cross-origin `fetch()` calls from a page on `https://earthquake.usgs.gov` (a real browser, so CORS was actually enforced). "CORS yes" means the browser let the response through.
 
@@ -51,7 +51,7 @@ The whole relay was run locally under wrangler (Cloudflare's runtime) against fi
 |---|---|---|---|---|
 | USGS FDSN event `fdsnws/event/1/query?format=geojson` | earthquakes for any date | yes | GeoJSON, same as the live feed | 1969-07-20 has 7 events of M2.5+ |
 | GFZ Kp `kp.gfz.de/app/json/?start&end&index=Kp` | Kp from 1932 | no → relay `/api/kphist` | `{Kp:[…], datetime:[…], status:[…]}` | CC BY 4.0 |
-| NASA CDAWeb HAPI `OMNI2_H0_MRG1HR` | solar wind from late 1963 | no → relay `/api/omni` | `/info` lists parameters; `/data` CSV | cdaweb.gsfc.nasa.gov didn't answer during the check; names are read from `/info` at run time |
+| NASA CDAWeb HAPI `OMNI2_H0_MRG1HR` | solar wind from late 1963 | no → relay `/api/omni` | `/info` lists parameters; `/data` CSV | HAPI **2.0**: use `time.min`/`time.max` (it refuses `start`/`stop`), and list parameters in `/info` order (else error 1411). Errors arrive as HTTP 200 with a JSON status in the body, so the relay reads the body and doesn't edge-cache these calls. Fill values: `9999.0` speed, `999.9` others. Data ended 2026-11-25 at the check (plasma about a week behind, magnetic field about five weeks); an empty day is kept only a day. |
 | JPL SBDB close approaches `ssd-api.jpl.nasa.gov/cad.api` | asteroids, any date, no key | no → relay `/api/cad` | `{fields:[des, …, cd, dist, v_rel, h, diameter, fullname], data:[…]}` | `cd` like `2026-Dec-01 18:05`; `dist` in au |
 | EarthScope FDSN station `service.earthscope.org/fdsnws/station/1/query` | nearest seismometer | yes | pipe-separated text | IU, II, CU, IC networks, BHZ |
 | EarthScope FDSN dataselect `…/fdsnws/dataselect/1/query` | seismograms | yes | miniSEED 2, Steim-2, 512-byte records | the old IRIS `irisws/timeseries` answers "This service has been retired" |

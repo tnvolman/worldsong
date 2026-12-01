@@ -71,10 +71,21 @@ export function pickOmniParams(info) {
     ['bt', find('ABS_B1800', 'F1800', 'ABS_B', 'F')],
   ].filter(([, p]) => p);
   if (!roles.some(([r]) => r === 'speed')) return null;
-  return roles.map(([role, p]) => ({ role, name: p.name, fill: p.fill == null ? null : Number(p.fill) }));
+  // HAPI wants the parameters in the order /info lists them, and sends the columns in that order.
+  return roles
+    .map(([role, p]) => ({ at: ps.indexOf(p), role, name: p.name, fill: p.fill == null ? null : Number(p.fill) }))
+    .sort((a, b) => a.at - b.at)
+    .map(({ at, ...c }) => c);
 }
+// CDAWeb speaks HAPI 2.0: time.min / time.max (HAPI 3 servers still accept these names).
 export function omniDataUrl(base, date, chosen) {
-  return `${base}/data?id=${OMNI_ID}&parameters=${chosen.map(c => c.name).join(',')}&start=${date}T00:00:00Z&stop=${nextDay(date)}T00:00:00Z&format=csv`;
+  return `${base}/data?id=${OMNI_ID}&parameters=${chosen.map(c => c.name).join(',')}&time.min=${date}T00:00:00Z&time.max=${nextDay(date)}T00:00:00Z`;
+}
+// CDAWeb reports HAPI errors with HTTP 200 and a JSON status in the body.
+// 1200 = OK, 1201 = OK but no data for that time range.
+export function hapiStatus(text) {
+  const m = /"code"\s*:\s*(\d{4})/.exec(String(text || '').slice(0, 4000));
+  return m ? Number(m[1]) : 1200;
 }
 // CSV rows: time, then the chosen parameters in order. Fill values become null.
 export function parseHapiCsv(text, chosen) {

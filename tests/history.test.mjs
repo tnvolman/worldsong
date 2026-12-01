@@ -32,11 +32,22 @@ test('GFZ Kp (real response shape)', () => {
 test('OMNI via HAPI: parameters picked from /info, fills dropped', () => {
   const info = { parameters: [{ name: 'Time' }, { name: 'ABS_B1800', fill: '999.9' }, { name: 'BZ_GSM1800', fill: '999.9' }, { name: 'N1800', fill: '999.9' }, { name: 'V1800', fill: '9999.' }] };
   const chosen = H.pickOmniParams(info);
-  assert.deepEqual(chosen.map(c => c.name), ['V1800', 'N1800', 'BZ_GSM1800', 'ABS_B1800']);
-  assert.match(H.omniDataUrl('https://x/hapi', '1969-07-20', chosen), /parameters=V1800,N1800,BZ_GSM1800,ABS_B1800&start=1969-07-20T00:00:00Z&stop=1969-07-21T00:00:00Z/);
-  const rows = H.parseHapiCsv('1969-07-20T00:30:00.000Z,410,999.9,-2.5,5\n1969-07-20T01:30:00.000Z,9999.,4,1,5\n', chosen);
+  // Same order as /info (HAPI refuses any other order with error 1411).
+  assert.deepEqual(chosen.map(c => c.name), ['ABS_B1800', 'BZ_GSM1800', 'N1800', 'V1800']);
+  assert.deepEqual(chosen.map(c => c.role), ['bt', 'bz', 'density', 'speed']);
+  const url = H.omniDataUrl('https://x/hapi', '1969-07-20', chosen);
+  assert.match(url, /parameters=ABS_B1800,BZ_GSM1800,N1800,V1800&time\.min=1969-07-20T00:00:00Z&time\.max=1969-07-21T00:00:00Z$/);
+  assert.ok(!/[?&](start|stop|format)=/.test(url));
+  const rows = H.parseHapiCsv('1969-07-20T00:30:00.000Z,5,-2.5,999.9,410\n1969-07-20T01:30:00.000Z,5,1,4,9999.\n', chosen);
   assert.deepEqual(rows, [[Date.parse('1969-07-20T00:30:00Z'), 410, null, -2.5, 5]]);
   assert.equal(H.pickOmniParams({ parameters: [{ name: 'N1800' }] }), null);
+});
+
+test('HAPI status in the body (CDAWeb sends errors with HTTP 200)', () => {
+  assert.equal(H.hapiStatus(',\n"status": {"code": 1411, "message": "HAPI error 1411: Parameter out of order"}\n}\n'), 1411);
+  assert.equal(H.hapiStatus('{"HAPI": "2.0", "status": {"code": 1201, "message": "OK - no data for time range"}}'), 1201);
+  assert.equal(H.hapiStatus('2003-10-29T00:30:00.000Z,5,-2.5,4,410\n'), 1200);
+  assert.equal(H.hapiStatus(''), 1200);
 });
 
 test('JPL close approaches (real response shape)', () => {

@@ -227,6 +227,38 @@ test('Time Machine endpoints: Kp, OMNI and close approaches for one date', async
   assert.equal(historyTtl('2026-11-30', now), 3600);
 });
 
+test('OMNI: HAPI errors sent with HTTP 200 fail; an empty day is kept only a day', async () => {
+  const now = Date.parse('2026-12-01T12:00:00Z');
+  const info = { parameters: [{ name: 'Time' }, { name: 'N1800', fill: '999.9' }, { name: 'V1800', fill: '9999.' }] };
+  const asked = [];
+  const order = await omni({ query: q('2003-10-29'), now, fetchImpl: async url => {
+    asked.push(url);
+    return new Response(url.includes('/info?') ? JSON.stringify(info) : '2003-10-29T00:30:00.000Z,4.2,1100\n', { status: 200 });
+  } });
+  assert.match(asked[1], /parameters=N1800,V1800&time\.min=2003-10-29T00:00:00Z&time\.max=2003-10-30T00:00:00Z/);
+  assert.deepEqual(order.rows, [[Date.parse('2003-10-29T00:30:00Z'), 1100, 4.2, null, null]]);
+  assert.equal(order.cacheFor, undefined);
+  const bad = ',\n"status": {"code": 1411, "message": "HAPI error 1411: Parameter out of order"}\n}\n';
+  await assert.rejects(() => omni({ query: q('2003-10-29'), now, fetchImpl: stub({ '/info?': info, '/data?': bad }) }), /hapi 1411/);
+  const none = await omni({ query: q('2026-11-20'), now, fetchImpl: stub({ '/info?': info, '/data?': '{"HAPI":"2.0","status":{"code":1201,"message":"OK - no data for time range"}}' }) });
+  assert.deepEqual(none.rows, []);
+  assert.equal(none.cacheFor, 86400);
+
+  const realFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = stub({ '/info?': info, '/data?': bad });
+    const r1 = await onRequestGet({ params: { source: 'omni' }, env: {}, request: new Request('https://x/api/omni?date=2003-10-29'), waitUntil() {} });
+    assert.equal(r1.status, 424);
+    globalThis.fetch = stub({ '/info?': info, '/data?': '{"HAPI":"2.0","status":{"code":1201,"message":"OK - no data for time range"}}' });
+    const r2 = await onRequestGet({ params: { source: 'omni' }, env: {}, request: new Request('https://x/api/omni?date=2026-11-01'), waitUntil() {} });
+    assert.equal(r2.status, 200);
+    assert.equal(r2.headers.get('cache-control'), 'private, max-age=43200');
+    const b2 = await r2.json();
+    assert.deepEqual(b2.rows, []);
+    assert.equal(b2.cacheFor, undefined);
+  } finally { globalThis.fetch = realFetch; }
+});
+
 test('relay answers 400 for a malformed date', async () => {
   const res = await onRequestGet({ params: { source: 'kphist' }, env: {}, request: new Request('https://x/api/kphist?date=1969-7-20'), waitUntil() {} });
   assert.equal(res.status, 400);
