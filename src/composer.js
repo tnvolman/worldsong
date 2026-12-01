@@ -92,6 +92,8 @@ export function solarPad(w, key) {
 // "279 km ESE of Attu Station, Alaska" → "near Attu Station, Alaska"
 export function nearPlace(place) {
   const p = (place || 'an unnamed place').trim();
+  // USGS renames the famous ones: "2011 Great Tohoku Earthquake, Japan".
+  if (/^\d{4}\s.*\bearthquake/i.test(p)) return `— the ${p}`;
   const m = /^\d+\s*km\s+[NSEW]{1,3}\s+of\s+(.+)$/.exec(p);
   if (m) return `near ${m[1]}`;
   if (/^(north|south|east|west|northeast|northwest|southeast|southwest)\s+of\b|^(off|near) the\b/i.test(p)) return p;

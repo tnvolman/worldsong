@@ -153,6 +153,7 @@ test('places read naturally in the Now line', () => {
   assert.equal(C.nearPlace('northern Mid-Atlantic Ridge'), 'in the northern Mid-Atlantic Ridge');
   assert.equal(C.nearPlace('south of the Fiji Islands'), 'south of the Fiji Islands');
   assert.equal(C.nearPlace('off the coast of Oregon'), 'off the coast of Oregon');
+  assert.equal(C.nearPlace('2011 Great Tohoku Earthquake, Japan'), '— the 2011 Great Tohoku Earthquake, Japan');
 });
 
 test('Wikipedia filter keeps human edits on Wikipedias only', () => {
