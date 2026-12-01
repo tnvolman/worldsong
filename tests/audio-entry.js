@@ -26,8 +26,10 @@ window.__renderTest = async () => {
     for (let t = 0.3; t < 20; t += 0.7) p.playQuake(C.quakeNote({ id: 't' + t, mag: 1.2, depth: 5 }, key), { pan: -0.5, gain: 1 }, t);
     [0.2, 5.5, 11, 16.5].forEach(t => p.playIss(C.issNote(30, key), sp, t));
     p.chime(C.issChime('sunrise', key), sp, 9);
+    // a geomagnetic storm: fast, dense wind with a strongly southward field
+    p.setPad(C.solarPad({ speed: 850, density: 30, bz: -15 }, C.keyFromMoonPhase(260, 'storm')), 2);
   });
   const quiet = await renderOffline(8, key, voice, () => {});
-  const q = stats(quiet);
-  return { busy: stats(busy), droneOnly: q };
+  const calmPad = await renderOffline(10, key, voice, p => p.setPad(C.solarPad({ speed: 330, density: 1, bz: 2 }, key), 1));
+  return { busy: stats(busy), droneOnly: stats(quiet), droneWithCalmPad: stats(calmPad) };
 };

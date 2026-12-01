@@ -2,9 +2,9 @@
 import * as Tone from 'tone';
 import { mtof, mulberry32 } from './composer.js';
 
-export const LAYERS = ['dawn', 'quake', 'iss', 'moon'];
-const LEVELS = { dawn: 0.6, quake: 0.85, iss: 0.42, moon: 0.17 };
-const SENDS = { dawn: 0.5, quake: 0.55, iss: 0.6, moon: 0.22 };
+export const LAYERS = ['dawn', 'quake', 'iss', 'moon', 'solarwind'];
+const LEVELS = { dawn: 0.6, quake: 0.85, iss: 0.42, moon: 0.17, solarwind: 0.24 };
+const SENDS = { dawn: 0.5, quake: 0.55, iss: 0.6, moon: 0.22, solarwind: 0.35 };
 
 // Seeded impulse response: a dark 4 s hall. Tone.Reverb uses random noise; this doesn't.
 function makeImpulse(raw, seconds = 4.2, seed = 0x5eed) {
@@ -46,7 +46,8 @@ export class Performer {
   constructor() {
     this.started = false;
     this.built = false;
-    this.muted = { dawn: false, quake: false, iss: false, moon: false };
+    this.muted = Object.fromEntries(LAYERS.map(k => [k, false]));
+    this.gains = Object.fromEntries(LAYERS.map(k => [k, LEVELS[k]]));
   }
 
   // Must be called straight from the tap handler (iOS needs the gesture).
@@ -67,7 +68,7 @@ export class Performer {
 
     this.bus = {};
     for (const k of LAYERS) {
-      const g = new Tone.Gain(this.muted[k] ? 0 : LEVELS[k]);
+      const g = new Tone.Gain(this.muted[k] ? 0 : this.gains[k]);
       g.connect(this.out);
       const s = new Tone.Gain(SENDS[k]);
       g.connect(s);
@@ -141,11 +142,26 @@ export class Performer {
     this.moonSawGain = new Tone.Gain(0);
     this.moonSaw.chain(this.moonSawFilter, this.moonSawGain, this.moonBreath);
 
+    // Solar wind: a slow pad. Brightness, thickness and tension follow the real wind.
+    this.padFilter = new Tone.Filter({ type: 'lowpass', frequency: 600, Q: 0.7, rolloff: -24 });
+    this.padTrem = new Tone.Tremolo({ frequency: 0.25, depth: 0, spread: 0 });
+    this.padOut = new Tone.Gain(0);
+    this.padFilter.chain(this.padTrem, this.padOut, this.bus.solarwind);
+    this.padVoices = [0, 1, 2, 3, 4].map(() => {
+      const o = new Tone.FatOscillator({ type: 'sawtooth', count: 3, spread: 14, frequency: 130 });
+      const g = new Tone.Gain(0);
+      o.connect(g);
+      g.connect(this.padFilter);
+      return { o, g };
+    });
+
     this.built = true;
     this.setKey(key, moon, 0);
   }
 
   startSources() {
+    this.padVoices.forEach(v => v.o.start());
+    this.padTrem.start();
     this.dawnOscs.forEach(o => o.start());
     this.moonPartials.forEach(p => p.o.start());
     this.moonSaw.start();
@@ -183,9 +199,34 @@ export class Performer {
     this.dawnToneGain.gain.rampTo(0.015 + level * 0.085, 3);
   }
 
-  setMuted(layer, muted) {
-    this.muted[layer] = muted;
-    if (this.built) this.bus[layer].gain.rampTo(muted ? 0 : LEVELS[layer], 0.4);
+  // mix: { layer: { vol 0..1, mute, solo } }. Any solo silences every layer that isn't soloed.
+  setMix(mix) {
+    const anySolo = LAYERS.some(k => mix[k] && mix[k].solo);
+    for (const k of LAYERS) {
+      const m = mix[k] || { vol: 1 };
+      const on = anySolo ? !!m.solo : !m.mute;
+      this.muted[k] = !on;
+      this.gains[k] = LEVELS[k] * (m.vol ?? 1);
+      if (this.built) this.bus[k].gain.rampTo(on ? this.gains[k] : 0, 0.25);
+    }
+  }
+
+  // pad: from composer.solarPad(); null = no data (fade out).
+  setPad(pad, rampSec = 20) {
+    if (!this.built) return;
+    const t = Tone.now();
+    if (!pad) { this.padOut.gain.rampTo(0, 6, t); return; }
+    this.padOut.gain.rampTo(1, rampSec, t);
+    this.padFilter.frequency.rampTo(pad.cutoff, rampSec, t);
+    const vs = [...pad.voices, pad.tensionVoice];
+    vs.forEach((v, i) => {
+      const pv = this.padVoices[i];
+      pv.o.frequency.rampTo(mtof(v.midi), Math.min(rampSec, 8), t);
+      pv.g.gain.rampTo(v.gain, rampSec, t);
+      pv.o.spread = pad.spread;
+    });
+    this.padTrem.depth.rampTo(0.15 + 0.45 * pad.wobble, rampSec, t);
+    this.padTrem.frequency.rampTo(0.2 + 1.2 * pad.wobble, rampSec, t);
   }
 
   playDawn(note, sp, time) {
@@ -249,6 +290,7 @@ export async function renderOffline(seconds, key, moon, script) {
     p.out.gain.value = 1.25;
     p.started = true;
     p.setDawnLevel(0.8);
+    p.setMix({});
     script(p);
   }, seconds, 2);
   return buf.toArray();

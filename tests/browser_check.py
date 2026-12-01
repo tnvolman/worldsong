@@ -29,7 +29,7 @@ def run(page_url, viewport, name, mode):
         logs, errors = [], []
         page.on('console', lambda m: logs.append(f'{m.type}: {m.text}'))
         page.on('pageerror', lambda e: errors.append(str(e)))
-        if mode == 'live':
+        if mode in ('live', 'hosted'):
             # Pretend the live feeds answer, with the captured snapshot reshaped as USGS GeoJSON.
             snap = json.load(open(os.path.join(ROOT, 'data', 'quakes.json')))
             now_ms = int(time.time() * 1000)
@@ -58,20 +58,34 @@ def run(page_url, viewport, name, mode):
             const buf = new Float32Array(an.fftSize);
             window.__meter = setInterval(() => { an.getFloatTimeDomainData(buf); for (const v of buf) { const a = Math.abs(v); if (a > window.__peak) window.__peak = a; window.__sum += v*v; window.__n++; } }, 50); }""")
         page.wait_for_timeout(9000 if mode == 'live' else 7000)
-        if mode == 'live':
+        if mode in ('live', 'hosted'):
             # force a poll so the test arrival plays
             page.evaluate("() => { window.__worldsong.ctx.quakes.lastPoll = 0; }")
             page.wait_for_timeout(4000)
         out['audio'] = page.evaluate("() => ({ state: window.__worldsong.perf.trim.context.state, peakDb: +(20*Math.log10(window.__peak||1e-9)).toFixed(1), rmsDb: +(20*Math.log10(Math.sqrt(window.__sum/Math.max(1,window.__n))||1e-9)).toFixed(1) })")
         out['state'] = page.evaluate("""() => { const c = window.__worldsong.ctx; return { quakes: c.quakes.mode, quakeEvents: c.quakes.events.length, cursor: c.quakes.cursor, iss: c.iss.mode, key: c.key.name,
-            chips: [...document.querySelectorAll('.chip')].map(x => x.innerText.replace(/\\n/g,' ')), ticker: document.getElementById('ticker').innerText,
+            chips: [...document.querySelectorAll('.chip')].map(x => x.innerText.replace(/\\n/g,' ')), nowLine: document.getElementById('now').innerText,
             logCount: document.getElementById('events').children.length, firstLogs: [...document.querySelectorAll('#events li b')].slice(0,6).map(b => b.textContent),
-            rings: window.__worldsong.globe ? window.__worldsong.globe.rings.length : -1, noglobe: document.body.classList.contains('noglobe') } }""")
+            rings: window.__worldsong.globe ? window.__worldsong.globe.rings.length : -1, noglobe: document.body.classList.contains('noglobe'),
+            sun: { mode: c.sun.mode, kp: c.sun.kp, mood: c.mood, wind: c.sun.wind, pad: c.pad ? { cutoff: Math.round(c.pad.cutoff), tension: c.pad.tension } : null } } }""")
         page.screenshot(path=os.path.join(SHOTS, f'{name}-2-playing.png'))
+        out['now'] = page.inner_text('#now')
+        out['key'] = page.inner_text('#keyname') + ' | ' + page.inner_text('#keywhy')
         page.click('#logbtn')
         page.wait_for_timeout(600)
         page.screenshot(path=os.path.join(SHOTS, f'{name}-3-log.png'))
         page.click('#closelog')
+        # mixer: solo quakes, then check what the performer will play
+        page.click('#mixbtn')
+        page.wait_for_timeout(400)
+        page.click('#solo-quake')
+        page.fill('#vol-dawn', '40')
+        page.dispatch_event('#vol-dawn', 'input')
+        page.wait_for_timeout(400)
+        page.screenshot(path=os.path.join(SHOTS, f'{name}-4-mixer.png'))
+        out['mix'] = page.evaluate("() => ({ muted: window.__worldsong.perf.muted, dawnGain: +window.__worldsong.perf.gains.dawn.toFixed(3), stored: localStorage.getItem('worldsong.mix.v1') })")
+        page.click('#mixreset')
+        page.click('#closemix')
         # layout: nothing wider than the viewport
         out['overflowX'] = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
         out['errors'] = errors
@@ -83,5 +97,5 @@ if __name__ == '__main__':
     httpd = serve(8765)
     results = []
     results.append(run('http://127.0.0.1:8765/public/index.html', {'width': 390, 'height': 844}, 'phone-viewer', 'blocked'))
-    results.append(run('http://127.0.0.1:8765/public/index.html', {'width': 1280, 'height': 800}, 'desktop-live', 'live'))
+    results.append(run('http://127.0.0.1:8788/', {'width': 1280, 'height': 800}, 'desktop-hosted', 'hosted'))
     print(json.dumps(results, indent=1, ensure_ascii=False))

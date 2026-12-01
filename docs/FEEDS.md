@@ -1,5 +1,5 @@
-# WORLDSONG — Feed check (Phase 0)
-Version 1.0 · 2026-12-01
+# WORLDSONG — Feed check
+Version 1.1 · 2026-12-01
 
 Checked on the night of Nov 30 to Dec 1, 2026, with cross-origin `fetch()` calls from a page on `https://earthquake.usgs.gov` (a real browser, so CORS was actually enforced). "CORS yes" means the browser let the response through.
 
@@ -21,3 +21,15 @@ Artifact pages on claude.ai may only fetch their own files. In that viewer WORLD
 - `public/data/iss.json` — CelesTrak OMM + TLE, epoch 2026-11-30 16:25:26 UTC (TLE checksums verified).
 
 Hosted anywhere else (Vercel, Netlify, GitHub Pages), the same files go live automatically: the page tries each live feed first.
+
+## Phase 2 check — 2026-12-01 ~05:53 UTC (browser, same method)
+
+| File | Size | Rows | Order | Notes |
+|---|---|---|---|---|
+| `json/rtsw/rtsw_wind_1m.json` | 2.92 MB | 3,953 | newest first | ~24 h; SOLAR1 `active: true` (1,436 rows), ACE and IMAP inactive |
+| `json/rtsw/rtsw_mag_1m.json` | 1.65 MB | 3,920 | newest first | same spacecraft; IMAP rows stamped at :02 s |
+| `json/planetary_k_index_1m.json` | 28 KB | 358 | oldest first | `estimated_kp`, `kp`, `kp_index`, `time_tag` |
+| `products/noaa-planetary-k-index.json` | 4 KB | 57 | oldest first | 3-hourly `Kp` |
+| `products/summary/solar-wind-speed.json` / `-mag-field.json` | ~60 B | 1 | — | latest rounded values only, no density; not used |
+
+The relay was run locally under wrangler 4.169.1 (Cloudflare's runtime) against NOAA-format files: 2.7 MB in, 3.2 KB out.

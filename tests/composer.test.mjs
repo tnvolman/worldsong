@@ -98,3 +98,59 @@ test('ISS sees about one sunrise per orbit', async () => {
 test('event spacing keeps swarms musical', () => {
   assert.deepEqual(C.spaceEvents([0, 100, 200, 5000], 1200), [0, 1200, 2400, 5000]);
 });
+
+test('the Sun picks the mood from Kp, with hysteresis at the edges', () => {
+  assert.equal(C.moodFromKp(0.4), 'calm');
+  assert.equal(C.moodFromKp(2.99), 'calm');
+  assert.equal(C.moodFromKp(3), 'unsettled');
+  assert.equal(C.moodFromKp(4.9), 'unsettled');
+  assert.equal(C.moodFromKp(5), 'storm');
+  assert.equal(C.moodFromKp(4.6, 'storm'), 'storm');      // stays stormy until it really drops
+  assert.equal(C.moodFromKp(4.4, 'storm'), 'unsettled');
+  assert.equal(C.moodFromKp(2.7, 'unsettled'), 'unsettled');
+  assert.equal(C.moodFromKp(2.5, 'unsettled'), 'calm');
+  assert.equal(C.moodFromKp(NaN, 'storm'), 'storm');       // no data: keep the mood
+});
+
+test('every mood keeps every note in its scale', () => {
+  for (const mood of Object.keys(C.MOODS)) {
+    for (let p = 0; p < 360; p += 30) {
+      const k = C.keyFromMoonPhase(p + 1, mood);
+      assert.equal(k.mode, mood);
+      for (let d = -5; d < 12; d++) {
+        const pc = ((C.degreeToMidi(k, d, 60) - k.rootPc) % 12 + 12) % 12;
+        assert.ok(C.MOODS[mood].scale.includes(pc));
+      }
+    }
+  }
+  assert.equal(C.keyFromMoonPhase(10, 'nonsense').mode, 'calm');
+});
+
+test('Kp now = mean of the last 30 one-minute estimates', () => {
+  const est = Array.from({ length: 60 }, (_, i) => [i, i < 30 ? 9 : 2]);
+  assert.equal(C.kpNow(est, null), 2);
+  assert.equal(C.kpNow([], [0, 4.33]), 4.33);
+  assert.equal(C.kpNow(null, null), null);
+});
+
+test('solar wind maps to the pad within range', () => {
+  const key = C.keyFromMoonPhase(250, 'calm');
+  const slow = C.solarPad({ speed: 300, density: 1, bz: 3 }, key);
+  const storm = C.solarPad({ speed: 850, density: 30, bz: -15 }, C.keyFromMoonPhase(250, 'storm'));
+  assert.ok(slow.cutoff >= 420 && slow.cutoff < 650, `slow cutoff ${slow.cutoff}`);
+  assert.ok(storm.cutoff > 3000 && storm.cutoff <= 420 * 2 ** 3 + 1);
+  assert.equal(slow.tension, 0);
+  assert.equal(storm.tension, 1);
+  assert.ok(storm.voices[2].gain > slow.voices[2].gain);
+  const median = C.windNow([[5, 300, 1, -2, 4], [4, 900, 1, -2, 4], [3, 310, 2, -1, 4], [2, 320, 1, 0, 4], [1, 305, 1, -3, 4]]);
+  assert.equal(median.speed, 310);   // one spike doesn't move the pad
+  assert.equal(median.t, 5);
+});
+
+test('places read naturally in the Now line', () => {
+  assert.equal(C.nearPlace('279 km ESE of Attu Station, Alaska'), 'near Attu Station, Alaska');
+  assert.equal(C.nearPlace('Kermadec Islands region'), 'in Kermadec Islands');
+  assert.equal(C.nearPlace('northern Mid-Atlantic Ridge'), 'in the northern Mid-Atlantic Ridge');
+  assert.equal(C.nearPlace('south of the Fiji Islands'), 'south of the Fiji Islands');
+  assert.equal(C.nearPlace('off the coast of Oregon'), 'off the coast of Oregon');
+});

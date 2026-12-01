@@ -3,3 +3,5 @@ tests/shots/
 tests/audio-test.js
 __pycache__/
 .DS_Store
+.wrangler/
+.dev.vars

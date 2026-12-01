@@ -31,12 +31,13 @@ const GLOBE_F = `uniform vec3 uSun; varying vec3 vN; ${TERM}
 
 const ATMO_V = `varying vec3 vNv; varying vec3 vPw; varying vec3 vN;
   void main(){ vNv = normalize(normalMatrix * normal); vN = normalize(position); vPw = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
-const ATMO_F = `uniform vec3 uSun; varying vec3 vNv; varying vec3 vPw; varying vec3 vN;
+const ATMO_F = `uniform vec3 uSun; uniform float uWind; uniform float uTension; varying vec3 vNv; varying vec3 vPw; varying vec3 vN;
   void main(){
     vec3 v = normalize((viewMatrix * vec4(vPw - cameraPosition, 0.0)).xyz);
-    float i = pow(max(0.0, 0.1 + dot(vNv, v)), 3.2);
+    float i = pow(max(0.0, 0.1 + dot(vNv, v)), 3.2) * (0.8 + 0.55 * uWind);
     float lit = 0.3 + 0.7 * smoothstep(-0.35, 0.4, dot(vN, uSun));
-    gl_FragColor = vec4(vec3(0.33, 0.55, 1.0) * i * lit, 1.0);
+    vec3 c = mix(vec3(0.33, 0.55, 1.0), vec3(0.6, 0.44, 1.0), uTension * 0.65);
+    gl_FragColor = vec4(c * i * lit, 1.0);
   }`;
 
 const COAST_V = `uniform vec3 uSun; varying float vMu; void main(){ vMu = dot(normalize(position), uSun); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
@@ -122,11 +123,13 @@ export class GlobeView {
     this.uPx = { value: this.px };
     this.uScale = { value: 2.2 };
     this.uNow = { value: 0 };
+    this.uWind = { value: 0 };
+    this.uTension = { value: 0 };
 
     this.scene.add(new Mesh(new SphereGeometry(1, 128, 64),
       new ShaderMaterial({ uniforms: { uSun: this.uSun }, vertexShader: GLOBE_V, fragmentShader: GLOBE_F })));
     this.scene.add(new Mesh(new SphereGeometry(1.11, 96, 48),
-      new ShaderMaterial({ uniforms: { uSun: this.uSun }, vertexShader: ATMO_V, fragmentShader: ATMO_F, side: BackSide, ...additive })));
+      new ShaderMaterial({ uniforms: { uSun: this.uSun, uWind: this.uWind, uTension: this.uTension }, vertexShader: ATMO_V, fragmentShader: ATMO_F, side: BackSide, ...additive })));
 
     // coastlines
     const seg = [];
@@ -225,6 +228,12 @@ export class GlobeView {
     this.camera.position.set(...toXYZ(lat, lon, this.fit));
     this.camera.lookAt(0, 0, 0);
     this.placed = true;
+  }
+
+  // Solar wind halo: brighter with a faster wind, violet with southward Bz.
+  setWind(brightness, tension) {
+    this.uWind.value = brightness;
+    this.uTension.value = tension;
   }
 
   setSun(sub) { this.sun.set(...toXYZ(sub.lat, sub.lon, 1)).normalize(); }

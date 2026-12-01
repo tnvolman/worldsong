@@ -1,4 +1,4 @@
-// DOM: start screen, key line, layer chips, ticker, and the "What was that?" log.
+// DOM: start screen, key line, layer chips, Now playing line, mixer, and the "What was that?" log.
 // Every value from data is written with textContent, never as markup.
 const $ = id => document.getElementById(id);
 const fmtTime = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -12,23 +12,50 @@ export function ago(ms, now) {
   return r ? `${h} h ${r} min ago` : `${h} h ago`;
 }
 
-const PRIORITY = { quake: 4, chime: 3, key: 3, dawnBig: 2, dawn: 1, iss: 0, tick: 0 };
+export const LAYER_INFO = [
+  { key: 'dawn', name: 'Dawn' },
+  { key: 'quake', name: 'Quakes' },
+  { key: 'iss', name: 'ISS' },
+  { key: 'moon', name: 'Moon' },
+  { key: 'solarwind', name: 'Solar wind' },
+];
+
+const MIX_KEY = 'worldsong.mix.v1';
+const cleanMix = j => Object.fromEntries(LAYER_INFO.map(({ key }) => {
+  const m = (j && j[key]) || {};
+  const vol = typeof m.vol === 'number' && m.vol >= 0 && m.vol <= 1 ? m.vol : 1;
+  return [key, { vol, mute: !!m.mute, solo: !!m.solo }];
+}));
+export function loadMix() {
+  try { return cleanMix(JSON.parse(localStorage.getItem(MIX_KEY) || '{}')); } catch (e) { return cleanMix({}); }
+}
+function saveMix(mix) {
+  try { localStorage.setItem(MIX_KEY, JSON.stringify(mix)); } catch (e) { /* storage unavailable: levels last for this visit */ }
+}
 
 export class UI {
   constructor() {
     this.listen = $('listen');
     this.loadmsg = $('loadmsg');
     this.events = $('events');
-    this.tickerEl = $('ticker');
-    this.tickerUntil = 0;
-    this.tickerPri = -1;
+    this.nowEl = $('now');
+    this.srEl = $('sr');
     this.chips = {};
-    for (const el of document.querySelectorAll('.chip')) this.chips[el.dataset.layer] = el;
-    const log = $('log'), btn = $('logbtn');
-    const setOpen = open => { log.hidden = !open; btn.setAttribute('aria-expanded', String(open)); document.body.classList.toggle('logopen', open); };
-    btn.addEventListener('click', () => setOpen(log.hidden));
-    $('closelog').addEventListener('click', () => setOpen(false));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+    for (const el of document.querySelectorAll('.chip[data-layer]')) this.chips[el.dataset.layer] = el;
+    this.rows = {};
+    const drawers = { log: [$('log'), $('logbtn')], mixer: [$('mixer'), $('mixbtn')] };
+    const open = name => {
+      for (const [k, [panel, btn]] of Object.entries(drawers)) {
+        const on = k === name && panel.hidden;
+        panel.hidden = !on;
+        btn.setAttribute('aria-expanded', String(on));
+      }
+    };
+    $('logbtn').addEventListener('click', () => open('log'));
+    $('mixbtn').addEventListener('click', () => open('mixer'));
+    $('closelog').addEventListener('click', () => open(null));
+    $('closemix').addEventListener('click', () => open(null));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') open(null); });
   }
 
   loading(text) { this.loadmsg.textContent = text; }
@@ -48,10 +75,9 @@ export class UI {
 
   started() { document.body.classList.add('playing'); }
 
-  setKey(key, moon, phaseText) {
-    $('keyname').textContent = `Key of ${key.name}`;
-    $('keywhy').textContent = `Moon ${Math.round(moon.illum * 100)}% · ${phaseText}`;
-    // lit shape: limb semicircle + elliptical terminator
+  setKey(key, moon, phaseText, moodText) {
+    $('keyname').textContent = `Key of ${key.name} ${key.modeName}`;
+    $('keywhy').textContent = `Moon ${Math.round(moon.illum * 100)}% · ${phaseText}${moodText ? ` · Sun ${moodText}` : ''}`;
     const k = moon.illum, r = 11, c = 12, rx = (Math.abs(1 - 2 * k) * r).toFixed(2);
     const waxing = ((moon.phase % 360) + 360) % 360 < 180;
     const d = waxing
@@ -62,22 +88,79 @@ export class UI {
 
   setStatus(layer, text, state) {
     const el = this.chips[layer];
-    if (!el) return;
-    el.querySelector('.st').textContent = text;
-    el.dataset.state = state;
+    if (el) { el.querySelector('.st').textContent = text; el.dataset.state = state; }
+    const row = this.rows[layer];
+    if (row) { row.st.textContent = text; row.el.dataset.state = state; }
   }
 
-  onMute(fn) {
-    for (const [layer, el] of Object.entries(this.chips)) {
-      el.addEventListener('click', () => {
-        const muted = el.getAttribute('aria-pressed') !== 'true';
-        el.setAttribute('aria-pressed', String(muted));
-        fn(layer, muted);
-      });
+  // Mixer: one row per layer (volume, mute, solo); chips double as quick mute toggles.
+  setupMixer(mix, onChange) {
+    const wrap = $('mixrows');
+    const commit = () => { saveMix(mix); this.syncMix(mix); onChange(mix); };
+    for (const { key, name } of LAYER_INFO) {
+      const el = document.createElement('div');
+      el.className = 'mixrow';
+      el.dataset.layer = key;
+      const label = document.createElement('div');
+      label.className = 'mixname';
+      const dot = document.createElement('i');
+      const b = document.createElement('b');
+      b.textContent = name;
+      const st = document.createElement('span');
+      st.className = 'st';
+      label.append(dot, b, st);
+      const vol = document.createElement('input');
+      vol.type = 'range'; vol.min = '0'; vol.max = '100'; vol.step = '1';
+      vol.id = `vol-${key}`;
+      vol.setAttribute('aria-label', `${name} volume`);
+      const pct = document.createElement('output');
+      pct.htmlFor = vol.id;
+      const mute = document.createElement('button');
+      mute.className = 'tog'; mute.textContent = 'Mute'; mute.id = `mute-${key}`;
+      mute.setAttribute('aria-label', `Mute ${name}`);
+      const solo = document.createElement('button');
+      solo.className = 'tog solo'; solo.textContent = 'Solo'; solo.id = `solo-${key}`;
+      solo.setAttribute('aria-label', `Solo ${name}`);
+      vol.addEventListener('input', () => { mix[key].vol = +vol.value / 100; commit(); });
+      mute.addEventListener('click', () => { mix[key].mute = !mix[key].mute; commit(); });
+      solo.addEventListener('click', () => { mix[key].solo = !mix[key].solo; commit(); });
+      el.append(label, vol, pct, mute, solo);
+      wrap.append(el);
+      this.rows[key] = { el, st, vol, pct, mute, solo };
+      const chip = this.chips[key];
+      if (chip) chip.addEventListener('click', () => { mix[key].mute = !mix[key].mute; commit(); });
+    }
+    $('mixreset').addEventListener('click', () => {
+      for (const { key } of LAYER_INFO) mix[key] = { vol: 1, mute: false, solo: false };
+      commit();
+    });
+    this.syncMix(mix);
+  }
+
+  syncMix(mix) {
+    const anySolo = LAYER_INFO.some(({ key }) => mix[key].solo);
+    for (const { key } of LAYER_INFO) {
+      const m = mix[key], r = this.rows[key], chip = this.chips[key];
+      const audible = anySolo ? m.solo : !m.mute;
+      if (r) {
+        r.vol.value = String(Math.round(m.vol * 100));
+        r.pct.textContent = `${Math.round(m.vol * 100)}%`;
+        r.mute.setAttribute('aria-pressed', String(m.mute));
+        r.solo.setAttribute('aria-pressed', String(m.solo));
+        r.el.classList.toggle('silent', !audible);
+      }
+      if (chip) {
+        chip.setAttribute('aria-pressed', String(!audible));
+        chip.classList.toggle('soloed', m.solo);
+      }
     }
   }
 
-  // entry: { t, layer, cls, label, detail, url, kind }
+  setNow(text) { if (this.nowEl.textContent !== text) this.nowEl.textContent = text; }
+
+  announce(text) { this.srEl.textContent = text; }
+
+  // entry: { cls, label, detail, url }
   log(e, now) {
     const li = document.createElement('li');
     li.className = e.cls;
@@ -99,12 +182,5 @@ export class UI {
     }
     this.events.prepend(li);
     while (this.events.children.length > 150) this.events.lastChild.remove();
-    const pri = PRIORITY[e.kind] ?? 0;
-    if (pri > 0 && (now > this.tickerUntil || pri >= this.tickerPri)) {
-      this.tickerEl.textContent = e.ticker || e.label;
-      this.tickerEl.className = 'ticker ' + e.cls;
-      this.tickerUntil = now + (pri >= 3 ? 9000 : 3500);
-      this.tickerPri = pri;
-    }
   }
 }

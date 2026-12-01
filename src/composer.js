@@ -3,8 +3,14 @@
 
 export const CIRCLE_OF_FIFTHS = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
 export const NOTE_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-// Phase 1 mood: major pentatonic (a subset of Lydian). Phase 2 lets Kp choose the mood.
-export const SCALES = { calm: [0, 2, 4, 7, 9] };
+// The Sun picks the mood from the Kp index. Each mood is a five-note colour of its mode,
+// chosen so overlapping bells never grind (except storms, which should).
+export const MOODS = {
+  calm: { name: 'major', scale: [0, 2, 4, 7, 9], padThird: 16, label: 'calm' },          // major pentatonic
+  unsettled: { name: 'Dorian', scale: [0, 3, 5, 7, 9], padThird: 15, label: 'unsettled' }, // minor 3rd + major 6th
+  storm: { name: 'Phrygian', scale: [0, 1, 5, 7, 8], padThird: 13, label: 'storm' },       // flat 2nd, flat 6th
+};
+export const SCALES = { calm: MOODS.calm.scale };
 
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const norm = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
@@ -28,11 +34,69 @@ export function mulberry32(seed) {
 }
 
 // The Moon sets the key: 12 keys per lunation, stepping around the circle of fifths.
-export function keyFromMoonPhase(phaseDeg) {
+export function keyFromMoonPhase(phaseDeg, mood = 'calm') {
   const p = ((phaseDeg % 360) + 360) % 360;
   const index = Math.floor(p / 30);
   const rootPc = CIRCLE_OF_FIFTHS[index];
-  return { index, rootPc, name: NOTE_NAMES[rootPc], mode: 'calm', scale: SCALES.calm };
+  const m = MOODS[mood] || MOODS.calm;
+  return { index, rootPc, name: NOTE_NAMES[rootPc], mode: MOODS[mood] ? mood : 'calm', modeName: m.name, scale: m.scale };
+}
+
+// Kp 0–3 calm, 3–5 unsettled, 5+ storm, with a little hysteresis so a Kp hovering
+// on a boundary doesn't flip the mood back and forth.
+export function moodFromKp(kp, prev = 'calm') {
+  if (typeof kp !== 'number' || Number.isNaN(kp)) return prev;
+  if (kp >= 5 || (prev === 'storm' && kp >= 4.5)) return 'storm';
+  if (kp >= 3 || (prev === 'unsettled' && kp >= 2.6) || (prev === 'storm' && kp >= 2.6)) return 'unsettled';
+  return 'calm';
+}
+
+// Mean of the last 30 one-minute estimates (rows: [t, kp]); falls back to the 3-hour Kp.
+export function kpNow(estimated, kp3h) {
+  const recent = (estimated || []).slice(-30).map(r => r[1]).filter(v => typeof v === 'number');
+  if (recent.length) return recent.reduce((a, b) => a + b, 0) / recent.length;
+  return kp3h ? kp3h[1] : null;
+}
+
+// ---------- Solar wind ----------
+const median = xs => { const v = xs.filter(x => typeof x === 'number').sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
+
+// rows: [t, speed, density, bz, bt], newest first. Median of the latest 10 smooths spikes.
+export function windNow(rows) {
+  const r = (rows || []).slice(0, 10);
+  if (!r.length) return null;
+  return { t: r[0][0], speed: median(r.map(x => x[1])), density: median(r.map(x => x[2])), bz: median(r.map(x => x[3])), bt: median(r.map(x => x[4])) };
+}
+
+// Speed → brightness, density → thickness, southward Bz → tension.
+export function solarPad(w, key) {
+  const b = norm(Math.log(w.speed || 400), Math.log(280), Math.log(750));
+  const thick = norm(Math.log10(Math.max(w.density ?? 3, 0.1)), Math.log10(0.7), Math.log10(15));
+  const tension = norm(-(w.bz ?? 0), 0, 10);
+  const third = (MOODS[key.mode] || MOODS.calm).padThird;
+  return {
+    brightness: b, thickness: thick, tension,
+    cutoff: 420 * 2 ** (b * 3),
+    spread: 8 + 32 * thick,
+    voices: [
+      { midi: 48 + key.rootPc, gain: 0.5 },
+      { midi: 55 + key.rootPc, gain: 0.36 },
+      { midi: 60 + key.rootPc, gain: 0.12 + 0.24 * thick },
+      { midi: 48 + key.rootPc + third, gain: 0.05 + 0.25 * thick },
+    ],
+    tensionVoice: { midi: 54 + key.rootPc, gain: 0.3 * tension },
+    wobble: tension,
+  };
+}
+
+// "279 km ESE of Attu Station, Alaska" → "near Attu Station, Alaska"
+export function nearPlace(place) {
+  const p = (place || 'an unnamed place').trim();
+  const m = /^\d+\s*km\s+[NSEW]{1,3}\s+of\s+(.+)$/.exec(p);
+  if (m) return `near ${m[1]}`;
+  if (/^(north|south|east|west|northeast|northwest|southeast|southwest)\s+of\b|^(off|near) the\b/i.test(p)) return p;
+  if (/^(northern|southern|eastern|western|central)\b/.test(p)) return `in the ${p.replace(/ region$/, '')}`;
+  return `in ${p.replace(/ region$/, '')}`;
 }
 
 export function degreeToMidi(key, degree, base) {
