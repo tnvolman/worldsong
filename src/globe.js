@@ -370,9 +370,11 @@ export class GlobeView {
     return { pan: Math.max(-1, Math.min(1, s.x)) * 0.8, gain: 0.4 + 0.6 * smooth(-0.25, 0.35, facing) };
   }
 
-  frame(nowMs, dt) {
+  // animMs drives flicker and shimmer; the Day of Earth player passes wall-clock time
+  // there while nowMs runs 480× faster through the replayed day.
+  frame(nowMs, dt, animMs = nowMs) {
     this.uNow.value = (nowMs - this.base) / 1000;
-    this.uTime.value = this.reduced ? 0 : (nowMs % 3600000) / 1000;
+    this.uTime.value = this.reduced ? 0 : (animMs % 3600000) / 1000;
     this.uPulse.value *= Math.exp(-dt / 3);
     for (let i = this.rings.length - 1; i >= 0; i--) {
       const r = this.rings[i];

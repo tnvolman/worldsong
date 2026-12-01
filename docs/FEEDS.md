@@ -1,5 +1,5 @@
 # WORLDSONG — Feed check
-Version 1.2 · 2026-12-01
+Version 1.3 · 2026-12-01
 
 Checked on the night of Nov 30 to Dec 1, 2026, with cross-origin `fetch()` calls from a page on `https://earthquake.usgs.gov` (a real browser, so CORS was actually enforced). "CORS yes" means the browser let the response through.
 
@@ -44,4 +44,15 @@ The relay was run locally under wrangler 4.169.1 (Cloudflare's runtime) against 
 | NASA NeoWs `feed` (today + tomorrow, UTC) | one call an hour (cached) | `near_earth_objects` keyed by date; each object has `close_approach_data[]` (`epoch_date_close_approach`, `miss_distance.lunar`, `relative_velocity.kilometers_per_second`), `estimated_diameter.meters`, `is_potentially_hazardous_asteroid` | relay returns `[time, name, diameter m, miss distance (lunar), speed km/s, hazardous, JPL link, id]`, sorted by time |
 
 The whole relay was run locally under wrangler (Cloudflare's runtime) against files in these formats, with a stand-in key: every endpoint answered, the key never appeared in an answer, and unknown sources got 404.
+
+## Phases 3–5 check — 2026-12-01 (from the worldsong.si page, so browser access is real)
+
+| Source | Used for | From the browser | Shape | Notes |
+|---|---|---|---|---|
+| USGS FDSN event `fdsnws/event/1/query?format=geojson` | earthquakes for any date | yes | GeoJSON, same as the live feed | 1969-07-20 has 7 events of M2.5+ |
+| GFZ Kp `kp.gfz.de/app/json/?start&end&index=Kp` | Kp from 1932 | no → relay `/api/kphist` | `{Kp:[…], datetime:[…], status:[…]}` | CC BY 4.0 |
+| NASA CDAWeb HAPI `OMNI2_H0_MRG1HR` | solar wind from late 1963 | no → relay `/api/omni` | `/info` lists parameters; `/data` CSV | cdaweb.gsfc.nasa.gov didn't answer during the check; names are read from `/info` at run time |
+| JPL SBDB close approaches `ssd-api.jpl.nasa.gov/cad.api` | asteroids, any date, no key | no → relay `/api/cad` | `{fields:[des, …, cd, dist, v_rel, h, diameter, fullname], data:[…]}` | `cd` like `2026-Dec-01 18:05`; `dist` in au |
+| EarthScope FDSN station `service.earthscope.org/fdsnws/station/1/query` | nearest seismometer | yes | pipe-separated text | IU, II, CU, IC networks, BHZ |
+| EarthScope FDSN dataselect `…/fdsnws/dataselect/1/query` | seismograms | yes | miniSEED 2, Steim-2, 512-byte records | the old IRIS `irisws/timeseries` answers "This service has been retired" |
 

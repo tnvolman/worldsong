@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.5 · 2026-12-01
+Version 1.6 · 2026-12-01
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -84,4 +84,23 @@ Version 1.5 · 2026-12-01
 - **worldsong.si:** registered by Michael at Dynadot, now pointed at Cloudflare (`dell.ns.cloudflare.com`, `earl.ns.cloudflare.com`), added to Cloudflare on the Free plan. Waiting for the .si registry to publish it. When Cloudflare shows it active: lock it first (same email rule), then attach it to the Pages project. It stays locked until Michael says to make it public; his answer to "locked or public" didn't come through, so locked is the default.
 
 **2026-12-01 · worldsong.si is connected, still locked.** The zone went active about 40 minutes after the nameserver change. In this order: an Access application `worldsong.si` with its own policy `Allow tnvolman@usa.com` (emailed one-time code, 24-hour sessions), then worldsong.si added as a custom domain on the Pages project (a proxied CNAME to worldsong-3jc.pages.dev). Checked: a visitor without the sign-in cookie is redirected to the sign-in for both the page and `/api/*`; signed in, the start screen says every layer is live. The older "Allow Michael" policy (a different email) was left alone.
+
+## Phases 3, 4 and 5
+
+**2026-12-01 · Michael's words, word for word:**
+> go on the rest of the phases
+
+**2026-12-01 · Day of Earth (Phase 3).** A GitHub Action (`.github/workflows/days.yml`) runs at 17 past every hour. `scripts/days.mjs` saves the short-lived feeds into `data/days/YYYY-MM-DD/`, one row per line, merged by timestamp: solar wind and field (1-minute), Kp (1-minute estimates and the 3-hour index), the aurora oval's peak and edges, and the space station's orbital elements. A missed run loses nothing; the NOAA files hold about a day. After each UTC day ends (and 30 minutes for USGS to catch up), it fetches that day's earthquakes from the USGS catalogue and close approaches from JPL, then composes `public/archive/YYYY-MM-DD.json`. It waits up to 48 hours for USGS rather than publish a day without earthquakes.
+
+**2026-12-01 · Builds stay free.** Snapshot commits start with `[CF-Pages-Skip]`, so Cloudflare Pages (500 builds a month on Free) builds only when a new day's score lands. GitHub's free Actions time for private repos covers the hourly run (about 750 of the 2,000 Linux minutes a month). The Action uses only the repo's built-in token: no new keys.
+
+**2026-12-01 · Scores, not audio.** A day is 180 seconds (one second = 8 minutes). The score stores notes with their pitch, loudness and pan, the key and mood every 20 seconds, and one setting per second for the solar-wind pad, the aurora and the dawn swell (about 45 KB a day). Dense layers merge: one dawn note per second (the most populous sunrise in those 8 minutes) over a swell; M2.5+ earthquakes kept, spaced at least 0.5 s apart; smaller ones thinned to the two largest per second; the space station every 2.5 s plus its orbital sunrises and sunsets. Wikipedia is left out (no per-edit history). Composing takes about a second.
+
+**2026-12-01 · The player.** `/day/YYYY-MM-DD` (Cloudflare rewrites `/day/*` to `day.html`). Play, pause, seek; the globe replays the day with the terminator sweeping round, quakes appearing where and when they happened, rings at true surface-wave speed. Audio download is a WAV (no MP3 encoder is light and permissively licensed; a 187-second render measured −2.1 dBFS peak, −21.6 dBFS RMS). The share card is a 1080×1080 PNG drawn on a plain canvas.
+
+**2026-12-01 · Time Machine (Phase 4).** Days without a recording are rebuilt in the browser: USGS earthquakes directly (it allows browser requests; M2.5+ before 2000), and through the relay, because they don't: GFZ Kp from 1932 (`/api/kphist`), NASA OMNI2 hourly solar wind from late 1963 (`/api/omni`, parameter names read from HAPI's `/info`), JPL close approaches (`/api/cad`, no key). Past days are cached for a month. The aurora follows Kp (no oval history). The space station sounds only within 4 days of the orbital elements the page has; older days stay silent. Each layer is marked available or not.
+
+**2026-12-01 · Hear the Earth ring (Phase 5).** The IRIS timeseries service has been retired, so seismograms come from EarthScope's FDSN dataselect service as miniSEED, decoded in the page (`src/mseed.js`, Steim-1 and Steim-2). Checked against real data: 10 minutes of IU.ANMO decoded to 24,000 continuous samples; the 2011 M9.1 Tōhoku quake found IU.MAJO (Matsushiro), 3.7° away, and played as 3.6 s at 1000×.
+
+**2026-12-01 · Listening Stone and Earth Radio (Phase 5).** Kiosk mode (`?kiosk`, `?kiosk=audio`) is live. The radio streamer works (a 25-second test recording sounded right) but needs an always-on machine, a public-or-private choice, and secrets only Michael can create, so it is documented in `docs/PHASE5.md` and not switched on.
 

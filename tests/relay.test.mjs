@@ -201,3 +201,34 @@ test('asteroids: no key → 503 "no key"; NASA error → 502 without the URL', a
     assert.ok(!(await r2.text()).includes('k-123'));
   } finally { globalThis.fetch = realFetch; }
 });
+
+import { kphist, omni, cad, historyTtl } from '../functions/api/[source].js';
+
+const stub = map => async url => {
+  for (const [k, v] of Object.entries(map)) if (url.includes(k)) return new Response(typeof v === 'string' ? v : JSON.stringify(v), { status: 200 });
+  return new Response('no', { status: 404 });
+};
+const q = d => new URLSearchParams({ date: d });
+
+test('Time Machine endpoints: Kp, OMNI and close approaches for one date', async () => {
+  const now = Date.parse('2026-12-01T12:00:00Z');
+  const k = await kphist({ query: q('1969-07-20'), now, fetchImpl: stub({ 'kp.gfz.de': { Kp: [0.667], datetime: ['1969-07-20T00:00:00Z'] } }) });
+  assert.deepEqual(k.kp, [[Date.parse('1969-07-20T00:00:00Z'), 0.667]]);
+  const o = await omni({ query: q('1969-07-20'), now, fetchImpl: stub({
+    '/info?': { parameters: [{ name: 'V1800', fill: '9999.' }, { name: 'N1800', fill: '999.9' }] },
+    '/data?': '1969-07-20T00:30:00.000Z,410,4.2\n',
+  }) });
+  assert.deepEqual(o.rows, [[Date.parse('1969-07-20T00:30:00Z'), 410, 4.2, null, null]]);
+  const c = await cad({ query: q('2026-11-30'), now, fetchImpl: stub({ 'cad.api': { fields: ['des', 'cd', 'dist', 'v_rel', 'h'], data: [['X', '2026-Nov-30 01:02', '0.01', '5', '25']] } }) });
+  assert.equal(c.approaches[0].name, 'X');
+  await assert.rejects(() => kphist({ query: q('1931-12-31'), now, fetchImpl: stub({}) }), e => e.code === 'bad_request');
+  await assert.rejects(() => cad({ query: q('2026-12-02'), now, fetchImpl: stub({}) }), e => e.code === 'bad_request');
+  assert.equal(historyTtl('1969-07-20', now), 2592000);
+  assert.equal(historyTtl('2026-11-30', now), 3600);
+});
+
+test('relay answers 400 for a malformed date', async () => {
+  const res = await onRequestGet({ params: { source: 'kphist' }, env: {}, request: new Request('https://x/api/kphist?date=1969-7-20'), waitUntil() {} });
+  assert.equal(res.status, 400);
+});
+

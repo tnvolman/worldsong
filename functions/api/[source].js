@@ -5,6 +5,8 @@
 // - NOAA OVATION aurora (~0.9 MB) is scanned with a hand-rolled integer parser.
 // - NASA NeoWs is read with the NASA_API_KEY secret, which never leaves the server.
 
+import { isDate, nextDay, SOURCES, OMNI_ID, FIRST, gfzUrl, parseGfz, pickOmniParams, omniDataUrl, parseHapiCsv, cadUrl, parseCad } from '../../src/history.js';
+
 const SWPC = 'https://services.swpc.noaa.gov';
 const NASA = 'https://api.nasa.gov';
 const TTL = { solarwind: 60, kp: 300, aurora: 300, asteroids: 3600 };
@@ -161,7 +163,41 @@ export async function asteroids({ env, fetchImpl = fetch, now = Date.now() }) {
   return { fields: ['t', 'name', 'diameterM', 'missLunar', 'speedKms', 'hazardous', 'jplUrl', 'id'], approaches: out };
 }
 
-const HANDLERS = { solarwind, kp, aurora, asteroids };
+// ---------- Time Machine (Phase 4): one UTC day of history, ?date=YYYY-MM-DD ----------
+// Past days never change, so they are cached for a month; today and yesterday for an hour.
+function needDate(query, first, now) {
+  const d = query && query.get('date');
+  if (!isDate(d) || d < first || d > new Date(now).toISOString().slice(0, 10)) {
+    const e = new Error('bad date'); e.code = 'bad_request'; throw e;
+  }
+  return d;
+}
+export const historyTtl = (d, now) => (Date.parse(nextDay(d) + 'T00:00:00Z') < now - 2 * 86400000 ? 2592000 : 3600);
+
+export async function kphist({ query, env, fetchImpl = fetch, now = Date.now() }) {
+  const d = needDate(query, FIRST.kp, now);
+  const url = gfzUrl(d).replace(SOURCES.gfz, (env && env.GFZ_BASE) || SOURCES.gfz);
+  return { date: d, kp: parseGfz(await getJSON(url, historyTtl(d, now), fetchImpl)), source: 'GFZ Potsdam Kp index (CC BY 4.0)' };
+}
+
+export async function omni({ query, env, fetchImpl = fetch, now = Date.now() }) {
+  const d = needDate(query, FIRST.omni, now);
+  const base = (env && env.HAPI_BASE) || SOURCES.hapi;
+  const chosen = pickOmniParams(await getJSON(`${base}/info?id=${OMNI_ID}`, 2592000, fetchImpl));
+  if (!chosen) throw new Error('no speed parameter');
+  const r = await fetchImpl(omniDataUrl(base, d, chosen), { cf: { cacheTtl: historyTtl(d, now), cacheEverything: true } });
+  if (!r.ok) throw new Error(`upstream ${r.status}`);
+  return { date: d, fields: ['t', 'speed', 'density', 'bz', 'bt'], rows: parseHapiCsv(await r.text(), chosen), params: chosen.map(c => c.name), source: `NASA CDAWeb ${OMNI_ID} (hourly OMNI)` };
+}
+
+export async function cad({ query, env, fetchImpl = fetch, now = Date.now() }) {
+  const d = needDate(query, FIRST.cad, now);
+  const j = await getJSON(cadUrl((env && env.CAD_BASE) || SOURCES.cad, d), historyTtl(d, now), fetchImpl);
+  return { date: d, approaches: parseCad(j, d), source: 'NASA/JPL SBDB close-approach data' };
+}
+
+const HANDLERS = { solarwind, kp, aurora, asteroids, kphist, omni, cad };
+const DATED = new Set(['kphist', 'omni', 'cad']);
 
 const json = (body, status, maxAge = 0) => new Response(JSON.stringify(body), {
   status,
@@ -177,24 +213,33 @@ export async function onRequestGet(context) {
   const handler = Object.prototype.hasOwnProperty.call(HANDLERS, key) ? HANDLERS[key] : null;
   if (!handler) return json({ error: 'unknown source' }, 404);
 
+  const now = Date.now();
+  const query = new URL(request.url).searchParams;
+  let ttl = TTL[key], suffix = '';
+  if (DATED.has(key)) {
+    const d = query.get('date');
+    if (!isDate(d)) return json({ error: 'date must be YYYY-MM-DD' }, 400);
+    ttl = historyTtl(d, now); suffix = `?date=${d}`;
+  }
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const cacheKey = new Request(new URL(`/__relay-cache/${key}`, request.url).toString());
+  const cacheKey = new Request(new URL(`/__relay-cache/${key}${suffix}`, request.url).toString());
   if (cache) {
     const hit = await cache.match(cacheKey).catch(() => null);
     if (hit) return hit;
   }
   try {
-    const body = await handler({ base: (env && env.SWPC_BASE) || SWPC, env, fetchImpl: fetch, now: Date.now() });
-    body.relayedAt = Date.now();
-    const res = json(body, 200, TTL[key]);
+    const body = await handler({ base: (env && env.SWPC_BASE) || SWPC, env, query, fetchImpl: fetch, now });
+    body.relayedAt = now;
+    const res = json(body, 200, ttl);
     if (cache) {
       const store = new Response(res.clone().body, res);
-      store.headers.set('cache-control', `public, max-age=${TTL[key] - 5}`);
+      store.headers.set('cache-control', `public, max-age=${ttl - 5}`);
       context.waitUntil(cache.put(cacheKey, store).catch(() => {}));
     }
     return res;
   } catch (e) {
     if (e && e.code === 'no_key') return json({ error: 'no key' }, 503);
+    if (e && e.code === 'bad_request') return json({ error: 'date out of range' }, 400);
     return json({ error: 'upstream unavailable' }, 502);
   }
 }

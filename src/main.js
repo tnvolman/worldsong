@@ -8,6 +8,9 @@ import { DawnDetector } from './dawn.js';
 import { QuakeSource, IssSource, loadJSON, tryJSON } from './feeds.js';
 import { subsolar, moonState, toXYZ, D2R } from './astro.js';
 import * as C from './composer.js';
+import { seismoForQuake, SEISMO_MIN_MAG } from './seismo.js';
+
+const KIOSK = new URLSearchParams(location.search).get('kiosk');
 
 const SWPC_WIND = 'https://www.swpc.noaa.gov/products/real-time-solar-wind';
 const SWPC_KP = 'https://www.swpc.noaa.gov/products/planetary-k-index';
@@ -143,7 +146,7 @@ class SunSource {
     issTrackAt: 0, moonAt: 0, statusAt: 0, nowAt: 0, windLogAt: 0, auroraLogAt: 0, lastFrame: 0,
     sun: new SunSource(), aurora: new AuroraSource(), rocks: new AsteroidSource(Date.now()), wiki: new WikiSource(),
     wikiCap: new C.RateCap(C.WIKI_MAX_PER_SEC), wikiWin: { since: Date.now(), human: 0, played: 0, latest: null },
-    rocksSummarised: false,
+    rocksSummarised: false, seismoAsked: new Set(),
   };
 
   const fmtPop = p => p >= 1e6 ? (p / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : Math.round(p / 1000) + 'k';
@@ -255,6 +258,7 @@ class SunSource {
     let t = audioT;
     if (note.kind !== 'tick') { t = Math.max(audioT, ctx.quakeNext); ctx.quakeNext = t + 1.2; }
     perf.playQuake(note, spatial(q.lat, q.lon), t);
+    if (q.mag >= SEISMO_MIN_MAG && ctx.quakes.mode === 'live') ringTheEarth(q);
     const when = ctx.quakes.mode === 'live' ? ago(q.tReal, now) : `happened ${dayTime(q.tReal)}, replayed 24 h later`;
     ui.log({ cls: 'quake', label: `M${q.mag.toFixed(1)} · ${q.place}`, detail: `${Math.round(q.depth)} km deep · ${when} · USGS`, url: q.url }, now);
     if (q.mag >= 2.5) {
@@ -409,6 +413,35 @@ class SunSource {
       url: next ? next.url : null }, now);
   }
 
+  // Hear the Earth ring (Phase 5): the real seismogram from the nearest broadband station,
+  // sped up ~1000×, once enough of it has been recorded (tried again 10 minutes later).
+  function ringTheEarth(q, attempt = 0) {
+    if (attempt === 0 && ctx.seismoAsked.has(q.id)) return;
+    ctx.seismoAsked.add(q.id);
+    seismoForQuake({ lat: q.lat, lon: q.lon, t: q.tReal, mag: q.mag }).then(res => {
+      if (!res) { if (attempt < 2) setTimeout(() => ringTheEarth(q, attempt + 1), 10 * 60000); return; }
+      if (!ctx.listening) return;
+      perf.playSeismo(res, perf.now() + 0.3);
+      ui.log({ cls: 'quake', label: `The Earth ringing after the M${q.mag.toFixed(1)}`,
+        detail: `${res.station.net}.${res.station.sta}${res.station.site ? `, ${res.station.site}` : ''}, ${Math.round(res.station.deg)}° away · ${Math.round(res.seconds * res.speedup / 60)} min of ground motion, ${res.speedup}× faster · EarthScope`,
+        url: `https://ds.iris.edu/mda/${res.station.net}/${res.station.sta}` }, Date.now());
+    }).catch(() => {});
+  }
+
+  // Listening Stone (Phase 5): ?kiosk plays the globe full screen with no controls;
+  // ?kiosk=audio skips the globe for small computers. Starts on its own where the browser
+  // allows sound without a tap (kiosk browsers do); otherwise the first tap starts it.
+  function startKiosk() {
+    document.body.classList.add('kiosk');
+    const go = () => { if (!ctx.listening && !ui.listen.disabled) onListen(); };
+    document.addEventListener('pointerdown', go, { once: true });
+    document.addEventListener('keydown', go, { once: true });
+    setTimeout(go, 600);
+    const lock = () => { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(() => {}); } catch (e) { /* not supported */ } };
+    lock();
+    document.addEventListener('visibilitychange', lock);
+  }
+
   function onListen() {
     ui.listen.disabled = true;
     ui.listen.textContent = 'Starting…';
@@ -434,6 +467,7 @@ class SunSource {
       loadJSON('data/cities.json', onP), loadJSON('data/coast.json', onP), loadJSON('data/iss.json', onP)]);
     ctx.cities = cities.rows;
     try {
+      if (KIOSK === 'audio') throw new Error('audio-only kiosk');
       globe = new GlobeView(document.getElementById('globe'), { cities: cities.rows, coast: coast.lines });
     } catch (e) {
       globe = null;
@@ -478,6 +512,7 @@ class SunSource {
         ? 'This viewer can’t reach live feeds, so earthquakes replay USGS’s past 24 hours, one day late, and the space-weather, Wikipedia and asteroid layers are off. Dawn, the space station and the Moon are live.'
         : `${notLive.map(([k, m]) => `${k[0].toUpperCase()}${k.slice(1)}: ${m}`).join(' · ')}. Everything else is live. Headphones bring out the low notes.`;
     ui.ready(onListen, note);
+    if (KIOSK !== null) startKiosk();
     window.__worldsong = { ctx, perf, mix, get globe() { return globe; } };
   }
 

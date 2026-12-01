@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Worldsong · Day of Earth</title>
+<meta name="description" content="One day of the planet, played in three minutes.">
+<meta name="theme-color" content="#03050b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#03050b;--ink:#eef2fa;--mute:#a3aec3;--line:rgba(190,205,235,.16);--panel:rgba(6,10,20,.9);--dawn:#ffc46b;--quake:#ff8a6a;--iss:#a6ecff;--moon:#dfe3ec;--sun:#c3aaff;--aurora:#7dffb0;--wiki:#eadfc8;--rock:#ff9fce;--focus:#ffe2a6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body.day{overflow:hidden}
+#globe{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+body.index #globe{display:none}
+a{color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));pointer-events:none;z-index:2}
+.top a,.top button{pointer-events:auto}
+.mark{font:400 30px/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;text-decoration:none}
+.mark small{display:block;font:400 13px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px}
+.key{text-align:right}
+.key b{display:block;font-weight:500;font-size:16px;line-height:1.2}
+.key span{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.panel{position:fixed;left:0;right:0;bottom:0;padding:48px max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(3,5,11,.97) 55%,rgba(3,5,11,0));z-index:2}
+body.index .panel{position:static;background:none;padding-top:110px;max-width:760px;margin:0 auto}
+.in{max-width:720px}
+h1{font:400 34px/1.1 "Instrument Serif",Georgia,serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.transport{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.primary{background:#ffe2a6;color:#14110a;border-color:transparent;font-weight:600;min-width:120px}
+.btn[disabled]{opacity:.45;cursor:default}
+#scrub{flex:1;accent-color:#ffc46b;height:44px}
+#clock{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-space:nowrap;text-align:right}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+details{margin-top:6px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.notes{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0;font-size:14px;max-height:34vh;overflow:auto}
+.notes dt{color:var(--mute)}
+.notes dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+.chips li{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--mute)}
+.chips li.on{color:var(--ink)}
+.chips li.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c,#9fb);margin-right:6px;vertical-align:1px}
+.chips li.off{text-decoration:line-through;text-decoration-color:rgba(163,174,195,.5)}
+#status{color:var(--mute);font-size:14px;min-height:21px;margin:4px 0 0}
+.days{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.days a{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;background:rgba(255,255,255,.03)}
+.days a span{color:var(--mute);font-size:14px;text-align:right}
+form.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+form.pick input{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06)}
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:560px){h1{font-size:27px}.mark{font-size:25px}.transport{gap:8px}.btn.primary{min-width:96px}.notes{max-height:28vh}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="day">
+<canvas id="globe" aria-hidden="true"></canvas>
+<header class="top">
+  <a class="mark" href="/">Worldsong<small>Day of Earth</small></a>
+  <div class="key" id="key" aria-live="polite"></div>
+</header>
+<main class="panel">
+  <div class="in" id="view">
+    <h1 id="title">Day of Earth</h1>
+    <p class="sub" id="sub">Loading…</p>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<script src="/day.js"></script>
+</body>
+</html>

@@ -107,6 +107,9 @@ details a{color:var(--iss)}
   .chip{padding:0 12px}
 }
 @media(prefers-reduced-motion:reduce){#listen{animation:none}}
+a.mixbtn{text-decoration:none;display:inline-flex;align-items:center}
+body.kiosk .tickrow,body.kiosk .chips,body.kiosk .drawer,body.kiosk.playing .top,body.kiosk.playing .start,body.kiosk.playing .bottom{display:none!important}
+body.kiosk{cursor:none}
 </style>
 </head>
 <body>
@@ -136,6 +139,7 @@ details a{color:var(--iss)}
     <div class="btns">
       <button class="logbtn" id="logbtn" aria-expanded="false" aria-controls="log">What was that?</button>
       <button class="mixbtn" id="mixbtn" aria-expanded="false" aria-controls="mixer">Mixer</button>
+      <a class="mixbtn" id="daysbtn" href="/day/">Days</a>
     </div>
   </div>
   <div class="chips" role="group" aria-label="Layers: tap to mute or unmute">

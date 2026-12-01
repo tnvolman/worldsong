@@ -1,5 +1,5 @@
 # WORLDSONG
-Version 1.2 (Phase 2 complete) · 2026-12-01
+Version 1.3 (Phases 3–5) · 2026-12-01
 
 An instrument only the planet can play. A night globe turns live planetary events into music: dawn reaching cities, earthquakes, the International Space Station, the Moon setting the key, the Sun picking the mood, the aurora, people editing Wikipedia, and asteroids passing Earth.
 
@@ -12,9 +12,10 @@ An instrument only the planet can play. A night globe turns live planetary event
 - [x] Phase 2, step 4: asteroid gong
 - [x] Cloudflare setup: live at https://worldsong-3jc.pages.dev, locked to Michael (see `docs/SETUP.md`)
 - [x] worldsong.si: connected, locked to Michael until he says public
-- [ ] Phase 3: Day of Earth
-- [ ] Phase 4: Time Machine
-- [ ] Phase 5: stretch
+- [x] Phase 3: Day of Earth — hourly recording by a GitHub Action, a 3-minute score per finished day, player at /day/
+- [x] Phase 4: Time Machine — any date from 1900, rebuilt from USGS, GFZ, NASA OMNI and JPL records
+- [x] Phase 5: Hear the Earth ring (real seismograms after M6.5+), Listening Stone kiosk mode
+- [ ] Phase 5: Earth Radio 24/7 stream — ready, waiting on decisions in `docs/PHASE5.md`
 
 ## The eight layers
 | Layer | Comes from | Reaches the page |
@@ -60,11 +61,18 @@ Cloudflare Pages, connected to this private repo: build command empty, output di
 - `src/performer.js`: Tone.js instruments
 - `src/globe.js`: three.js globe and shaders
 - `src/ui.js`, `src/main.js`: interface, mixer and wiring
-- `functions/api/[source].js`: the relay (Cloudflare Pages Function)
+- `functions/api/[source].js`: the relay (Cloudflare Pages Function), live feeds and the Time Machine's history
+- `src/day-compose.js`: one UTC day → a 3-minute score (Node and browser)
+- `src/day.js`, `public/day.html`: the Day of Earth player; `src/card.js` share card, `src/wav.js` audio download
+- `src/history.js`, `src/day-sources.js`: historical sources and parsers
+- `src/seismo.js`, `src/mseed.js`: seismograms from EarthScope (miniSEED decoder)
+- `scripts/days.mjs`, `.github/workflows/days.yml`: hourly recording and daily scores
+- `scripts/earth-radio.mjs`: the 24/7 stream (see `docs/PHASE5.md`)
 - `scripts/build-data.mjs`: builds `public/data/*`
-- `tests/`: logic and relay tests (`npm test`), offline audio levels (`tests/audio_check.py`), headless page check (`tests/browser_check.py`)
+- `tests/`: logic and relay tests (`npm test`), offline audio levels (`tests/audio_check.py`), headless page checks (`tests/browser_check.py`, `tests/day_check.py`)
+- `data/days/`: the hourly recordings (written by the Action)
 - `docs/`: decisions, feed checks, Cloudflare setup
 - `PROMPT.md`: the full build spec for every phase
 
 ## Credits
-USGS Earthquake Hazards Program · CelesTrak · NOAA Space Weather Prediction Center · NASA Near Earth Object Web Service (JPL) · Wikimedia EventStreams · GeoNames (CC BY 4.0) · Natural Earth · three.js · Tone.js · satellite.js · astronomy-engine
+USGS Earthquake Hazards Program · EarthScope (formerly IRIS) · GFZ Potsdam (Kp, CC BY 4.0) · NASA CDAWeb (OMNI) · NASA/JPL SBDB · CelesTrak · NOAA Space Weather Prediction Center · NASA Near Earth Object Web Service (JPL) · Wikimedia EventStreams · GeoNames (CC BY 4.0) · Natural Earth · three.js · Tone.js · satellite.js · astronomy-engine

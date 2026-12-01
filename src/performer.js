@@ -209,9 +209,10 @@ export class Performer {
 
   now() { return Tone.now(); }
 
-  setKey(key, voice, rampSec = 8) {
+  // `at` (seconds on the audio clock) lets a whole score be scheduled ahead (Day of Earth).
+  setKey(key, voice, rampSec = 8, at = Tone.now()) {
     if (!this.built) return;
-    const t = Tone.now();
+    const t = at;
     const f = mtof(voice.midi);
     const ramp = (param, v) => rampSec > 0 ? param.rampTo(v, rampSec, t) : param.setValueAtTime(v, t);
     this.moonPartials.forEach(p => ramp(p.o.frequency, f * p.h));
@@ -225,9 +226,9 @@ export class Performer {
     ramp(this.dawnOscs[1].frequency, mtof(67 + key.rootPc));
   }
 
-  setDawnLevel(level) {
+  setDawnLevel(level, at) {
     if (!this.started) return;
-    this.dawnToneGain.gain.rampTo(0.015 + level * 0.085, 3);
+    this.dawnToneGain.gain.rampTo(0.015 + level * 0.085, 3, at);
   }
 
   // mix: { layer: { vol 0..1, mute, solo } }. Any solo silences every layer that isn't soloed.
@@ -243,9 +244,9 @@ export class Performer {
   }
 
   // Aurora shimmer: level 0..1 (from composer.auroraLevel), pitched to the key.
-  setAurora(level, midis, rampSec = 20) {
+  setAurora(level, midis, rampSec = 20, at = Tone.now()) {
     if (!this.built) return;
-    const t = Tone.now();
+    const t = at;
     this.auroraOut.gain.rampTo(level == null ? 0 : 0.05 + 0.95 * level, rampSec, t);
     if (midis) this.auroraVoices.forEach((v, i) => v.o.frequency.rampTo(mtof(midis[i]), Math.min(rampSec, 8), t));
   }
@@ -267,9 +268,9 @@ export class Performer {
   }
 
   // pad: from composer.solarPad(); null = no data (fade out).
-  setPad(pad, rampSec = 20) {
+  setPad(pad, rampSec = 20, at = Tone.now()) {
     if (!this.built) return;
-    const t = Tone.now();
+    const t = at;
     if (!pad) { this.padOut.gain.rampTo(0, 6, t); return; }
     this.padOut.gain.rampTo(1, rampSec, t);
     this.padFilter.frequency.rampTo(pad.cutoff, rampSec, t);
@@ -313,6 +314,29 @@ export class Performer {
       this.gong.triggerAttackRelease(mtof(note.gongMidi), 8, time + 0.04, 0.8 * sp.gain);
       this.gongSub.triggerAttackRelease(mtof(note.gongMidi - 12), 6, time + 0.04, 0.6 * sp.gain);
     }
+  }
+
+  // The finished mix as a MediaStream (Earth Radio records this with MediaRecorder).
+  captureStream() {
+    const raw = Tone.getContext().rawContext;
+    const dest = raw.createMediaStreamDestination();
+    Tone.connect(this.trim, dest);
+    return dest.stream;
+  }
+
+  // A sped-up seismogram (seismo.js) under the quake gong, on the quake layer's bus.
+  playSeismo(res, time) {
+    if (!this.started || this.muted.quake || !res || !res.samples.length) return;
+    const raw = Tone.getContext().rawContext;
+    const buf = raw.createBuffer(1, res.samples.length, res.sampleRate);
+    buf.copyToChannel(res.samples, 0);
+    const src = raw.createBufferSource();
+    src.buffer = buf;
+    const g = raw.createGain();
+    g.gain.value = 0.5;
+    src.connect(g);
+    Tone.connect(g, this.bus.quake);
+    src.start(time);
   }
 
   playIss(note, sp, time) {

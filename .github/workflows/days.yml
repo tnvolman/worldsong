@@ -1,0 +1,39 @@
+# Day of Earth (Phase 3): every hour, save the short-lived feeds; after each UTC day ends,
+# compose that day's 3-minute score into public/archive/. Snapshot-only commits start with
+# [CF-Pages-Skip] so Cloudflare Pages doesn't rebuild every hour; a new score deploys.
+# Uses the repo's own GITHUB_TOKEN. No other keys.
+name: Day of Earth
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: days
+  cancel-in-progress: false
+jobs:
+  days:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev --no-audit --no-fund
+      - run: node scripts/days.mjs
+      - name: Commit
+        run: |
+          git config user.name "worldsong-days"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/days
+          if [ -d public/archive ]; then git add public/archive; fi
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -F .days-commit-msg
+          for i in 1 2 3; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
