@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.6 · 2026-12-01
+Version 1.7 · 2026-12-01
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -104,3 +104,8 @@ Version 1.6 · 2026-12-01
 
 **2026-12-01 · Listening Stone and Earth Radio (Phase 5).** Kiosk mode (`?kiosk`, `?kiosk=audio`) is live. The radio streamer works (a 25-second test recording sounded right) but needs an always-on machine, a public-or-private choice, and secrets only Michael can create, so it is documented in `docs/PHASE5.md` and not switched on.
 
+**2026-12-01 · First recording run.** The first hourly run (17:17 UTC) also saved SWPC's 7-day Kp history, so 24–30 November get archive pages too, three per run. They have earthquakes, Kp (and the aurora from Kp), asteroids, dawn and the Moon, but no solar wind or space station: recording began on 1 December, and each page says which layers are missing.
+
+**2026-12-01 · Storm days keep the magnetic field.** OMNI has no speed or density for all of 29–30 October 2003 (the plasma instrument was blinded), but the field is there, with Bz down to −26.5 nT. Hours with only the field now drive the pad (middle brightness; Bz sets the tension), and the notes say "speed not recorded". OMNI's data run about a week behind for plasma and five weeks for the field.
+
+**2026-12-01 · Deploys reach browsers at once.** worldsong.si's Cloudflare zone tells browsers to keep `.js` files for 4 hours. The build now writes `app.js?v=<hash>` and `day.js?v=<hash>` into the pages, which browsers always recheck.
