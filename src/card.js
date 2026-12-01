@@ -12,6 +12,7 @@ export function cardLines(score) {
   lines.push(a.join(' · '));
   const b = [];
   if (n.solarWind && n.solarWind.peak) b.push(`solar wind peaked at ${n.solarWind.peak.speed} km/s`);
+  else if (n.solarWind && n.solarWind.minBz != null && n.solarWind.minBz < 0) b.push(`the solar wind's field turned south to ${n.solarWind.minBz} nT`);
   if (n.kp) b.push(`Kp reached ${n.kp.max}`);
   if (n.iss) b.push(`the space station circled ${n.iss.orbits} times`);
   if (b.length) lines.push(b.join(' · ').replace(/^./, c => c.toUpperCase()));

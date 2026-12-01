@@ -157,7 +157,8 @@ export function composeDay(data, cities) {
       if (!win.length) { const l = latest(wind, b, 90 * 60000); if (l) win = [l]; }
       if (!win.length) { pad.push(null); continue; }
       const w = { speed: median(win.map(x => x[1])), density: median(win.map(x => x[2])), bz: median(win.map(x => x[3])), bt: median(win.map(x => x[4])) };
-      if (w.speed == null) { pad.push(null); continue; }
+      // Without a speed the pad keeps its middle brightness and Bz alone sets the tension.
+      if (w.speed == null && w.bz == null) { pad.push(null); continue; }
       const p = C.solarPad(w, keyAt(s));
       pad.push([Math.round(p.cutoff), r1(p.spread), ...p.voices.map(v => r3(v.gain)), r3(p.tensionVoice.gain), r3(p.wobble), r3(p.brightness)]);
       for (const x of win) if (typeof x[1] === 'number' && (!peak || x[1] > peak.speed)) peak = { speed: Math.round(x[1]), t: x[0] };

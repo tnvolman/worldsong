@@ -207,6 +207,7 @@ export async function cad({ query, env, fetchImpl = fetch, now = Date.now() }) {
   return { date: d, approaches: parseCad(j, d), source: 'NASA/JPL SBDB close-approach data' };
 }
 
+const CACHE_V = 2;
 const HANDLERS = { solarwind, kp, aurora, asteroids, kphist, omni, cad };
 const DATED = new Set(['kphist', 'omni', 'cad']);
 
@@ -233,7 +234,8 @@ export async function onRequestGet(context) {
     ttl = historyTtl(d, now); suffix = `?date=${d}`;
   }
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const cacheKey = new Request(new URL(`/__relay-cache/${key}${suffix}`, request.url).toString());
+  // Bump CACHE_V when an answer's shape or content changes, so old copies are ignored.
+  const cacheKey = new Request(new URL(`/__relay-cache/v${CACHE_V}/${key}${suffix}`, request.url).toString());
   if (cache) {
     const hit = await cache.match(cacheKey).catch(() => null);
     if (hit) return hit;

@@ -57,6 +57,20 @@ test('missing data → that layer is "not available", never invented', () => {
   assert.ok(s.events.every(e => e[0] === 'd'));
 });
 
+test('field-only solar wind (no speed recorded) still drives the pad and the notes', async () => {
+  const fieldOnly = Array.from({ length: 24 }, (_, h) => [t0 + h * 3600000 + 1800000, null, null, h < 12 ? -2 : -26.5, 30]);
+  const s = composeDay({ ...full, wind: fieldOnly }, cities);
+  assert.ok(s.availability.solarwind);
+  assert.equal(s.notes.solarWind.peak, null);
+  assert.equal(s.notes.solarWind.minBz, -26.5);
+  // Hourly rows sit at :30, so only the first few score-seconds (before 00:30 UTC) are empty.
+  assert.ok(s.curves.pad.slice(4).every(r => r), 'a pad setting every second after the first row');
+  const wobble = s.curves.pad.slice(4).map(r => r[7]);
+  assert.ok(wobble[wobble.length - 1] > wobble[0], 'southward field raises the tension');
+  const { cardLines } = await import('../src/card.js');
+  assert.match(cardLines(s).join(' / '), /field turned south to -26\.5 nT/);
+});
+
 test('pad rows rebuild the pad the performer expects', () => {
   const s = composeDay(full, cities);
   const p = padFromRow(s.curves.pad[10], scoreKeyAt(s, 10)[1]);

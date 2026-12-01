@@ -101,7 +101,9 @@ export function parseHapiCsv(text, chosen) {
       const isFill = !Number.isFinite(v) || (c.fill != null && Math.abs(v - c.fill) < 1e-6 * Math.max(1, Math.abs(c.fill))) || Math.abs(v) >= 9999;
       row[c.role] = isFill ? null : v;
     });
-    if (row.speed != null) out.push([t, row.speed, row.density, row.bz, row.bt]);
+    // Keep hours with only the magnetic field: in big storms the plasma instrument
+    // is often blinded (all of 29–30 Oct 2003) while the field is still measured.
+    if (row.speed != null || row.bz != null || row.bt != null) out.push([t, row.speed, row.density, row.bz, row.bt]);
   }
   return out;
 }

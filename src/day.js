@@ -99,7 +99,10 @@ function renderDay(score, origin) {
     const l = n.quakes.largest;
     dl.push(['Earthquakes', `${fmt(n.quakes.count)} recorded, ${fmt(n.quakes.m25)} of M2.5 or more${l ? `. Largest: <a href="${esc(l.url)}" target="_blank" rel="noopener">M${l.mag.toFixed(1)} ${esc(C.nearPlace(l.place))}</a>, ${clock((l.t - H.dayStart(score.date)) / 1000 / SPEED)}` : ''}`]);
   }
-  if (n.solarWind && n.solarWind.peak) dl.push(['Solar wind', `peaked at ${n.solarWind.peak.speed} km/s${n.solarWind.minBz != null ? `; field turned as far south as ${n.solarWind.minBz} nT` : ''}`]);
+  if (n.solarWind && (n.solarWind.peak || n.solarWind.minBz != null)) {
+    const sw = n.solarWind, south = sw.minBz != null && sw.minBz < 0 ? `field turned as far south as ${sw.minBz} nT` : 'field stayed north';
+    dl.push(['Solar wind', sw.peak ? `peaked at ${sw.peak.speed} km/s${sw.minBz != null ? `; ${south}` : ''}` : `speed not recorded; the magnetic ${south}`]);
+  }
   if (n.kp) dl.push(['Geomagnetic', `Kp reached ${n.kp.max}${n.aurora ? `; the aurora oval reached ${n.aurora.southmostNorthEdge}°N` : ''}`]);
   if (n.iss) dl.push(['Space station', `${n.iss.orbits} orbits`]);
   if (n.asteroids) dl.push(['Asteroids', n.asteroids.count ? `${n.asteroids.count} passed within 97 lunar distances; closest ${esc(n.asteroids.closest.name)} at ${n.asteroids.closest.missLunar} LD` : 'none within 97 lunar distances']);

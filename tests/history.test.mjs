@@ -38,8 +38,9 @@ test('OMNI via HAPI: parameters picked from /info, fills dropped', () => {
   const url = H.omniDataUrl('https://x/hapi', '1969-07-20', chosen);
   assert.match(url, /parameters=ABS_B1800,BZ_GSM1800,N1800,V1800&time\.min=1969-07-20T00:00:00Z&time\.max=1969-07-21T00:00:00Z$/);
   assert.ok(!/[?&](start|stop|format)=/.test(url));
-  const rows = H.parseHapiCsv('1969-07-20T00:30:00.000Z,5,-2.5,999.9,410\n1969-07-20T01:30:00.000Z,5,1,4,9999.\n', chosen);
-  assert.deepEqual(rows, [[Date.parse('1969-07-20T00:30:00Z'), 410, null, -2.5, 5]]);
+  const rows = H.parseHapiCsv('1969-07-20T00:30:00.000Z,5,-2.5,999.9,410\r\n1969-07-20T01:30:00.000Z,5,-26.5,999.9,9999.0\r\n1969-07-20T02:30:00.000Z,999.9,999.9,999.9,9999.0\r\n', chosen);
+  // An hour with only the magnetic field stays (the plasma gap of 29 Oct 2003); an empty hour goes.
+  assert.deepEqual(rows, [[Date.parse('1969-07-20T00:30:00Z'), 410, null, -2.5, 5], [Date.parse('1969-07-20T01:30:00Z'), null, null, -26.5, 5]]);
   assert.equal(H.pickOmniParams({ parameters: [{ name: 'N1800' }] }), null);
 });
 
