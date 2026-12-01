@@ -1,0 +1,25 @@
+{
+  "name": "worldsong",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=public/app.js",
+    "data": "node scripts/build-data.mjs",
+    "test": "node --test tests/"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "all-the-cities": "^3.1.0",
+    "astronomy-engine": "^2.1.19",
+    "esbuild": "^0.24.0",
+    "satellite.js": "^6.0.0",
+    "three": "^0.170.0",
+    "tone": "^15.0.4",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "type": "module"
+}

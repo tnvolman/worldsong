@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Worldsong</title>
+<meta name="description" content="A live instrument played by the planet: dawn, earthquakes, the space station and the Moon, turned into music.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a planetarium at 2 a.m.
+   IDEA a planetarium instrument; the live Earth is the music box
+   PICTURE the night globe full-bleed: gold dawn line, city lights, quake rings, the ISS and its orbit
+   COLOUR deep space #03050b, ink #eef2fa, dawn gold #ffc46b, quake coral #ff8a6a, ISS ice #a6ecff, moon silver #dfe3ec
+   TYPE Instrument Serif for the name and invitation, Instrument Sans for everything that works
+   LAYOUT globe fills the screen; name top-left, key top-right; invitation, then ticker and layer chips along the bottom; log is a drawer (bottom sheet on phones) */
+:root{color-scheme:dark;--bg:#03050b;--ink:#eef2fa;--mute:#a3aec3;--line:rgba(190,205,235,.16);--panel:rgba(6,10,20,.88);--dawn:#ffc46b;--quake:#ff8a6a;--iss:#a6ecff;--moon:#dfe3ec;--focus:#ffe2a6}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#globe{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));pointer-events:none}
+.mark{font:400 32px/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
+.mark small{display:block;font:400 13px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px}
+.key{display:flex;align-items:center;gap:10px;text-align:right}
+.key b{display:block;font-weight:500;font-size:16px;line-height:1.2}
+.key span{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.key svg{flex:none;width:28px;height:28px}
+.start{position:fixed;left:0;right:0;bottom:0;padding:56px max(18px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(3,5,11,.96) 40%,rgba(3,5,11,0))}
+.start .in{max-width:600px}
+.start h1{font:400 clamp(38px,6vw,52px)/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.start p{margin:0 0 18px;color:#cdd5e4;max-width:52ch}
+.start .small{font-size:14px;color:var(--mute);margin:14px 0 0}
+#listen{min-height:52px;padding:0 28px;border-radius:999px;border:0;background:var(--dawn);color:#1b1306;font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 0 0 0 rgba(255,196,107,.5);animation:pulse 2.6s ease-out infinite}
+#listen:disabled{background:#2a3244;color:var(--mute);cursor:default;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,196,107,.45)}100%{box-shadow:0 0 0 18px rgba(255,196,107,0)}}
+.bottom{position:fixed;left:0;right:0;bottom:0;display:none;padding:40px max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(3,5,11,.9) 30%,rgba(3,5,11,0));pointer-events:none}
+.playing .start{display:none}
+.playing .bottom{display:block}
+.tickrow{display:flex;align-items:center;gap:12px;margin:0 0 10px;pointer-events:auto}
+.ticker{flex:1 1 auto;min-height:24px;font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .6s}
+.ticker::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:10px;vertical-align:1px;background:var(--mute)}
+.ticker.dawn::before{background:var(--dawn)}.ticker.quake::before{background:var(--quake)}.ticker.iss::before{background:var(--iss)}.ticker.moon::before{background:var(--moon)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,15,28,.72);cursor:pointer;font-size:14px;white-space:nowrap}
+.chip i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c)}
+.chip .st{color:var(--mute);font-size:13px}
+.chip[data-state=live] .st{display:none}
+.chip[data-state=delayed] .st{color:#ffd9a0}
+.chip[data-state=down] i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mute)}
+.chip[aria-pressed=true]{opacity:.5}
+.chip[aria-pressed=true] b{text-decoration:line-through}
+.chip b{font-weight:500}
+.logbtn{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,196,107,.5);background:rgba(255,196,107,.1);color:var(--dawn);cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) 18px}
+.drawer[hidden]{display:none}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.dhead h2{font:400 30px/1.05 "Instrument Serif",Georgia,serif;margin:0}
+.dhead button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:22px;line-height:1}
+.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+#events{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1 1 auto;border-top:1px solid var(--line)}
+#events li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 0;border-bottom:1px solid var(--line)}
+#events .dot{width:9px;height:9px;border-radius:50%;margin-top:7px;background:var(--mute)}
+#events .dawn .dot{background:var(--dawn)}#events .quake .dot{background:var(--quake)}#events .iss .dot{background:var(--iss)}#events .moon .dot{background:var(--moon)}
+#events b{display:block;font-weight:500;font-size:15px;line-height:1.35}
+#events span{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+#events a{color:var(--iss);font-size:13px;padding:2px 0;text-decoration:none;border-bottom:1px solid rgba(166,236,255,.35)}
+#events:empty::after{content:"Nothing yet. Every sound you hear will appear here with its source.";display:block;color:var(--mute);font-size:14px;padding:14px 0}
+details{margin-top:12px;font-size:14px;color:#cdd5e4}
+summary{cursor:pointer;color:var(--ink);min-height:32px}
+details p{margin:8px 0}
+details a{color:var(--iss)}
+.noglobe-msg{display:none;position:fixed;top:45%;left:0;right:0;text-align:center;color:var(--mute);padding:0 24px}
+.noglobe .noglobe-msg{display:block}
+@media(max-width:600px){
+  .mark{font-size:28px}
+  .drawer{top:auto;height:72%;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0}
+  .chip{padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){#listen{animation:none}.ticker{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="globe" aria-label="Live globe showing the dawn line, city lights, recent earthquakes, the International Space Station and the Moon"></canvas>
+<p class="noglobe-msg">This browser can’t draw the globe, but the sound still works.</p>
+
+<header class="top">
+  <div class="mark">Worldsong<small>An instrument only the planet can play</small></div>
+  <div class="key" aria-live="polite">
+    <div><b id="keyname">Finding the Moon…</b><span id="keywhy">it sets the key</span></div>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1a2030"/><path id="moonlit" fill="#e9ecf2" d=""/></svg>
+  </div>
+</header>
+
+<section class="start" id="start">
+  <div class="in">
+    <h1>The planet is playing.</h1>
+    <p>Every note is a real event: sunrise reaching a city, an earthquake, the space station passing overhead. The Moon sets the key.</p>
+    <button id="listen" disabled>Loading…</button>
+    <p class="small" id="loadmsg">Loading cities, coastlines and orbits</p>
+  </div>
+</section>
+
+<footer class="bottom">
+  <div class="tickrow">
+    <div class="ticker" id="ticker" aria-live="polite">Listening to the planet</div>
+    <button class="logbtn" id="logbtn" aria-expanded="false" aria-controls="log">What was that?</button>
+  </div>
+  <div class="chips" role="group" aria-label="Layers: tap to mute or unmute">
+      <button class="chip" data-layer="dawn" aria-pressed="false" style="--c:var(--dawn)"><i></i><b>Dawn</b><span class="st">live</span></button>
+      <button class="chip" data-layer="quake" aria-pressed="false" style="--c:var(--quake)"><i></i><b>Quakes</b><span class="st">…</span></button>
+      <button class="chip" data-layer="iss" aria-pressed="false" style="--c:var(--iss)"><i></i><b>ISS</b><span class="st">…</span></button>
+      <button class="chip" data-layer="moon" aria-pressed="false" style="--c:var(--moon)"><i></i><b>Moon</b><span class="st">live</span></button>
+  </div>
+</footer>
+
+<aside class="drawer" id="log" hidden aria-label="Event log">
+  <div class="dhead"><h2>What was that?</h2><button id="closelog" aria-label="Close the log">×</button></div>
+  <p class="hint">Every sound, newest first, with a link to where it came from. Tap a layer below the globe to mute it.</p>
+  <ol id="events"></ol>
+  <details>
+    <summary>Where the sounds come from</summary>
+    <p><b>Dawn</b> is computed live from the Sun’s position over the 10,000 most populous places (GeoNames, CC BY 4.0). Each 2.5 seconds, the largest city to reach sunrise rings; the soft tone underneath swells with how many people the dawn is touching.</p>
+    <p><b>Earthquakes</b> come from the USGS Earthquake Hazards Program. Hosted on its own, this page reads USGS live. The claude.ai viewer blocks outside requests, so here it replays USGS’s past-day feed (generated <span id="snapinfo">at build time</span>) at the same time of day, one day later. Magnitude sets loudness and length, depth sets pitch, and waves from M5+ quakes spread across the globe at the real surface-wave speed of about 3.5 km/s.</p>
+    <p><b>The ISS</b> is computed live with SGP4 from CelesTrak orbital elements (epoch <span id="issepoch">at build time</span>). Its pitch follows its latitude, so each 92-minute orbit is one phrase. Chimes mark its sunrises and sunsets.</p>
+    <p><b>The Moon</b> is computed live. Its phase picks the key, stepping around the circle of fifths: twelve keys a month.</p>
+    <p>Worldsong v1.0 (Phase 1), December 1, 2026. Built with three.js, Tone.js, satellite.js and astronomy-engine. Coastlines from Natural Earth.</p>
+  </details>
+</aside>
+
+<noscript><p style="position:fixed;top:40%;left:0;right:0;text-align:center">Worldsong needs JavaScript to listen to the planet.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>

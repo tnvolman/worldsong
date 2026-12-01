@@ -1,0 +1,324 @@
+nc75472151|1796095632070|1.02|md|-122.799|38.8352|1.52|7 km WNW of Cobb, CA
+nn00927693|1796095489148|1.84|ml|-119.0762|39.3092|6.83|17 km SE of Silver Springs, Nevada
+nc75472146|1796095431740|1.07|md|-122.7957|38.8062|2.78|5 km NW of The Geysers, CA
+hv75078522|1796094974530|1.76|md|-155.4017|19.2767|27.68|11 km NE of Pāhala, Hawaii
+aka2026xtdsea|1796094711281|2|ml|-151.466|60.951|74.4|22 km SW of Tyonek, Alaska
+nc75472136|1796094400070|0.71|md|-122.8452|38.849|1.49|11 km WNW of Cobb, CA
+nc75472131|1796094099120|0.7|md|-122.7942|38.8258|2.72|6 km W of Cobb, CA
+aka2026xtdhue|1796093990113|1.2|ml|-153.121|60.483|16.6|73 km ENE of Port Alsworth, Alaska
+aka2026xtdedb|1796093739333|2.5|ml|-152.644|59.776|86.4|45 km W of Anchor Point, Alaska
+nc75472126|1796093172920|1.97|md|-121.188|36.5625|6.1|5 km NW of Pinnacles, CA
+ci41583864|1796093039920|1.94|ml|-118.4693|33.8452|12.69|7 km WSW of Hermosa Beach, CA
+us6000ueqc|1796092922219|4.2|mb|-68.6811|-21.2458|125.54|44 km W of Ollagüe, Chile
+us6000ueqh|1796092738456|4.3|mb|-179.2695|-31.1051|245.75|Kermadec Islands region
+aka2026xtcirg|1796092232138|2.9|ml|-137.559|58.732|5|92 km NW of Elfin Cove, Alaska
+ci41583856|1796091418620|1.13|ml|-118.1048|36.1745|8.18|15 km SW of Olancha, CA
+nc75472121|1796091354810|1.04|md|-122.7507|38.7878|0.84|1 km NNE of The Geysers, CA
+ci41583848|1796091152490|1|ml|-118.1133|36.174|2.13|15 km SW of Olancha, CA
+ci41583840|1796090186900|1.86|ml|-115.2533|32.5245|22.16|10 km ESE of Puebla, B.C., MX
+nc75472106|1796089802570|0.65|md|-122.8163|38.831|1.62|8 km NW of The Geysers, CA
+nn00927689|1796088955570|1.68|ml|-119.0789|39.3027|7.67|17 km SE of Silver Springs, Nevada
+us6000uepy|1796088718936|4.6|mb|-69.0538|-18.9213|128.8|58 km NE of Camiña, Chile
+aka2026xtaeea|1796088344278|1.6|ml|-155.685|57.96|5|85 km WNW of Karluk, Alaska
+aka2026xszydd|1796087926792|1.6|ml|-145.595|65.038|12.1|62 km ENE of Pleasant Valley, Alaska
+nn00927685|1796087350365|1.56|ml|-119.3861|38.3464|6.22|16 km NW of Bridgeport, California
+aka2026xszpaw|1796087298207|1.5|ml|-147.328|64.989|5|14 km ENE of Fox, Alaska
+nc75472101|1796086663680|0.97|md|-122.7572|38.7787|1.01|0 km NNW of The Geysers, CA
+nc75472096|1796085279970|1.49|md|-121.2197|36.5798|6.54|9 km NW of Pinnacles, CA
+ci41583832|1796084442870|1.83|ml|-116.6418|33.1152|5.96|5 km NW of Julian, CA
+ci41583824|1796084219340|1.54|ml|-117.6748|35.0382|-0.59|5 km NNW of Boron, CA
+nc75472091|1796084049100|1.05|md|-122.7513|38.7997|2.28|3 km N of The Geysers, CA
+nc75472086|1796083266380|1.02|md|-122.838|38.8478|0.38|10 km WNW of Cobb, CA
+hv75078482|1796083192870|1.63|ml|-155.4098|19.2982|29.96|12 km NE of Pāhala, Hawaii
+aka2026xsxeag|1796082939254|4.4|ml|176.896|51.781|13.3|279 km ESE of Attu Station, Alaska
+nc75472081|1796082676600|0.65|md|-122.8105|38.8248|2.52|7 km NW of The Geysers, CA
+ci41583816|1796082392190|1.61|ml|-117.2507|34.0332|15.03|2 km SSE of Loma Linda, CA
+aka2026xswqmh|1796081995625|4.4|ml|176.672|51.596|1.8|275 km ESE of Attu Station, Alaska
+us6000ueny|1796081377147|4.8|mb|-173.4125|-20.2195|10|108 km ESE of Pangai, Tonga
+aka2026xswasw|1796080910291|2|ml|-152.005|62.722|17.4|68 km WNW of Petersville, Alaska
+ci41583792|1796080521490|2.21|ml|-119.2445|34.1068|20.9|6 km SW of Port Hueneme, CA
+ci41583784|1796080439390|0.59|ml|-116.4605|33.486|11.39|21 km ESE of Anza, CA
+ci41583776|1796079757480|1.16|ml|-116.7647|33.2998|10.87|6 km N of Lake Henshaw, CA
+nc75472066|1796079479350|1.26|md|-122.7378|38.7747|0.84|2 km E of The Geysers, CA
+nc75472061|1796078802450|0.84|md|-122.8173|38.8312|1.82|8 km NW of The Geysers, CA
+uw714144441|1796078277940|0.04|md|-121.985|46.7807|0.08|4 km NE of Ashford, Washington
+ci41583744|1796077037090|0.4|ml|-116.7708|33.297|10.48|6 km N of Lake Henshaw, CA
+nc75472046|1796076582010|1.08|md|-122.8138|38.8267|2|7 km NW of The Geysers, CA
+nc75472041|1796076315130|1.07|md|-122.812|38.8215|2.67|7 km NW of The Geysers, CA
+hv75078432|1796075861100|1.78|md|-155.3805|19.0515|35.23|19 km SSE of Pāhala, Hawaii
+aka2026xstdrq|1796075730399|2|ml|-151.294|60.537|76.3|2 km SW of Kenai, Alaska
+pr2026334000|1796075560900|3.77|md|-68.794|18.382|142|13 km WSW of San Rafael del Yuma, Dominican Republic
+us6000uemg|1796075555625|5|mb|-26.1739|-58.2301|105.42|South Sandwich Islands region
+us6000uenr|1796075189370|3.5|ml|177.2363|51.8354|10.6|298 km ESE of Attu Station, Alaska
+hv75078427|1796075125660|1.58|ml|-155.4117|19.4677|0.58|18 km W of Volcano, Hawaii
+aka2026xsslwi|1796074484373|1.4|ml|-147.285|60.788|19.9|34 km WSW of Tatitlek, Alaska
+nc75472031|1796074410080|0.7|md|-122.8173|38.8317|1.28|8 km NW of The Geysers, CA
+ci41583720|1796073059570|1.06|ml|-117.5838|35.628|8.24|8 km E of Ridgecrest, CA
+nc75472021|1796073002660|1.1|md|-122.7912|38.822|1.08|6 km NNW of The Geysers, CA
+aka2026xsqwfb|1796071600882|1.4|ml|-148.245|62.278|54.6|54 km NNE of Chickaloon, Alaska
+nn00927673|1796070900920|1.63|ml|-119.0799|39.2997|10.23|17 km SE of Silver Springs, Nevada
+aka2026xsqgtl|1796070524837|3.8|ml|176.859|51.372|5|Rat Islands, Aleutian Islands, Alaska
+us6000ueli|1796070258219|5.2|mww|176.6398|51.668|10|269 km ESE of Attu Station, Alaska
+aka2026xsqcfg|1796070217257|2.1|ml|-153.651|58.763|6|89 km NNW of Aleneva, Alaska
+nc75472011|1796070157600|1.46|md|-122.8142|38.8158|2.75|7 km NW of The Geysers, CA
+nc75472006|1796070037020|1.33|md|-122.7882|38.8357|1.86|6 km WNW of Cobb, CA
+aka2026xsppcv|1796069298656|4.3|ml|177.016|51.536|9.1|299 km ESE of Attu Station, Alaska
+aka2026xsosfy|1796067728969|4.1|ml|177.045|51.707|8.9|292 km ESE of Attu Station, Alaska
+aka2026xsoptq|1796067560230|4.2|ml|176.929|51.721|8.4|284 km ESE of Attu Station, Alaska
+aka2026xsommz|1796067333661|1.7|ml|-140.932|59.881|12.2|77 km WNW of Yakutat, Alaska
+nc75471976|1796067174880|0.84|md|-122.8158|38.8202|3.48|7 km NW of The Geysers, CA
+aka2026xsojae|1796067089828|1.4|ml|-148.502|61.974|20|19 km N of Chickaloon, Alaska
+aka2026xsoemx|1796066777637|2.1|ml|-151.205|62.591|85.4|24 km WNW of Petersville, Alaska
+hv75078357|1796066507860|2.99|ml|-156.3878|20.2717|46.79|42 km S of Mākena, Hawaii
+pr71540503|1796066458630|2.29|md|-67.321|18.1872|23.24|16 km SSW of Stella, Puerto Rico
+us6000ueky|1796066258723|4.7|mb|176.7162|51.6823|10|273 km ESE of Attu Station, Alaska
+aka2026xsnuop|1796066090258|4|ml|177.143|51.792|5.9|294 km ESE of Attu Station, Alaska
+aka2026xsnslo|1796065947795|4.1|ml|176.854|51.828|1.5|274 km ESE of Attu Station, Alaska
+aka2026xsnfpj|1796065054610|1.6|ml|-148.114|61.684|13|22 km SE of Chickaloon, Alaska
+aka2026xsmlap|1796063630284|4.2|ml|176.881|51.859|0.6|274 km ESE of Attu Station, Alaska
+nn00927669|1796062740970|1.54|ml|-119.09|39.2999|8.17|17 km SE of Silver Springs, Nevada
+us6000uekg|1796062567254|4.4|mb|71.002|36.4207|138.65|51 km SSE of Jurm, Afghanistan
+nn00927666|1796062347734|2.03|ml|-119.0835|39.2994|8.03|17 km SE of Silver Springs, Nevada
+nn00927665|1796062205769|1.63|ml|-119.0755|39.2986|7.77|18 km SE of Silver Springs, Nevada
+nn00927663|1796061958963|1.57|ml|-119.1049|39.3086|7.18|15 km SE of Silver Springs, Nevada
+aka2026xslizl|1796061691083|1.5|ml|-147.756|61.262|17.8|61 km S of Glacier View, Alaska
+nn00927657|1796061690621|4.44|mwr|-119.07|39.2964|6|18 km SE of Silver Springs, Nevada
+ci41583584|1796061551780|1.81|ml|-118.4725|33.8552|13.73|7 km WSW of Manhattan Beach, CA
+aka2026xsldgx|1796061295390|2.9|ml|-152.17|62.67|5|74 km WNW of Petersville, Alaska
+ci41583576|1796061212180|0.44|ml|-116.7697|33.5648|6.9|9 km W of Anza, CA
+ci41583560|1796060580140|0.86|ml|-116.4993|33.502|11.76|17 km ESE of Anza, CA
+ci41583552|1796060493160|0.56|ml|-116.7603|33.2992|12.14|6 km N of Lake Henshaw, CA
+aka2026xskmsd|1796060152236|2.9|ml|-158.017|55.297|5|98 km SE of Perryville, Alaska
+aka2026xskdlt|1796059508795|0.9|ml|-148.093|61.399|24|44 km E of Knik River, Alaska
+ci41583536|1796059375530|0.56|ml|-116.76|33.2988|11.82|6 km N of Lake Henshaw, CA
+ci41583528|1796058739220|0.52|ml|-116.7573|33.2967|11.78|6 km N of Lake Henshaw, CA
+aka2026xsjary|1796057509262|3.8|ml|176.739|51.754|4.9|271 km ESE of Attu Station, Alaska
+ci41583520|1796057508220|0.53|ml|-116.7592|33.2992|11.67|6 km N of Lake Henshaw, CA
+hv75078312|1796057133710|1.5|ml|-155.4945|19.163|31.55|4 km SSW of Pāhala, Hawaii
+nn00927654|1796056736203|1.91|ml|-116.0695|37.2703|6.14|50 km SW of Rachel, Nevada
+nc75471931|1796056573620|0.63|md|-122.8515|38.825|1.83|10 km WNW of The Geysers, CA
+nc75471926|1796056559070|1.14|md|-122.8535|38.8255|1.54|10 km WNW of The Geysers, CA
+aka2026xsifvw|1796056072290|3.7|ml|176.869|51.954|3.9|269 km ESE of Attu Station, Alaska
+ci41583512|1796055942170|1.28|ml|-116.7065|33.536|5.46|4 km SW of Anza, CA
+nc75471921|1796055869950|0.76|md|-122.8183|38.8332|1.69|8 km NW of The Geysers, CA
+aka2026xshzqf|1796055646081|1.2|ml|-143.988|61.933|2.1|52 km NNE of Chitina, Alaska
+ci41583496|1796055609820|1.74|ml|-118.5043|33.8448|13.12|10 km WSW of Manhattan Beach, CA
+nc75471911|1796055605460|1.77|md|-121.2223|36.5963|6.57|10 km NW of Pinnacles, CA
+nc75471906|1796054453700|0.77|md|-122.7702|38.787|2.13|2 km NW of The Geysers, CA
+hv75078302|1796054369470|1.51|ml|-155.392|19.1958|30.41|9 km E of Pāhala, Hawaii
+ci41583488|1796054359530|1.46|ml|-118.1062|36.1783|8.73|15 km SW of Olancha, CA
+aka2026xshfgw|1796054237249|4.4|ml|177.042|51.788|6.1|288 km ESE of Attu Station, Alaska
+us6000uej0|1796053825277|4.7|mb|-91.5825|14.1818|83.91|26 km WSW of Tiquisate, Guatemala
+aka2026xsgvod|1796053564031|3.7|ml|177.226|51.804|9.5|298 km ESE of Attu Station, Alaska
+aka2026xsgvfa|1796053504377|3.9|ml|176.984|51.694|13.2|289 km ESE of Attu Station, Alaska
+aka2026xsglmq|1796052871512|3.8|ml|177.376|51.858|1.8|Rat Islands, Aleutian Islands, Alaska
+us6000ueix|1796052643915|4.5|mb|176.8794|51.5997|10|287 km ESE of Attu Station, Alaska
+aka2026xsgevk|1796052407683|4.3|ml|176.962|51.77|10.2|283 km ESE of Attu Station, Alaska
+ci41583480|1796052202390|0.24|ml|-116.7688|33.562|6.69|9 km W of Anza, CA
+aka2026xsgbcx|1796052150861|4.1|ml|177.051|51.876|5.9|284 km ESE of Attu Station, Alaska
+nc75471896|1796052060310|0.89|md|-122.846|38.824|2.16|9 km NW of The Geysers, CA
+us6000ueit|1796051801751|4.7|mb|-71.3646|-41.7984|211.72|22 km NE of El Bolsón, Argentina
+hv75078277|1796050906070|1.81|md|-155.489|19.1955|32.75|1 km SW of Pāhala, Hawaii
+aka2026xsfido|1796050830556|1.4|ml|-152.591|61.044|97.1|78 km W of Tyonek, Alaska
+ci41583472|1796050340290|1.69|ml|-118.476|33.8718|10.73|6 km WSW of Manhattan Beach, CA
+ci41583464|1796049695360|1.84|ml|-115.6108|33.1172|7.49|9 km N of Westmorland, CA
+ci41583456|1796049054400|1.75|ml|-118.4822|33.8438|13.71|8 km WSW of Hermosa Beach, CA
+pr71540498|1796048601380|2.99|md|-64.69|18.8523|11.31|58 km N of Cruz Bay, U.S. Virgin Islands
+ci41583440|1796048259080|0.96|ml|-117.5307|35.672|5|14 km ENE of Ridgecrest, CA
+aka2026xsdwhy|1796048225966|3.6|ml|177.409|51.842|7.4|Rat Islands, Aleutian Islands, Alaska
+aka2026xsdupa|1796048100275|1.9|ml|-152.964|59.773|103.3|63 km W of Anchor Point, Alaska
+nc75471881|1796047874680|1.6|md|-118.7025|37.574|8.78|2 km NW of Toms Place, CA
+ci41583432|1796047827900|0.82|ml|-116.8057|33.7827|17.15|9 km ENE of Valle Vista, CA
+nc75471876|1796047634100|1.17|md|-122.8163|38.8297|1.57|8 km NW of The Geysers, CA
+aka2026xsdlix|1796047460567|4.1|ml|177.252|51.772|10.5|Rat Islands, Aleutian Islands, Alaska
+aka2026xsdkqg|1796047410933|3.7|ml|177.3|51.828|6.1|Rat Islands, Aleutian Islands, Alaska
+hv75078257|1796046948550|1.39|ml|-155.4795|19.2347|27.27|3 km N of Pāhala, Hawaii
+tx2026xoiibo|1796046752239|2.5|ml|-102.694|32.156|6.32|20 km NNW of Goldsmith, Texas
+aka2026xsczwr|1796046666936|2.6|ml|-149.444|62.684|5|42 km NE of Chase, Alaska
+aka2026xscssy|1796046172705|1.3|ml|-151.968|60.669|89.7|35 km W of Salamatof, Alaska
+ci41583416|1796046074820|1.14|ml|-118.108|36.1755|10.78|15 km SW of Olancha, CA
+ci41583400|1796045822600|1.06|ml|-118.1088|36.1742|9.98|15 km SW of Olancha, CA
+us6000uei4|1796045761024|6.8|mww|-93.598|16.475|138.61|4 km ESE of Nueva Palestina, Mexico
+aka2026xsceyh|1796045217892|3.6|ml|177.087|51.689|11.6|295 km ESE of Attu Station, Alaska
+aka2026xscddm|1796045093290|3.5|ml|176.986|51.639|2.2|292 km ESE of Attu Station, Alaska
+us6000uei5|1796044312859|4.5|mb|176.7548|51.7199|10|273 km ESE of Attu Station, Alaska
+aka2026xsbqyq|1796044250062|3.6|ml|176.633|51.871|5.2|258 km ESE of Attu Station, Alaska
+nc75471861|1796043854480|1.1|md|-122.9345|38.7802|5.99|8 km ESE of Cloverdale, CA
+us6000uei0|1796043600599|5|mb|177.0991|52.1757|10|275 km ESE of Attu Station, Alaska
+aka2026xsbdnf|1796043322551|2.2|ml|-152.508|58.885|60.7|62 km SSW of Nanwalek, Alaska
+uu80166816|1796043289060|2.06|ml|-109.8258|41.609|-2.03|7 km NNE of Little America, Wyoming
+us6000uehy|1796043196359|5.2|mb|176.5827|51.7523|10|261 km ESE of Attu Station, Alaska
+ci41583384|1796043142540|1.54|ml|-118.466|33.8515|11.87|6 km W of Hermosa Beach, CA
+aka2026xsartb|1796042505245|3.5|ml|177.219|51.771|4.3|299 km ESE of Attu Station, Alaska
+ci41583368|1796042253920|2.46|ml|-118.4123|33.8685|11.03|1 km WNW of Hermosa Beach, CA
+aka2026xsacun|1796041471085|3.5|ml|177.385|51.917|12.1|Rat Islands, Aleutian Islands, Alaska
+aka2026xsabet|1796041359929|3.2|ml|177.548|52.019|14.7|Rat Islands, Aleutian Islands, Alaska
+ci41583360|1796041276110|1.35|ml|-116.6012|33.9348|13.26|6 km NW of Garnet, CA
+nc75471846|1796041173670|1.84|md|-122.7373|38.7962|1.55|3 km NE of The Geysers, CA
+ci41583352|1796041065380|0.61|ml|-116.9798|33.9622|17.01|4 km N of Beaumont, CA
+ci41583344|1796040892860|1.59|ml|-118.4605|33.8503|13.47|6 km WSW of Hermosa Beach, CA
+aka2026xrzppi|1796040557689|0.9|ml|-153.223|60.202|5|60 km E of Port Alsworth, Alaska
+uw714144071|1796040260930|0.86|ml|-122.1915|46.201|2.35|37 km NNE of Amboy, Washington
+nc75471841|1796040007650|0.38|md|-122.832|38.8322|0.95|9 km NW of The Geysers, CA
+aka2026xrzeoz|1796039795585|1.5|ml|-150.33|61.695|54|16 km WSW of Willow, Alaska
+nc75471836|1796039632260|2.02|md|-121.2058|36.5833|8.29|8 km NW of Pinnacles, CA
+nc75471831|1796039472900|1.6|md|-120.769|36.1863|2.19|22 km NNE of San Ardo, CA
+ci41583336|1796039334870|1.42|ml|-118.489|33.8638|11.55|8 km WSW of Manhattan Beach, CA
+ci41583328|1796039270750|0.57|ml|-116.7118|33.5358|5.66|4 km WSW of Anza, CA
+aka2026xrywbv|1796039205373|1.5|ml|-141.058|60.201|19.3|104 km NW of Yakutat, Alaska
+aka2026xryqhp|1796038807172|3.3|ml|177.306|51.855|5.2|Rat Islands, Aleutian Islands, Alaska
+nc75471816|1796038790980|1.84|md|-122.7977|38.8293|1.56|7 km W of Cobb, CA
+aka2026xryohn|1796038668502|3.5|ml|177.242|51.9|9.4|295 km ESE of Attu Station, Alaska
+aka2026xrykiv|1796038458188|3.4|ml|177.082|51.819|6.3|289 km ESE of Attu Station, Alaska
+aka2026xryiem|1796038245252|3.5|ml|177.002|51.789|14.3|285 km ESE of Attu Station, Alaska
+aka2026xryebb|1796037959384|3.7|ml|177.069|51.708|8.8|293 km ESE of Attu Station, Alaska
+aka2026xrybrd|1796037793982|1.2|ml|-141.664|60.145|15.9|127 km WNW of Yakutat, Alaska
+pr71540458|1796036497210|2.96|md|-67.0578|19.016|10.38|57 km N of Isabela, Puerto Rico
+aka2026xrxaje|1796035903474|4.4|ml|176.908|51.855|16|276 km ESE of Attu Station, Alaska
+aka2026xrwxfr|1796035673651|4.4|ml|176.12|51.669|3.2|239 km SE of Attu Station, Alaska
+ci41583320|1796035607090|0.32|ml|-116.7705|33.2973|10.43|6 km N of Lake Henshaw, CA
+ci41583312|1796035486080|0.94|ml|-116.7727|33.2977|10.3|6 km N of Lake Henshaw, CA
+ci41583304|1796035364370|1.43|ml|-116.7153|33.5317|5.53|5 km SW of Anza, CA
+ci41583296|1796035341170|1.83|ml|-118.4965|33.8473|10.66|9 km WSW of Manhattan Beach, CA
+aka2026xrwndg|1796034989644|3.6|ml|177.333|51.836|13.5|Rat Islands, Aleutian Islands, Alaska
+aka2026xrwlld|1796034871955|4.6|ml|177.013|51.727|9.3|289 km ESE of Attu Station, Alaska
+us6000uehk|1796034839363|5.3|mb|-46.3452|23.8036|10|northern Mid-Atlantic Ridge
+us6000uehf|1796034740269|5|mb|169.5922|-19.0523|294.79|63 km NNE of Isangel, Vanuatu
+ci41583288|1796034733150|1.68|ml|-118.415|33.8698|10.9|2 km WNW of Hermosa Beach, CA
+nm60629206|1796034696560|1.3|md|-89.9762|36.6268|8.81|4 km S of Bernie, Missouri
+aka2026xrwgef|1796034507793|3.7|ml|176.976|51.987|2.6|274 km ESE of Attu Station, Alaska
+aka2026xrwdad|1796034291420|1.6|ml|-150.139|61.122|14.5|16 km SW of Anchorage, Alaska
+aka2026xrvzuq|1796034068453|3.9|ml|177.175|51.89|8.3|291 km ESE of Attu Station, Alaska
+aka2026xrvttk|1796033648609|3.5|ml|177.717|51.65|5|Rat Islands, Aleutian Islands, Alaska
+ci41583280|1796033632520|0.42|ml|-116.7072|33.5375|5.74|4 km WSW of Anza, CA
+ci41583272|1796033450430|1.64|ml|-118.4118|33.871|11.31|2 km NW of Hermosa Beach, CA
+ci41583264|1796033416890|1.73|ml|-118.419|33.8692|10.9|2 km SSW of Manhattan Beach, CA
+ci41583256|1796032934590|1.53|ml|-118.4163|33.8715|11.65|2 km SSW of Manhattan Beach, CA
+ci41583248|1796032655120|1.37|ml|-118.4068|33.8687|11.79|1 km NW of Hermosa Beach, CA
+aka2026xrvfcs|1796032635423|4|ml|176.974|51.741|16.3|286 km ESE of Attu Station, Alaska
+ci41583240|1796032596080|1.59|ml|-118.4127|33.8705|11.19|2 km NW of Hermosa Beach, CA
+ci41583232|1796032341570|1.8|ml|-118.4953|33.8558|10.81|8 km WSW of Manhattan Beach, CA
+ci41583224|1796032335350|1.48|ml|-118.3845|33.8653|14.67|1 km ENE of Hermosa Beach, CA
+tx2026xoaidc|1796032126007|2|ml|-104.297|31.64|2.9|59 km S of Whites City, New Mexico
+ci41583216|1796032017220|1.35|ml|-117.4527|33.8558|14.4|7 km ESE of Home Gardens, CA
+nc75471776|1796031696950|1.85|md|-122.8172|38.8073|2.75|6 km WNW of The Geysers, CA
+aka2026xrurce|1796031665234|4.3|ml|176.676|51.56|13.3|278 km ESE of Attu Station, Alaska
+aka2026xrumva|1796031369348|3.8|ml|177.054|51.784|8.6|289 km ESE of Attu Station, Alaska
+uu80166811|1796030985400|1.64|md|-112.907|38.4978|1.69|14 km NE of Milford, Utah
+nc75471771|1796030895000|2.01|md|-121.2858|36.6553|5.02|15 km SSE of Tres Pinos, CA
+aka2026xruedt|1796030769831|3.9|ml|176.829|51.696|6.4|279 km ESE of Attu Station, Alaska
+aka2026xrtwbj|1796030212475|3.2|ml|-153.079|56.121|35.4|113 km SE of Akhiok, Alaska
+aka2026xrtwbz|1796030212022|0.6|ml|-153.087|60.096|21|66 km ENE of Pedro Bay, Alaska
+aka2026xrtvoy|1796030176770|3.6|ml|177.325|51.885|3.4|Rat Islands, Aleutian Islands, Alaska
+aka2026xrtumb|1796030100026|2|ml|-148.234|60.862|11.4|26 km ENE of Whittier, Alaska
+uu80166806|1796030046510|0.31|md|-111.005|44.704|6.42|9 km ENE of West Yellowstone, Montana
+aka2026xrtmsm|1796029563491|1.2|ml|-154.617|58.094|5|59 km N of Karluk, Alaska
+aka2026xrtlns|1796029481506|3.9|ml|176.697|51.58|1|278 km ESE of Attu Station, Alaska
+mb90214513|1796029329100|-0.01|ml|-111.2627|44.771|2.15|5 km W of Hebgen Lake Estates, Montana
+pr71540443|1796028865220|3.06|md|-64.9973|18.4958|29.42|18 km NNW of Charlotte Amalie, U.S. Virgin Islands
+nc75471766|1796028759000|1.56|md|-122.8173|38.807|2.85|6 km WNW of The Geysers, CA
+nc75471761|1796028534900|0.23|md|-122.7645|38.7892|3.22|1 km NNW of The Geysers, CA
+ci41583200|1796028163870|1.59|ml|-118.4673|33.8505|11.49|6 km WSW of Hermosa Beach, CA
+uu80166801|1796028105600|1.82|ml|-112.9108|38.4965|1.24|14 km NE of Milford, Utah
+aka2026xrspnr|1796027959009|3.6|ml|177.267|51.868|6.1|298 km ESE of Attu Station, Alaska
+ci41583192|1796027809910|0.84|ml|-117.1952|34.0108|3.72|5 km SSW of Redlands, CA
+aka2026xrsjjj|1796027532338|3.5|ml|176.883|51.913|7.3|272 km ESE of Attu Station, Alaska
+pr71540438|1796027107870|2.82|md|-65.8337|18.8053|24.93|41 km N of Suárez, Puerto Rico
+aka2026xrsbpi|1796026994687|4|ml|177.279|51.865|10.6|299 km ESE of Attu Station, Alaska
+ci41583184|1796026768630|0.5|ml|-116.5918|33.6815|11.84|13 km ESE of Idyllwild, CA
+aka2026xrrtuz|1796026456115|3.7|ml|177.204|51.829|8.6|296 km ESE of Attu Station, Alaska
+aka2026xrrssk|1796026380057|3.7|ml|176.865|51.674|11.2|283 km ESE of Attu Station, Alaska
+ci41583176|1796026362490|1.41|ml|-118.4655|33.8667|13.38|5 km WSW of Manhattan Beach, CA
+aka2026xrrhbv|1796025574717|0.9|ml|-154.738|58.406|2.3|94 km N of Karluk, Alaska
+aka2026xrrcph|1796025264572|4|ml|176.999|51.615|1.9|294 km ESE of Attu Station, Alaska
+aka2026xrqzdy|1796025026790|3.6|ml|177.304|51.884|6.5|Rat Islands, Aleutian Islands, Alaska
+us6000uegm|1796024940239|4.6|mwr|168.2714|-44.4711|10|64 km NNW of Arthurs Point, New Zealand
+us6000uegn|1796024742833|4.6|mb|176.9512|51.9558|10|274 km ESE of Attu Station, Alaska
+aka2026xrqqno|1796024424805|4.2|ml|176.912|51.879|3.6|275 km ESE of Attu Station, Alaska
+aka2026xrqove|1796024311413|3.8|ml|177.066|51.928|5|283 km ESE of Attu Station, Alaska
+aka2026xrqmwc|1796024175531|3.9|ml|177.131|51.87|4.9|289 km ESE of Attu Station, Alaska
+aka2026xrqikx|1796023868950|3.7|ml|177.034|51.813|5.6|286 km ESE of Attu Station, Alaska
+aka2026xrqana|1796023321015|3.3|ml|-153.966|56.843|32.1|16 km SE of Akhiok, Alaska
+aka2026xrpwdq|1796023160469|3.6|ml|-153.08|56.132|29.1|112 km SE of Akhiok, Alaska
+aka2026xrpxui|1796023123600|3.1|ml|-153.102|56.227|32.5|103 km SE of Akhiok, Alaska
+aka2026xrpueh|1796022883418|4.2|ml|177.274|51.811|7|Rat Islands, Aleutian Islands, Alaska
+us6000uegc|1796022745239|5.2|mb|-178.1296|-28.1181|93.38|Kermadec Islands region
+aka2026xrposx|1796022506257|4.3|ml|176.901|51.9|10.5|274 km ESE of Attu Station, Alaska
+us6000uegb|1796022445195|4.5|mb|176.9697|51.932|10|276 km ESE of Attu Station, Alaska
+se60506623|1796022317020|2.3|md|-86.6222|36.1742|8.28|2 km S of Hermitage, Tennessee
+us6000ueg9|1796022282543|4.9|mb|177.0918|51.6758|10|296 km ESE of Attu Station, Alaska
+ci41583168|1796021974910|0.95|ml|-116.314|33.102|11.92|18 km WSW of Ocotillo Wells, CA
+aka2026xrpdmn|1796021731535|4.4|ml|177.453|51.863|8.8|Rat Islands, Aleutian Islands, Alaska
+us6000ueg6|1796021574844|5.4|mb|177.278|52.178|10|287 km ESE of Attu Station, Alaska
+nc75471736|1796021517390|1.13|md|-122.7888|38.8118|2.71|5 km NW of The Geysers, CA
+nc75471726|1796021268540|1.07|md|-122.7883|38.812|3|5 km NW of The Geysers, CA
+aka2026xroveb|1796021152279|1.1|ml|-155.138|58.246|5|85 km NNW of Karluk, Alaska
+aka2026xroudd|1796021078851|4.2|ml|176.589|51.96|2.5|251 km ESE of Attu Station, Alaska
+aka2026xrorqy|1796020902853|3.7|ml|177.338|51.87|7.4|Rat Islands, Aleutian Islands, Alaska
+aka2026xronyt|1796020649103|4.4|ml|176.925|51.796|8.8|280 km ESE of Attu Station, Alaska
+aka2026xroibv|1796020246303|1.1|ml|-154.701|58.402|5|93 km N of Karluk, Alaska
+ci41583160|1796019917560|1.1|ml|-118.5443|34.0873|8.6|6 km E of Topanga, CA
+us6000uefv|1796019901146|4.9|mb|177.2298|52.202|10|283 km ESE of Attu Station, Alaska
+us6000uefx|1796019703969|4.3|mb|176.98|51.793|10|283 km ESE of Attu Station, Alaska
+aka2026xrnvww|1796019402827|4.2|ml|177.006|52.155|3.6|270 km ESE of Attu Station, Alaska
+aka2026xrnucs|1796019279971|4|ml|177.109|51.666|12|298 km ESE of Attu Station, Alaska
+nc75471716|1796019198500|1.97|md|-122.8257|39.3195|3.57|15 km SE of Lake Pillsbury, CA
+aka2026xrnqcw|1796019004095|3.9|ml|177.339|51.837|8|Rat Islands, Aleutian Islands, Alaska
+nc75471711|1796018883280|0.76|md|-122.7942|38.814|3.18|5 km NW of The Geysers, CA
+aka2026xrnofu|1796018872962|4|ml|177.01|51.884|1.2|281 km ESE of Attu Station, Alaska
+aka2026xrnlup|1796018696435|4.3|ml|177.005|51.768|6.4|286 km ESE of Attu Station, Alaska
+aka2026xrnhwh|1796018398291|4|ml|176.624|51.761|6.3|263 km ESE of Attu Station, Alaska
+aka2026xrndth|1796018150560|3.9|ml|177.321|51.834|16.6|Rat Islands, Aleutian Islands, Alaska
+aka2026xrncqx|1796018079701|0.6|ml|-155.034|58.274|5|85 km NNW of Karluk, Alaska
+aka2026xrnckj|1796018054721|3.9|ml|176.901|51.828|1.2|277 km ESE of Attu Station, Alaska
+aka2026xrnbcn|1796017955817|4.1|ml|177.155|51.984|3.9|286 km ESE of Attu Station, Alaska
+aka2026xrmwhp|1796017627900|4.4|ml|177.146|51.865|7.6|291 km ESE of Attu Station, Alaska
+aka2026xrmvli|1796017546894|2.9|ml|-153.082|56.141|28.4|111 km SE of Akhiok, Alaska
+aka2026xrmtde|1796017412860|1.2|ml|-154.728|58.408|2|94 km N of Karluk, Alaska
+aka2026xrmssj|1796017384411|1.6|ml|-148.104|61.649|10.6|25 km SE of Chickaloon, Alaska
+aka2026xrmqpp|1796017241190|2.3|ml|-151.122|62.837|97.4|42 km NNW of Petersville, Alaska
+aka2026xrmifr|1796016658278|3.7|ml|177.141|51.99|18.9|285 km ESE of Attu Station, Alaska
+aka2026xrmdjw|1796016323192|1.6|ml|-159.746|56.249|38.3|41 km NNW of Ivanof Bay, Alaska
+nc75471701|1796016300150|0.67|md|-120.4182|36.0047|1.88|12 km N of Parkfield, CA
+aka2026xrmcwh|1796016288315|1.9|ml|-150.925|61.697|61.2|27 km NW of Susitna, Alaska
+nc75471696|1796016253440|0.71|md|-121.2927|36.9585|5.81|16 km NE of Hollister, CA
+aka2026xrmafo|1796016136247|1|ml|-155.184|58.225|1.9|84 km NNW of Karluk, Alaska
+us6000uefc|1796016119417|5.3|mb|176.7996|51.6339|10|281 km ESE of Attu Station, Alaska
+hv75078147|1796015962960|1.73|md|-155.475|19.1098|29.47|10 km S of Pāhala, Hawaii
+us6000uef8|1796015905936|5|mb|177.2714|51.7009|10|Rat Islands, Aleutian Islands, Alaska
+aka2026xrlvbs|1796015748086|4.1|ml|176.946|51.854|6|278 km ESE of Attu Station, Alaska
+aka2026xrlurc|1796015713155|3.9|ml|177.503|51.667|6.3|Rat Islands, Aleutian Islands, Alaska
+aka2026xrlrzq|1796015574435|4.2|ml|177.008|51.483|2.3|Rat Islands, Aleutian Islands, Alaska
+aka2026xrlqlj|1796015427827|3.9|ml|176.958|51.622|4.6|291 km ESE of Attu Station, Alaska
+aka2026xrlpou|1796015367791|4|ml|176.997|51.582|1.1|295 km ESE of Attu Station, Alaska
+ci41583152|1796015231900|0.89|ml|-117.4105|34.1443|8.92|6 km NW of Rialto, CA
+us6000uef9|1796015076701|4.2|mb|177.2345|51.5867|10|Rat Islands, Aleutian Islands, Alaska
+aka2026xrlglq|1796014737223|2|ml|-142.668|60.558|19.4|98 km S of McCarthy, Alaska
+aka2026xrlfkv|1796014665202|4.4|ml|176.889|51.759|9.4|280 km ESE of Attu Station, Alaska
+us6000uef2|1796014515285|4.8|mb|176.6219|51.5943|10|272 km ESE of Attu Station, Alaska
+aka2026xrlces|1796014438114|4.1|ml|176.97|51.711|9.1|287 km ESE of Attu Station, Alaska
+ci41583144|1796014017370|1.87|ml|-118.4842|33.8517|13.37|8 km WSW of Manhattan Beach, CA
+aka2026xrkpep|1796013533322|4.4|ml|176.885|51.773|8.4|279 km ESE of Attu Station, Alaska
+us6000ueey|1796013362768|4.7|mb|177.2183|51.9398|15.14|292 km ESE of Attu Station, Alaska
+us6000uef5|1796013153438|4.2|mb|177.1106|51.9744|5.7|284 km ESE of Attu Station, Alaska
+us6000uefq|1796012960926|4.3|mb|176.5733|51.5253|10|274 km ESE of Attu Station, Alaska
+us6000uef4|1796012904929|4.2|mb|176.819|51.5989|16.06|284 km ESE of Attu Station, Alaska
+us6000uef0|1796012720324|3.8|mb|177.0005|51.7962|10|285 km ESE of Attu Station, Alaska
+nc75471691|1796012447480|1.28|md|-122.818|38.8343|1.7|8 km NW of The Geysers, CA
+aka2026xrjypf|1796012393296|4.4|ml|176.972|52.081|3.9|271 km ESE of Attu Station, Alaska
+aka2026xrjxuh|1796012330539|4.2|ml|177.137|51.899|7.7|288 km ESE of Attu Station, Alaska
+aka2026xrjpti|1796011783658|4.3|ml|177.169|51.854|7|292 km ESE of Attu Station, Alaska
+aka2026xrjleq|1796011465539|4.2|ml|177.365|51.905|2.4|Rat Islands, Aleutian Islands, Alaska
+us6000uefi|1796010892943|4.4|mb|177.0887|51.7293|10|293 km ESE of Attu Station, Alaska
+us6000ueew|1796010871742|4.1|mb|177.0385|51.6564|24.45|294 km ESE of Attu Station, Alaska
+aka2026xrjakc|1796010719416|4.6|ml|-154.488|57.427|28.4|15 km S of Karluk, Alaska
+us6000uees|1796010682230|4.1|mb|177.1727|51.6673|8.63|Rat Islands, Aleutian Islands, Alaska
+us6000ueem|1796010437933|4.8|mb|177.3519|52.1443|10.82|293 km ESE of Attu Station, Alaska
+tx2026xnogcx|1796010274581|1.8|ml|-104.255|31.614|6.84|55 km NW of Toyah, Texas
+aka2026xritou|1796010246949|3.5|ml|-150.12|61.757|5|4 km WNW of Willow, Alaska
+tx2026xnoeef|1796010105635|1.6|ml|-104.463|31.645|5.43|59 km S of Whites City, New Mexico
+aka2026xriqwi|1796010059469|4.5|ml|177.13|51.662|1.5|299 km ESE of Attu Station, Alaska
+aka2026xriqeb|1796009984326|4.6|ml|176.713|51.688|17.6|273 km ESE of Attu Station, Alaska
+aka2026xrioai|1796009862853|2.2|ml|-154.965|58.243|0.4|80 km NNW of Karluk, Alaska
+us6000ueee|1796009707213|5.6|mb|177.0082|51.7667|10|287 km ESE of Attu Station, Alaska
+aka2026xrijcw|1796009523311|4.4|ml|177.063|51.913|3.7|283 km ESE of Attu Station, Alaska

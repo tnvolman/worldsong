@@ -1,0 +1,33 @@
+// Offline render harness: plays a dense, scripted passage through the real performer
+// and reports peak / RMS, so levels can be checked without ears.
+import { renderOffline } from '../src/performer.js';
+import * as C from '../src/composer.js';
+
+const stats = ch => {
+  let peak = 0, sum = 0, n = 0, nan = false;
+  for (const c of ch) for (let i = 0; i < c.length; i++) {
+    const v = c[i];
+    if (Number.isNaN(v)) nan = true;
+    const a = Math.abs(v);
+    if (a > peak) peak = a;
+    sum += v * v; n++;
+  }
+  return { peakDb: +(20 * Math.log10(peak)).toFixed(2), rmsDb: +(20 * Math.log10(Math.sqrt(sum / n))).toFixed(2), nan };
+};
+
+window.__renderTest = async () => {
+  const key = C.keyFromMoonPhase(260);
+  const voice = C.moonVoice(key, 0.58, 390000);
+  const busy = await renderOffline(24, key, voice, p => {
+    const sp = { pan: 0, gain: 1 };
+    for (let t = 0.5; t < 22; t += 2.5) p.playDawn(C.dawnNote({ lat: (t * 7) % 100 - 40, pop: 5e6 }, key), { pan: Math.sin(t), gain: 1 }, t);
+    [1, 2.2, 3.4, 4.6].forEach((t, i) => p.playQuake(C.quakeNote({ id: 'q' + i, mag: 4.5 + i * 0.3, depth: 10 }, key), sp, t));
+    p.playQuake(C.quakeNote({ id: 'big', mag: 6.8, depth: 138 }, key), sp, 6);
+    for (let t = 0.3; t < 20; t += 0.7) p.playQuake(C.quakeNote({ id: 't' + t, mag: 1.2, depth: 5 }, key), { pan: -0.5, gain: 1 }, t);
+    [0.2, 5.5, 11, 16.5].forEach(t => p.playIss(C.issNote(30, key), sp, t));
+    p.chime(C.issChime('sunrise', key), sp, 9);
+  });
+  const quiet = await renderOffline(8, key, voice, () => {});
+  const q = stats(quiet);
+  return { busy: stats(busy), droneOnly: q };
+};
