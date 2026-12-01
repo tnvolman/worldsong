@@ -1,13 +1,15 @@
 // WORLDSONG relay — a Cloudflare Pages Function at /api/<source>.
-// Takes a SOURCE KEY from an allowlist (never a raw URL) and trims NOAA's large
-// files to what the page needs. NOAA's real-time files list the newest rows first,
-// so the relay reads only the head of the stream and stops: that keeps it far
-// inside the Workers Free plan's 10 ms CPU limit.
+// Takes a SOURCE KEY from an allowlist (never a raw URL) and trims large upstream
+// files to what the page needs, staying inside the Workers Free plan's 10 ms CPU limit:
+// - NOAA real-time solar wind lists newest rows first, so the relay reads only the head.
+// - NOAA OVATION aurora (~0.9 MB) is scanned with a hand-rolled integer parser.
+// - NASA NeoWs is read with the NASA_API_KEY secret, which never leaves the server.
 
 const SWPC = 'https://services.swpc.noaa.gov';
-const TTL = { solarwind: 60, kp: 300 };
+const NASA = 'https://api.nasa.gov';
+const TTL = { solarwind: 60, kp: 300, aurora: 300, asteroids: 3600 };
 
-// Rows in these files are flat JSON objects (no nesting), newest first.
+// Rows in NOAA's real-time files are flat JSON objects (no nesting), newest first.
 export async function headRows(url, wantActive, maxBytes, fetchImpl = fetch) {
   const res = await fetchImpl(url, { cf: { cacheTtl: 30, cacheEverything: true } });
   if (!res.ok || !res.body) throw new Error(`upstream ${res.status}`);
@@ -38,7 +40,7 @@ export async function headRows(url, wantActive, maxBytes, fetchImpl = fetch) {
 
 const minute = tag => Date.parse(tag.slice(0, 16) + ':00Z');
 
-export async function solarwind(base, fetchImpl = fetch) {
+export async function solarwind({ base, fetchImpl = fetch }) {
   const [wind, mag] = await Promise.all([
     headRows(`${base}/json/rtsw/rtsw_wind_1m.json`, 60, 450000, fetchImpl),
     headRows(`${base}/json/rtsw/rtsw_mag_1m.json`, 60, 300000, fetchImpl),
@@ -56,15 +58,16 @@ export async function solarwind(base, fetchImpl = fetch) {
   return { spacecraft: src ? src.source : null, fields: ['t', 'speed', 'density', 'bz', 'bt'], rows };
 }
 
-export async function kp(base, fetchImpl = fetch) {
-  const get = async u => {
-    const r = await fetchImpl(u, { cf: { cacheTtl: 60, cacheEverything: true } });
-    if (!r.ok) throw new Error(`upstream ${r.status}`);
-    return r.json();
-  };
+async function getJSON(url, ttl, fetchImpl) {
+  const r = await fetchImpl(url, { cf: { cacheTtl: ttl, cacheEverything: true } });
+  if (!r.ok) throw new Error(`upstream ${r.status}`);
+  return r.json();
+}
+
+export async function kp({ base, fetchImpl = fetch }) {
   const [m1, h3] = await Promise.all([
-    get(`${base}/json/planetary_k_index_1m.json`),
-    get(`${base}/products/noaa-planetary-k-index.json`),
+    getJSON(`${base}/json/planetary_k_index_1m.json`, 60, fetchImpl),
+    getJSON(`${base}/products/noaa-planetary-k-index.json`, 300, fetchImpl),
   ]);
   const estimated = m1.slice(-60)
     .filter(r => typeof r.estimated_kp === 'number')
@@ -73,7 +76,92 @@ export async function kp(base, fetchImpl = fetch) {
   return { estimated, kp3h: last ? [minute(last.time_tag), last.Kp] : null };
 }
 
-const HANDLERS = { solarwind, kp };
+// OVATION: {"coordinates": [[lon, lat, probability %], ...]} on a 1° grid (65,160 points, ~0.9 MB).
+// Scanned as raw bytes (no text decoding, no JSON.parse): ~3 ms. Returns 2° cells poleward
+// of 40° with probability ≥ 3, plus the equatorward edge of ≥ 10 % in each hemisphere.
+export function parseOvation(input) {
+  const b = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+  const head = new TextDecoder().decode(b.subarray(0, 400));
+  const field = name => { const m = new RegExp(`"${name}":\\s*"([^"]+)"`).exec(head); return m ? m[1] : null; };
+  const key = [34, 99, 111, 111, 114, 100, 105, 110, 97, 116, 101, 115, 34]; // "coordinates"
+  const n = b.length;
+  let i = 0;
+  search: for (; i < n; i++) { for (let k = 0; k < key.length; k++) if (b[i + k] !== key[k]) continue search; break; }
+  if (i >= n) throw new Error('no coordinates');
+  while (i < n && b[i] !== 91) i++;
+  i++;
+  const grid = new Uint8Array(180 * 91);
+  let max = 0, northEdge = null, southEdge = null, points = 0;
+  let idx = 0, lon = 0, lat = 0, num = 0, neg = false, inNum = false, frac = false, depth = 0;
+  for (; i < n; i++) {
+    const c = b[i];
+    if (c >= 48 && c <= 57) { if (!frac) { num = num * 10 + (c - 48); inNum = true; } continue; }
+    if (c === 46 && inNum) { frac = true; continue; }
+    if (c === 45) { neg = true; continue; }
+    if (inNum) {
+      const v = neg ? -num : num;
+      num = 0; neg = false; inNum = false; frac = false;
+      if (idx === 0) lon = v;
+      else if (idx === 1) lat = v;
+      else {
+        points++;
+        if (v > max) max = v;
+        if (v >= 10) {
+          if (lat > 0 && (northEdge === null || lat < northEdge)) northEdge = lat;
+          if (lat < 0 && (southEdge === null || lat > southEdge)) southEdge = lat;
+        }
+        if (v >= 3 && (lat >= 40 || lat <= -40)) {
+          const k = ((lat + 90) >> 1) * 180 + ((((lon % 360) + 360) % 360) >> 1);
+          if (v > grid[k]) grid[k] = Math.min(255, v);
+        }
+      }
+      idx = idx === 2 ? 0 : idx + 1;
+    }
+    if (c === 91) depth++;
+    else if (c === 93) { if (depth === 0) break; depth--; }
+  }
+  const cells = [];
+  for (let cy = 0; cy < 91; cy++) for (let cx = 0; cx < 180; cx++) {
+    const v = grid[cy * 180 + cx];
+    if (v) cells.push(cx * 2 + 1, cy * 2 - 89, v);
+  }
+  return { observed: field('Observation Time'), forecast: field('Forecast Time'), points, max, northEdge, southEdge, cells };
+}
+
+export async function aurora({ base, fetchImpl = fetch }) {
+  const r = await fetchImpl(`${base}/json/ovation_aurora_latest.json`, { cf: { cacheTtl: 240, cacheEverything: true } });
+  if (!r.ok) throw new Error(`upstream ${r.status}`);
+  return parseOvation(new Uint8Array(await r.arrayBuffer()));
+}
+
+export async function asteroids({ env, fetchImpl = fetch, now = Date.now() }) {
+  const key = env && env.NASA_API_KEY;
+  if (!key) { const e = new Error('no key'); e.code = 'no_key'; throw e; }
+  const day = ms => new Date(ms).toISOString().slice(0, 10);
+  const url = `${(env && env.NASA_BASE) || NASA}/neo/rest/v1/feed?start_date=${day(now)}&end_date=${day(now + 86400000)}&api_key=${encodeURIComponent(key)}`;
+  const r = await fetchImpl(url, { cf: { cacheTtl: 3600, cacheEverything: true } });
+  if (!r.ok) throw new Error(`upstream ${r.status}`);   // never echo the URL: it holds the key
+  const j = await r.json();
+  const out = [];
+  for (const list of Object.values(j.near_earth_objects || {})) {
+    for (const o of list) {
+      for (const c of o.close_approach_data || []) {
+        if (c.orbiting_body !== 'Earth' || typeof c.epoch_date_close_approach !== 'number') continue;
+        const m = o.estimated_diameter && o.estimated_diameter.meters;
+        out.push([
+          c.epoch_date_close_approach, String(o.name),
+          m ? Math.round((m.estimated_diameter_min + m.estimated_diameter_max) / 2) : null,
+          +(+c.miss_distance.lunar).toFixed(2), +(+c.relative_velocity.kilometers_per_second).toFixed(2),
+          !!o.is_potentially_hazardous_asteroid, String(o.nasa_jpl_url || ''), String(o.id),
+        ]);
+      }
+    }
+  }
+  out.sort((a, b) => a[0] - b[0]);
+  return { fields: ['t', 'name', 'diameterM', 'missLunar', 'speedKms', 'hazardous', 'jplUrl', 'id'], approaches: out };
+}
+
+const HANDLERS = { solarwind, kp, aurora, asteroids };
 
 const json = (body, status, maxAge = 0) => new Response(JSON.stringify(body), {
   status,
@@ -96,7 +184,7 @@ export async function onRequestGet(context) {
     if (hit) return hit;
   }
   try {
-    const body = await handler((env && env.SWPC_BASE) || SWPC);
+    const body = await handler({ base: (env && env.SWPC_BASE) || SWPC, env, fetchImpl: fetch, now: Date.now() });
     body.relayedAt = Date.now();
     const res = json(body, 200, TTL[key]);
     if (cache) {
@@ -106,6 +194,7 @@ export async function onRequestGet(context) {
     }
     return res;
   } catch (e) {
+    if (e && e.code === 'no_key') return json({ error: 'no key' }, 503);
     return json({ error: 'upstream unavailable' }, 502);
   }
 }

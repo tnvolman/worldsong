@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.1 · 2026-12-01
+Version 1.2 · 2026-12-01
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -45,3 +45,21 @@ Version 1.1 · 2026-12-01
 **2026-12-01 · Solar wind pad levels.** Speed 280–750 km/s maps to a 420–3,360 Hz filter (below ~420 Hz a phone speaker plays nothing). Measured offline: a calm pad adds ~1 dB RMS under the drones; a storm pad with every other layer busy peaks at −1.6 dBFS.
 
 **2026-12-01 · Mixer settings live in the browser (localStorage).** One person, one device: no server state needed, and it costs nothing.
+
+## Phase 2, steps 3 and 4
+
+**2026-12-01 · Michael's instruction, word for word:**
+> Complete all steps and provide me a completed paxkage
+
+**2026-12-01 · The relay reads OVATION as bytes.** The aurora file is ~918 KB of `[lon, lat, value]` integers. `JSON.parse` on it took ~4.4 ms of CPU, too close to the Workers Free limit of 10 ms once network work is added. A byte scanner reads it in ~3.5 ms and returns only cells poleward of 40° with at least 3% probability, on a 2° grid (2,880 cells in the test file, 29 KB), plus the oval's peak and its equatorward edge in each hemisphere.
+
+**2026-12-01 · Aurora sound.** Four soft sines on the key's 1st, 2nd, 3rd and 5th scale degrees, each drifting on its own slow LFO (0.11–0.31 Hz), high-passed at 700 Hz. Loudness: 75% from Kp, 25% from the oval's brightest cell, so it is nearly silent on quiet nights and fills in during storms. On the globe, green points brightest on the night side.
+
+**2026-12-01 · Wikipedia comes straight from Wikimedia, not through the relay.** EventStreams allows cross-origin requests, so relaying it would only spend the free request and CPU budget. Measured: ~37 events a second across all wikis, ~44 KB/s, about 150 MB an hour; human edits on Wikipedia alone run ~3 a second. So the page connects only while you're listening and the layer is audible (mute or solo-away disconnects it), keeps `bot === false`, types `edit` and `new`, domains ending `.wikipedia.org`, and plays at most 3 notes a second (token bucket). The log gets one line every 15 seconds (count, plus a link to one edit) instead of one per edit. If Wikimedia refuses a connection, the page retries after 5 s, doubling up to 5 min; dropped connections the browser resumes on its own.
+
+**2026-12-01 · Asteroids: one gong per close approach, at its minute.** The relay asks NASA's NeoWs feed for today and tomorrow (UTC), at most hourly, with the `NASA_API_KEY` secret. Its answer never contains the request URL or the key, and a test checks that. No key yet: the chip says "needs key". NASA down: the chip says so and the rest plays on. The gong is an FM bell with a sub: bigger rocks sound lower, closer passes louder and longer (8–18 s), and the atmosphere flashes.
+
+**2026-12-01 · Levels with all eight layers.** Worst case measured offline: storm pad, full aurora, Wikipedia at its cap with large edits, and a 900 m asteroid at 0.3 lunar distances landing on top of an M6.8 gong. A stacked gong pushed the peak to −0.24 dBFS, so the asteroid level went from 0.75 to 0.6 and the final trim from 0.85 to 0.78. Result: peak −1.28 dBFS, RMS −20.0 dBFS; drone bed alone −23.6 dBFS RMS.
+
+**2026-12-01 · The start screen names what isn't live.** Instead of one generic line, it lists each layer that is stale, down or waiting for a key ("The asteroids: needs key. Everything else is live.").
+

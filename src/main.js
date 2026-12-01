@@ -1,4 +1,5 @@
-// WORLDSONG — Phase 2 (steps 1–2): solar wind, the Sun picking the scale, mixer, Now playing.
+// WORLDSONG — Phase 2: solar wind, the Sun picking the scale, mixer, Now playing,
+// aurora shimmer, Wikipedia plucks, asteroid gong.
 // Wires sources (feeds, Sun, Moon, ISS, solar wind) → composer → performer + globe + log.
 import { UI, ago, loadMix } from './ui.js';
 import { GlobeView } from './globe.js';
@@ -10,6 +11,94 @@ import * as C from './composer.js';
 
 const SWPC_WIND = 'https://www.swpc.noaa.gov/products/real-time-solar-wind';
 const SWPC_KP = 'https://www.swpc.noaa.gov/products/planetary-k-index';
+const SWPC_AURORA = 'https://www.swpc.noaa.gov/products/aurora-30-minute-forecast';
+const WIKI_STREAM = 'https://stream.wikimedia.org/v2/stream/recentchange';
+const safeWikiUrl = u => typeof u === 'string' && /^https:\/\/[a-z0-9-]+(\.m)?\.wikipedia\.org\//.test(u) ? u : null;
+
+// OVATION aurora map through the relay, every 5 minutes.
+class AuroraSource {
+  constructor() { this.mode = 'loading'; this.at = 0; this.busy = false; this.data = null; }
+  async poll(now) {
+    if (this.busy || now - this.at < 300000) return;
+    this.at = now; this.busy = true;
+    try {
+      const j = await tryJSON('api/aurora', 10000);
+      if (j && Array.isArray(j.cells)) { this.data = j; this.mode = 'live'; this.fresh = true; }
+      else this.mode = this.data ? 'stale' : 'down';
+    } finally { this.busy = false; }
+  }
+}
+
+// NASA close approaches through the relay (the key stays on the server), hourly.
+class AsteroidSource {
+  constructor(now) { this.mode = 'loading'; this.at = 0; this.busy = false; this.list = []; this.cursor = now; }
+  async poll(now) {
+    if (this.busy || now - this.at < 3600000) return;
+    this.at = now; this.busy = true;
+    try {
+      let j = null, noKey = false;
+      try {
+        const r = await fetch('api/asteroids', { cache: 'no-store' });
+        if (r.ok) j = await r.json();
+        else if (r.status === 503) { const e = await r.json().catch(() => null); noKey = !!(e && e.error === 'no key'); }
+      } catch (e) { /* unreachable: status shows it */ }
+      if (j && Array.isArray(j.approaches)) {
+        this.list = j.approaches.map(a => ({ t: a[0], name: a[1], diameterM: a[2], missLunar: a[3], speedKms: a[4], hazardous: a[5], url: a[6], id: a[7] }));
+        this.mode = 'live'; this.fresh = true;
+      } else this.mode = noKey ? 'needs key' : this.list.length ? 'stale' : 'down';
+    } finally { this.busy = false; }
+  }
+  due(now) { const out = this.list.filter(a => a.t > this.cursor && a.t <= now); this.cursor = Math.max(this.cursor, now); return out; }
+  next(now) { return this.list.find(a => a.t > now) || null; }
+}
+
+// Wikimedia's live stream, straight from the browser. Connected only while the layer is audible.
+class WikiSource {
+  constructor() { this.mode = 'off'; this.es = null; this.queue = []; this.lastMsg = 0; this.wanted = false; this.timer = null; this.retryMs = 5000; }
+  connect() {
+    this.wanted = true;
+    if (!this.es && !this.timer) this.open();
+  }
+  open() {
+    this.timer = null;
+    if (!this.wanted) return;
+    if (this.mode === 'off') this.mode = 'connecting';
+    try {
+      const es = new EventSource(WIKI_STREAM);
+      es.onopen = () => { this.retryMs = 5000; };
+      es.onmessage = m => {
+        this.lastMsg = Date.now();
+        this.mode = 'live';
+        let d;
+        try { d = JSON.parse(m.data); } catch (e) { return; }
+        if (C.isHumanWikipediaEdit(d) && this.queue.length < 300) this.queue.push({ e: d, at: Date.now() });
+      };
+      es.onerror = () => {
+        if (!this.lastMsg || Date.now() - this.lastMsg > 30000) this.mode = 'down';
+        // The browser reconnects dropped streams itself. A refused one (error status, blocked) stays closed,
+        // so try again later, waiting longer each time (5 s, doubling, at most 5 min).
+        if (es.readyState === EventSource.CLOSED) {
+          if (this.es === es) this.es = null;
+          this.mode = 'down';
+          this.retryLater();
+        }
+      };
+      this.es = es;
+    } catch (e) { this.mode = 'down'; this.retryLater(); }
+  }
+  retryLater() {
+    if (!this.wanted || this.timer) return;
+    this.timer = setTimeout(() => this.open(), this.retryMs);
+    this.retryMs = Math.min(this.retryMs * 2, 300000);
+  }
+  disconnect() {
+    this.wanted = false;
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    if (this.es) { this.es.close(); this.es = null; }
+    this.queue.length = 0; this.mode = 'off'; this.retryMs = 5000;
+  }
+  drain() { const q = this.queue; this.queue = []; return q; }
+}
 
 // Solar wind + Kp come through the site's own relay (/api/…), which trims NOAA's large files.
 class SunSource {
@@ -51,8 +140,10 @@ class SunSource {
   const ctx = {
     listening: false, key: null, voice: null, moon: null, mood: 'calm', pad: null,
     lastIssWindow: null, lastSunlit: null, quakeNext: 0, lastDawn: null, lastQuake: null,
-    issTrackAt: 0, moonAt: 0, statusAt: 0, nowAt: 0, windLogAt: 0, lastFrame: 0,
-    sun: new SunSource(),
+    issTrackAt: 0, moonAt: 0, statusAt: 0, nowAt: 0, windLogAt: 0, auroraLogAt: 0, lastFrame: 0,
+    sun: new SunSource(), aurora: new AuroraSource(), rocks: new AsteroidSource(Date.now()), wiki: new WikiSource(),
+    wikiCap: new C.RateCap(C.WIKI_MAX_PER_SEC), wikiWin: { since: Date.now(), human: 0, played: 0, latest: null },
+    rocksSummarised: false,
   };
 
   const fmtPop = p => p >= 1e6 ? (p / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : Math.round(p / 1000) + 'k';
@@ -78,6 +169,21 @@ class SunSource {
     if (perf.started) perf.setPad(ctx.pad, rampSec);
   }
 
+  function applyAurora(rampSec) {
+    const a = ctx.aurora.data;
+    if (ctx.sun.kp == null && !a) { perf.setAurora(null); return; }
+    if (perf.started) perf.setAurora(C.auroraLevel(ctx.sun.kp, a ? a.max : null), C.shimmerNotes(ctx.key), rampSec);
+  }
+
+  const audible = layer => {
+    const anySolo = Object.values(mix).some(m => m.solo);
+    return anySolo ? mix[layer].solo : !mix[layer].mute;
+  };
+  function updateWikiConnection() {
+    if (ctx.listening && audible('humanity')) ctx.wiki.connect();
+    else ctx.wiki.disconnect();
+  }
+
   // Key and mood change together, only on 20 s phrase boundaries.
   function rekey(now, first) {
     const key = C.keyFromMoonPhase(ctx.moon.phase, ctx.mood);
@@ -87,7 +193,7 @@ class SunSource {
     ctx.key = key; ctx.voice = voice;
     ui.setKey(key, ctx.moon, C.phaseName(ctx.moon.phase, ctx.moon.illum), moodText());
     if (perf.started) perf.setKey(key, voice, changed ? 8 : 20);
-    if (changed) applyPad(8);
+    if (changed) { applyPad(8); applyAurora(8); }
     if (changed && ctx.listening) {
       if (moodChanged) {
         ui.log({ cls: 'sun', label: `The Sun moved the mood to ${key.modeName}`,
@@ -120,6 +226,12 @@ class SunSource {
     ui.setStatus('iss', i.mode === 'down' ? 'down' : old ? 'orbit stale' : 'live', i.mode === 'down' || old ? 'down' : 'live');
     const s = ctx.sun.mode;
     ui.setStatus('solarwind', s === 'loading' ? '…' : s, s === 'live' ? 'live' : s === 'stale' ? 'stale' : s === 'loading' ? 'loading' : 'down');
+    const a = ctx.aurora.mode;
+    ui.setStatus('aurora', a === 'loading' ? '…' : a, a === 'live' ? 'live' : a === 'stale' ? 'stale' : a === 'loading' ? 'loading' : 'down');
+    const w = ctx.wiki.mode;
+    ui.setStatus('humanity', w, w === 'live' ? 'live' : w === 'connecting' ? 'loading' : w === 'off' ? 'stale' : 'down');
+    const r = ctx.rocks.mode;
+    ui.setStatus('asteroid', r === 'loading' ? '…' : r, r === 'live' ? 'live' : r === 'stale' ? 'stale' : r === 'loading' ? 'loading' : 'down');
   }
 
   function nowLine(now) {
@@ -128,6 +240,10 @@ class SunSource {
     const q = ctx.lastQuake;
     if (q) parts.push(`M${q.mag.toFixed(1)} ${C.nearPlace(q.place)}, ${ago(q.tReal, now)}`);
     if (ctx.sun.wind && ctx.sun.mode !== 'down') parts.push(`Solar wind ${Math.round(ctx.sun.wind.speed)} km/s`);
+    const a = ctx.aurora.data;
+    if (a && a.northEdge != null && a.northEdge <= 60) parts.push(`Aurora down to ${a.northEdge}°N`);
+    const rock = ctx.rocks.next(now);
+    if (rock && rock.t - now < 30 * 60000) parts.push(`Asteroid ${rock.name} passes in ${Math.max(1, Math.round((rock.t - now) / 60000))} min`);
     parts.push(`${ctx.key.name} ${ctx.key.modeName}`);
     return parts.join(' · ');
   }
@@ -166,7 +282,58 @@ class SunSource {
           url: SWPC_WIND }, now);
       }
     }
-    if (ctx.sun.kpFresh) { ctx.sun.kpFresh = false; ctx.mood = C.moodFromKp(ctx.sun.kp, ctx.mood); }
+    if (ctx.sun.kpFresh) { ctx.sun.kpFresh = false; ctx.mood = C.moodFromKp(ctx.sun.kp, ctx.mood); applyAurora(20); }
+
+    // Aurora (relay)
+    ctx.aurora.poll(now);
+    if (ctx.aurora.fresh) {
+      ctx.aurora.fresh = false;
+      const a = ctx.aurora.data;
+      if (globe) globe.setAurora(a.cells);
+      applyAurora(20);
+      if (ctx.listening && now - ctx.auroraLogAt > 900000) {
+        ctx.auroraLogAt = now;
+        const edge = [a.northEdge != null ? `${a.northEdge}°N` : null, a.southEdge != null ? `${Math.abs(a.southEdge)}°S` : null].filter(Boolean).join(' and ');
+        ui.log({ cls: 'aurora', label: edge ? `Aurora oval reaches ${edge}` : 'Aurora: quiet',
+          detail: `where the chance of aurora is 10% or more · strongest ${a.max}% · OVATION forecast for ${a.forecast ? new Date(a.forecast).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'now'} · NOAA SWPC`,
+          url: SWPC_AURORA }, now);
+      }
+    }
+
+    // Wikipedia: human edits, at most 3 notes a second, each at its real arrival offset
+    for (const { e, at } of ctx.wiki.drain()) {
+      ctx.wikiWin.human++;
+      if (!ctx.wikiCap.take(at)) continue;
+      ctx.wikiWin.played++;
+      ctx.wikiWin.latest = e;
+      if (globe) globe.spark(C.fnv1a(`${e.wiki}:${e.id}`), now);
+      if (ctx.listening) perf.playPluck(C.wikiPluck(e, ctx.key), audioT + Math.max(0, Math.min(0.25, (at - now + 250) / 1000)));
+    }
+    if (ctx.listening && now - ctx.wikiWin.since >= 15000) {
+      const w = ctx.wikiWin, e = w.latest;
+      if (w.human) {
+        ui.log({ cls: 'wiki', label: `Wikipedia · ${w.human} human edits in 15 s`,
+          detail: `${w.played} played${e ? ` · latest: “${e.title}” on ${e.server_name}` : ''} · Wikimedia EventStreams`,
+          url: e ? safeWikiUrl(e.notify_url) : null }, now);
+      }
+      ctx.wikiWin = { since: now, human: 0, played: 0, latest: null };
+    }
+
+    // Asteroids: one gong at each close approach's exact minute
+    ctx.rocks.poll(now);
+    if (ctx.rocks.fresh) {
+      ctx.rocks.fresh = false;
+      if (ctx.listening && !ctx.rocksSummarised) summariseRocks(now);
+    }
+    for (const a of ctx.rocks.due(now)) {
+      if (globe) globe.pulse();
+      if (!ctx.listening) continue;
+      perf.playAsteroid(C.asteroidGong(a, ctx.key), audioT);
+      ui.log({ cls: 'rock', label: `Asteroid ${a.name} passes Earth`,
+        detail: `${a.missLunar} lunar distances${a.diameterM ? ` · about ${a.diameterM} m across` : ''} · ${a.speedKms} km/s${a.hazardous ? ' · NASA class: potentially hazardous (orbit and size)' : ''} · NASA NeoWs`,
+        url: a.url }, now);
+      ui.announce(`Asteroid ${a.name} is at its closest to Earth, ${a.missLunar} lunar distances away.`);
+    }
 
     // Dawn chorus
     for (const p of ctx.dawn.update(now, sun)) {
@@ -233,6 +400,15 @@ class SunSource {
     requestAnimationFrame(frame);
   }
 
+  function summariseRocks(now) {
+    ctx.rocksSummarised = true;
+    const upcoming = ctx.rocks.list.filter(a => a.t > now);
+    const next = upcoming[0];
+    ui.log({ cls: 'rock', label: `Asteroids: ${upcoming.length} close approach${upcoming.length === 1 ? '' : 'es'} in the next day`,
+      detail: next ? `next: ${next.name} at ${new Date(next.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}, ${next.missLunar} lunar distances · NASA NeoWs` : 'none scheduled · NASA NeoWs',
+      url: next ? next.url : null }, now);
+  }
+
   function onListen() {
     ui.listen.disabled = true;
     ui.listen.textContent = 'Starting…';
@@ -242,6 +418,10 @@ class SunSource {
         ctx.listening = true;
         perf.setMix(mix);
         applyPad(6);
+        applyAurora(6);
+        if (ctx.aurora.data) ctx.aurora.fresh = true;   // log the aurora state right away
+        updateWikiConnection();
+        if (ctx.rocks.mode === 'live') summariseRocks(Date.now());
         ui.started();
         ui.setNow(nowLine(Date.now()));
       })
@@ -259,12 +439,13 @@ class SunSource {
       globe = null;
       document.body.classList.add('noglobe');
     }
-    ui.setupMixer(mix, m => perf.setMix(m));
+    ui.setupMixer(mix, m => { perf.setMix(m); updateWikiConnection(); });
     ui.loading('Checking the live feeds');
     const now = Date.now();
     ctx.quakes = new QuakeSource();
     ctx.iss = new IssSource(issData);
-    await Promise.all([ctx.quakes.init(now, 'data/quakes.json'), ctx.iss.init(), ctx.sun.poll(now)]);
+    await Promise.all([ctx.quakes.init(now, 'data/quakes.json'), ctx.iss.init(), ctx.sun.poll(now), ctx.aurora.poll(now), ctx.rocks.poll(now)]);
+    if (ctx.aurora.fresh && globe) globe.setAurora(ctx.aurora.data.cells);
     if (ctx.sun.kpFresh) { ctx.sun.kpFresh = false; ctx.mood = C.moodFromKp(ctx.sun.kp, 'calm'); }
     ctx.sun.fresh = false;
     ctx.dawn = new DawnDetector(cities.rows);
@@ -290,11 +471,12 @@ class SunSource {
     step();
     setInterval(step, 250);
     requestAnimationFrame(frame);
-    const live = ctx.quakes.mode === 'live' && ctx.sun.mode === 'live';
-    const note = live ? 'Every layer is live. Headphones bring out the low notes.'
-      : ctx.quakes.mode === 'delayed'
-        ? 'This viewer can’t reach live feeds, so earthquakes replay USGS’s past 24 hours, one day late, and the solar wind is off. Dawn, the space station and the Moon are live.'
-        : 'Some feeds are unreachable right now; their layers show it below. Headphones bring out the low notes.';
+    const modes = { 'Earthquakes': ctx.quakes.mode, 'the solar wind': ctx.sun.mode, 'the aurora': ctx.aurora.mode, 'the asteroids': ctx.rocks.mode };
+    const notLive = Object.entries(modes).filter(([, m]) => m !== 'live');
+    const note = !notLive.length ? 'Every layer is live. Headphones bring out the low notes.'
+      : ctx.quakes.mode === 'delayed' && ctx.sun.mode === 'down'
+        ? 'This viewer can’t reach live feeds, so earthquakes replay USGS’s past 24 hours, one day late, and the space-weather, Wikipedia and asteroid layers are off. Dawn, the space station and the Moon are live.'
+        : `${notLive.map(([k, m]) => `${k[0].toUpperCase()}${k.slice(1)}: ${m}`).join(' · ')}. Everything else is live. Headphones bring out the low notes.`;
     ui.ready(onListen, note);
     window.__worldsong = { ctx, perf, mix, get globe() { return globe; } };
   }

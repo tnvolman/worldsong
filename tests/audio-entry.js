@@ -26,8 +26,14 @@ window.__renderTest = async () => {
     for (let t = 0.3; t < 20; t += 0.7) p.playQuake(C.quakeNote({ id: 't' + t, mag: 1.2, depth: 5 }, key), { pan: -0.5, gain: 1 }, t);
     [0.2, 5.5, 11, 16.5].forEach(t => p.playIss(C.issNote(30, key), sp, t));
     p.chime(C.issChime('sunrise', key), sp, 9);
-    // a geomagnetic storm: fast, dense wind with a strongly southward field
-    p.setPad(C.solarPad({ speed: 850, density: 30, bz: -15 }, C.keyFromMoonPhase(260, 'storm')), 2);
+    // a geomagnetic storm: fast, dense wind with a strongly southward field, full aurora
+    const storm = C.keyFromMoonPhase(260, 'storm');
+    p.setPad(C.solarPad({ speed: 850, density: 30, bz: -15 }, storm), 2);
+    p.setAurora(1, C.shimmerNotes(storm), 2);
+    // Wikipedia at the 3-a-second cap, big edits
+    for (let t = 0.1, i = 0; t < 22; t += 1 / 3, i++) p.playPluck(C.wikiPluck({ id: i, wiki: 'enwiki', type: i % 7 ? 'edit' : 'new', length: { new: 9000, old: 10 } }, key), t);
+    // a big, close asteroid right on top of the M6.8 gong
+    p.playAsteroid(C.asteroidGong({ diameterM: 900, missLunar: 0.3 }, key), 6.02);
   });
   const quiet = await renderOffline(8, key, voice, () => {});
   const calmPad = await renderOffline(10, key, voice, p => p.setPad(C.solarPad({ speed: 330, density: 1, bz: 2 }, key), 1));

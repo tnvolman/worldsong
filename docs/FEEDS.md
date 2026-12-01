@@ -1,5 +1,5 @@
 # WORLDSONG — Feed check
-Version 1.1 · 2026-12-01
+Version 1.2 · 2026-12-01
 
 Checked on the night of Nov 30 to Dec 1, 2026, with cross-origin `fetch()` calls from a page on `https://earthquake.usgs.gov` (a real browser, so CORS was actually enforced). "CORS yes" means the browser let the response through.
 
@@ -13,7 +13,8 @@ Checked on the night of Nov 30 to Dec 1, 2026, with cross-origin `fetch()` calls
 | NOAA SWPC Kp | `services.swpc.noaa.gov/products/noaa-planetary-k-index.json` | yes | 3 h | Array of objects (`time_tag`, `Kp`, `a_running`, `station_count`) |
 | NOAA SWPC aurora | `services.swpc.noaa.gov/json/ovation_aurora_latest.json` | yes | ~5 min | 918 KB; `[lon, lat, aurora]` grid |
 | GFZ Kp (history) | `kp.gfz.de/app/json/?start=…&end=…&index=Kp` | **no** | — | Cross-origin fetch failed. Phase 4 needs the proxy. |
-| Wikimedia EventStreams | `stream.wikimedia.org/v2/stream/recentchange` | not tested | live | Phase 2 |
+| Wikimedia EventStreams | `stream.wikimedia.org/v2/stream/recentchange` | yes | live | Server-sent events; see the Phase 2 check below |
+| NASA NeoWs feed | `api.nasa.gov/neo/rest/v1/feed?start_date=…&end_date=…&api_key=…` | relay only | hourly | Needs a key, so it is only ever called from the relay with the `NASA_API_KEY` secret |
 
 ## The claude.ai viewer
 Artifact pages on claude.ai may only fetch their own files. In that viewer WORLDSONG falls back to data captured at build time:
@@ -33,3 +34,14 @@ Hosted anywhere else (Vercel, Netlify, GitHub Pages), the same files go live aut
 | `products/summary/solar-wind-speed.json` / `-mag-field.json` | ~60 B | 1 | — | latest rounded values only, no density; not used |
 
 The relay was run locally under wrangler 4.169.1 (Cloudflare's runtime) against NOAA-format files: 2.7 MB in, 3.2 KB out.
+
+## Phase 2 check, steps 3 and 4 — 2026-12-01 (browser, same method)
+
+| Feed | Size or rate | Shape | Used as |
+|---|---|---|---|
+| `json/ovation_aurora_latest.json` | ~0.93 MB, every ~5 min | `Observation Time`, `Forecast Time`, `coordinates`: 65,160 integer `[lon, lat, aurora]` triplets (1° grid, values 0–100) | relay keeps cells poleward of 40° with ≥3%, on a 2° grid (29 KB out) |
+| Wikimedia EventStreams `recentchange` | ~37 events/s, ~44 KB/s (~150 MB/h) | one JSON event per message: `type`, `bot`, `meta.domain`, `title`, `length`, `notify_url`, … | browser keeps human edits and new pages on `*.wikipedia.org` (~3/s), plays at most 3/s |
+| NASA NeoWs `feed` (today + tomorrow, UTC) | one call an hour (cached) | `near_earth_objects` keyed by date; each object has `close_approach_data[]` (`epoch_date_close_approach`, `miss_distance.lunar`, `relative_velocity.kilometers_per_second`), `estimated_diameter.meters`, `is_potentially_hazardous_asteroid` | relay returns `[time, name, diameter m, miss distance (lunar), speed km/s, hazardous, JPL link, id]`, sorted by time |
+
+The whole relay was run locally under wrangler (Cloudflare's runtime) against files in these formats, with a stand-in key: every endpoint answered, the key never appeared in an answer, and unknown sources got 404.
+

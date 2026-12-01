@@ -31,13 +31,13 @@ const GLOBE_F = `uniform vec3 uSun; varying vec3 vN; ${TERM}
 
 const ATMO_V = `varying vec3 vNv; varying vec3 vPw; varying vec3 vN;
   void main(){ vNv = normalize(normalMatrix * normal); vN = normalize(position); vPw = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
-const ATMO_F = `uniform vec3 uSun; uniform float uWind; uniform float uTension; varying vec3 vNv; varying vec3 vPw; varying vec3 vN;
+const ATMO_F = `uniform vec3 uSun; uniform float uWind; uniform float uTension; uniform float uPulse; varying vec3 vNv; varying vec3 vPw; varying vec3 vN;
   void main(){
     vec3 v = normalize((viewMatrix * vec4(vPw - cameraPosition, 0.0)).xyz);
     float i = pow(max(0.0, 0.1 + dot(vNv, v)), 3.2) * (0.8 + 0.55 * uWind);
     float lit = 0.3 + 0.7 * smoothstep(-0.35, 0.4, dot(vN, uSun));
     vec3 c = mix(vec3(0.33, 0.55, 1.0), vec3(0.6, 0.44, 1.0), uTension * 0.65);
-    gl_FragColor = vec4(c * i * lit, 1.0);
+    gl_FragColor = vec4(c * i * lit + vec3(1.0, 0.8, 0.9) * i * uPulse * 1.6, 1.0);
   }`;
 
 const COAST_V = `uniform vec3 uSun; varying float vMu; void main(){ vMu = dot(normalize(position), uSun); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
@@ -101,6 +101,29 @@ const ISS_F = `uniform vec3 uColor; void main(){ float d = length(gl_PointCoord 
 const TRACK_V = `attribute float aK; varying float vK; void main(){ vK = aK; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
 const TRACK_F = `uniform vec3 uColor; varying float vK; void main(){ float a = vK < 0.0 ? 0.5 * (1.0 + vK) : 0.16 * (1.0 - vK); gl_FragColor = vec4(uColor * a, a); }`;
 
+const AURORA_V = `uniform vec3 uSun; uniform float uPx; uniform float uScale; uniform float uTime;
+  attribute float aV; attribute float aSeed; varying float vA; varying float vHi;
+  void main(){
+    vec3 n = normalize(position);
+    float night = smoothstep(0.1, -0.15, dot(n, uSun));
+    float flicker = 0.72 + 0.28 * sin(uTime * (0.6 + aSeed) + aSeed * 6.2831);
+    vA = pow(aV, 0.8) * (0.25 + 0.75 * night) * flicker;
+    vHi = aV;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_PointSize = (3.0 + 7.0 * aV) * uPx * (uScale / -mv.z);
+    gl_Position = projectionMatrix * mv;
+  }`;
+const AURORA_F = `varying float vA; varying float vHi;
+  void main(){
+    float a = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5)) * vA;
+    vec3 c = mix(vec3(0.3, 1.0, 0.55), vec3(0.75, 0.45, 1.0), smoothstep(0.55, 1.0, vHi) * 0.5);
+    gl_FragColor = vec4(c * a * 0.8, a);
+  }`;
+const SPARK_V = `uniform float uNow; uniform float uPx; attribute float aT; varying float vA;
+  void main(){ float age = uNow - aT; vA = age < 0.0 ? 0.0 : exp(-age / 1.1);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = 5.0 * uPx * vA; gl_Position = projectionMatrix * mv; }`;
+const SPARK_F = `varying float vA; void main(){ float a = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5)) * vA * 0.7; gl_FragColor = vec4(vec3(0.95, 0.9, 0.8) * a, a); }`;
+
 const MOON_V = `varying vec3 vN; void main(){ vN = normalize(normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
 const MOON_F = `uniform vec3 uSun; varying vec3 vN; void main(){ float b = smoothstep(-0.04, 0.2, dot(normalize(vN), uSun)); gl_FragColor = vec4(mix(vec3(0.04, 0.045, 0.06), vec3(0.86, 0.86, 0.82), b), 1.0); }`;
 
@@ -125,11 +148,25 @@ export class GlobeView {
     this.uNow = { value: 0 };
     this.uWind = { value: 0 };
     this.uTension = { value: 0 };
+    this.uPulse = { value: 0 };
+    this.uTime = { value: 0 };
 
     this.scene.add(new Mesh(new SphereGeometry(1, 128, 64),
       new ShaderMaterial({ uniforms: { uSun: this.uSun }, vertexShader: GLOBE_V, fragmentShader: GLOBE_F })));
     this.scene.add(new Mesh(new SphereGeometry(1.11, 96, 48),
-      new ShaderMaterial({ uniforms: { uSun: this.uSun, uWind: this.uWind, uTension: this.uTension }, vertexShader: ATMO_V, fragmentShader: ATMO_F, side: BackSide, ...additive })));
+      new ShaderMaterial({ uniforms: { uSun: this.uSun, uWind: this.uWind, uTension: this.uTension, uPulse: this.uPulse }, vertexShader: ATMO_V, fragmentShader: ATMO_F, side: BackSide, ...additive })));
+    this.auroraMat = new ShaderMaterial({ uniforms: { uSun: this.uSun, uPx: this.uPx, uScale: this.uScale, uTime: this.uTime }, vertexShader: AURORA_V, fragmentShader: AURORA_F, ...additive });
+    this.auroraPoints = null;
+    // Wikipedia sparks: a ring buffer of points in the atmosphere (not locations)
+    const SP = 96, sp = [], st = [];
+    for (let k = 0; k < SP; k++) { sp.push(0, 0, 0); st.push(-1e6); }
+    this.sparkGeo = new BufferGeometry();
+    this.sparkGeo.setAttribute('position', new Float32BufferAttribute(sp, 3));
+    this.sparkGeo.setAttribute('aT', new Float32BufferAttribute(st, 1));
+    const spark = new Points(this.sparkGeo, new ShaderMaterial({ uniforms: { uNow: this.uNow, uPx: this.uPx }, vertexShader: SPARK_V, fragmentShader: SPARK_F, ...additive }));
+    spark.frustumCulled = false;
+    this.scene.add(spark);
+    this.sparkNext = 0;
 
     // coastlines
     const seg = [];
@@ -271,6 +308,36 @@ export class GlobeView {
     this.rings.push({ mesh, startMs, speed, maxAngle, opacity, autoWidth: !width });
   }
 
+  // OVATION cells: flat [lon, lat, probability%, ...]
+  setAurora(cells) {
+    if (this.auroraPoints) { this.scene.remove(this.auroraPoints); this.auroraPoints.geometry.dispose(); this.auroraPoints = null; }
+    if (!cells || !cells.length) return;
+    const pos = [], v = [], seed = [];
+    for (let k = 0; k < cells.length; k += 3) {
+      pos.push(...toXYZ(cells[k + 1], cells[k], 1.012));
+      v.push(Math.min(1, cells[k + 2] / 60));
+      seed.push(((cells[k] * 7 + cells[k + 1] * 13) % 97) / 97);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+    g.setAttribute('aV', new Float32BufferAttribute(v, 1));
+    g.setAttribute('aSeed', new Float32BufferAttribute(seed, 1));
+    this.auroraPoints = new Points(g, this.auroraMat);
+    this.scene.add(this.auroraPoints);
+  }
+
+  // A spark in the atmosphere for a Wikipedia edit; position comes from a hash, not a place.
+  spark(hash, nowMs) {
+    const k = this.sparkNext++ % 96;
+    const lat = (hash % 1400) / 10 - 70, lon = ((hash >>> 11) % 3600) / 10 - 180;
+    this.sparkGeo.attributes.position.setXYZ(k, ...toXYZ(lat, lon, 1.07));
+    this.sparkGeo.attributes.aT.setX(k, (nowMs - this.base) / 1000);
+    this.sparkGeo.attributes.position.needsUpdate = true;
+    this.sparkGeo.attributes.aT.needsUpdate = true;
+  }
+
+  pulse() { this.uPulse.value = 1; }
+
   setIss(state, track) {
     if (!state) { this.issPoint.visible = false; this.track.visible = false; return; }
     const p = toXYZ(state.lat, state.lon, 1 + state.alt / 6371);
@@ -305,6 +372,8 @@ export class GlobeView {
 
   frame(nowMs, dt) {
     this.uNow.value = (nowMs - this.base) / 1000;
+    this.uTime.value = this.reduced ? 0 : (nowMs % 3600000) / 1000;
+    this.uPulse.value *= Math.exp(-dt / 3);
     for (let i = this.rings.length - 1; i >= 0; i--) {
       const r = this.rings[i];
       const a = (nowMs - r.startMs) / 1000 * r.speed;

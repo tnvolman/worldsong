@@ -70,7 +70,7 @@ test('headRows stops early and parses rows split across chunks', async () => {
 
 test('solarwind keeps only the active spacecraft and joins the magnetic field by minute', async () => {
   const f = streamFetch({ 'rtsw_wind_1m.json': windText, 'rtsw_mag_1m.json': magText }, 4093);
-  const out = await solarwind('https://x', f);
+  const out = await solarwind({ base: 'https://x', fetchImpl: f });
   assert.equal(out.spacecraft, 'SOLAR1');
   assert.equal(out.rows.length, 60);
   const [t, speed, density, bz, bt] = out.rows[0];
@@ -88,13 +88,13 @@ test('kp averages nothing itself but returns the last hour of estimates and the 
   const m1 = JSON.stringify(Array.from({ length: 358 }, (_, i) => ({ estimated_kp: i % 2 ? 1.33 : 0.67, kp: '1M', kp_index: 1, time_tag: tag(-i).replace('T', 'T') })));
   const h3 = JSON.stringify([{ Kp: 1, a_running: 4, station_count: 8, time_tag: '2026-11-30T21:00:00' }, { Kp: 0.67, a_running: 3, station_count: 8, time_tag: '2026-12-01T00:00:00' }]);
   const f = async url => new Response(url.endsWith('planetary_k_index_1m.json') ? m1 : h3, { status: 200 });
-  const out = await kp('https://x', f);
+  const out = await kp({ base: 'https://x', fetchImpl: f });
   assert.equal(out.estimated.length, 60);
   assert.deepEqual(out.kp3h, [Date.UTC(2026, 11, 1, 0, 0), 0.67]);
 });
 
 test('relay refuses anything outside its allowlist', async () => {
-  for (const source of ['constructor', '__proto__', 'https://evil.example', 'aurora']) {
+  for (const source of ['constructor', '__proto__', 'https://evil.example', 'hasOwnProperty', 'toString']) {
     const res = await onRequestGet({ params: { source }, env: {}, request: new Request('https://worldsong.pages.dev/api/x'), waitUntil() {} });
     assert.equal(res.status, 404, source);
   }
@@ -106,5 +106,98 @@ test('relay answers 502, not a crash, when NOAA is down', async () => {
   try {
     const res = await onRequestGet({ params: { source: 'solarwind' }, env: {}, request: new Request('https://worldsong.pages.dev/api/solarwind'), waitUntil() {} });
     assert.equal(res.status, 502);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+// ---------- aurora ----------
+import { parseOvation, aurora, asteroids } from '../functions/api/[source].js';
+
+function ovationText(peak = 30) {
+  const parts = [];
+  for (let lon = 0; lon < 360; lon++) for (let lat = -90; lat <= 90; lat++) {
+    const a = Math.abs(lat);
+    const v = a > 55 && a < 75 ? Math.round(peak * Math.exp(-((a - 66) ** 2) / 20)) : (a > 85 ? 1 : 0);
+    parts.push(`[${lon}, ${lat}, ${v}]`);
+  }
+  return `{"Observation Time": "2026-12-01T06:32:00Z", "Forecast Time": "2026-12-01T07:52:00Z", "Data Format": "[Longitude, Latitude, Aurora]", "coordinates": [${parts.join(', ')}], "type": "MultiPoint"}`;
+}
+
+test('OVATION parser finds the oval, its edge and its peak, from bytes or text', () => {
+  const text = ovationText(30);
+  for (const input of [text, new TextEncoder().encode(text)]) {
+    const r = parseOvation(input);
+    assert.equal(r.points, 65160);
+    assert.equal(r.max, 30);
+    assert.equal(r.observed, '2026-12-01T06:32:00Z');
+    assert.equal(r.forecast, '2026-12-01T07:52:00Z');
+    assert.ok(r.northEdge >= 58 && r.northEdge <= 62, `north ${r.northEdge}`);
+    assert.equal(r.southEdge, -r.northEdge);
+    assert.equal(r.cells.length % 3, 0);
+    for (let k = 0; k < r.cells.length; k += 3) {
+      assert.ok(Math.abs(r.cells[k + 1]) >= 40 && r.cells[k + 2] >= 3);
+      assert.ok(r.cells[k] >= 1 && r.cells[k] <= 359);
+    }
+  }
+});
+
+test('OVATION parser is fast enough for the Workers Free CPU limit', () => {
+  const bytes = new TextEncoder().encode(ovationText(30));
+  parseOvation(bytes);
+  const t0 = performance.now();
+  for (let i = 0; i < 10; i++) parseOvation(bytes);
+  const ms = (performance.now() - t0) / 10;
+  assert.ok(ms < 7, `parse took ${ms.toFixed(2)} ms`);
+});
+
+test('aurora handler reads OVATION through the relay', async () => {
+  const f = async url => url.endsWith('/json/ovation_aurora_latest.json') ? new Response(ovationText(12)) : new Response('', { status: 404 });
+  const out = await aurora({ base: 'https://x', fetchImpl: f });
+  assert.equal(out.max, 12);
+  assert.ok(JSON.stringify(out).length < 40000);
+});
+
+// ---------- asteroids ----------
+const neo = {
+  element_count: 2,
+  near_earth_objects: {
+    '2026-12-01': [{
+      id: '2480883', name: '480883 (2001 YE4)', nasa_jpl_url: 'https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2480883',
+      is_potentially_hazardous_asteroid: true,
+      estimated_diameter: { meters: { estimated_diameter_min: 175.6123184804, estimated_diameter_max: 392.6810818086 } },
+      close_approach_data: [{ close_approach_date_full: '2026-Dec-01 04:49', epoch_date_close_approach: 1796100540000,
+        miss_distance: { lunar: '27.8050974444' }, relative_velocity: { kilometers_per_second: '11.582196334' }, orbiting_body: 'Earth' }],
+    }],
+    '2026-12-02': [{
+      id: '3000001', name: '(2026 WX1)', nasa_jpl_url: 'https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=3000001',
+      is_potentially_hazardous_asteroid: false,
+      estimated_diameter: { meters: { estimated_diameter_min: 20, estimated_diameter_max: 44 } },
+      close_approach_data: [{ epoch_date_close_approach: 1796150000000, miss_distance: { lunar: '3.1' }, relative_velocity: { kilometers_per_second: '7.2' }, orbiting_body: 'Earth' }],
+    }],
+  },
+};
+
+test('asteroids: the key goes only to NASA, never into the answer', async () => {
+  const SECRET = 'test-key/with+chars';
+  let seen = '';
+  const f = async url => { seen = url; return new Response(JSON.stringify(neo), { status: 200 }); };
+  const out = await asteroids({ env: { NASA_API_KEY: SECRET }, fetchImpl: f, now: Date.UTC(2026, 11, 1, 6) });
+  assert.ok(seen.includes(`api_key=${encodeURIComponent(SECRET)}`));
+  assert.ok(seen.includes('start_date=2026-12-01') && seen.includes('end_date=2026-12-02'));
+  assert.ok(!JSON.stringify(out).includes('test-key'));
+  assert.equal(out.approaches.length, 2);
+  const [t, name, d, lunar, speed, haz] = out.approaches[0];
+  assert.deepEqual([t, name, d, lunar, speed, haz], [1796100540000, '480883 (2001 YE4)', 284, 27.81, 11.58, true]);
+});
+
+test('asteroids: no key → 503 "no key"; NASA error → 502 without the URL', async () => {
+  const r1 = await onRequestGet({ params: { source: 'asteroids' }, env: {}, request: new Request('https://w.pages.dev/api/asteroids'), waitUntil() {} });
+  assert.equal(r1.status, 503);
+  assert.deepEqual(await r1.json(), { error: 'no key' });
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('rate limited', { status: 429 });
+  try {
+    const r2 = await onRequestGet({ params: { source: 'asteroids' }, env: { NASA_API_KEY: 'k-123' }, request: new Request('https://w.pages.dev/api/asteroids'), waitUntil() {} });
+    assert.equal(r2.status, 502);
+    assert.ok(!(await r2.text()).includes('k-123'));
   } finally { globalThis.fetch = realFetch; }
 });

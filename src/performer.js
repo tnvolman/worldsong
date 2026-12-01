@@ -2,9 +2,9 @@
 import * as Tone from 'tone';
 import { mtof, mulberry32 } from './composer.js';
 
-export const LAYERS = ['dawn', 'quake', 'iss', 'moon', 'solarwind'];
-const LEVELS = { dawn: 0.6, quake: 0.85, iss: 0.42, moon: 0.17, solarwind: 0.24 };
-const SENDS = { dawn: 0.5, quake: 0.55, iss: 0.6, moon: 0.22, solarwind: 0.35 };
+export const LAYERS = ['dawn', 'quake', 'iss', 'moon', 'solarwind', 'aurora', 'humanity', 'asteroid'];
+const LEVELS = { dawn: 0.6, quake: 0.85, iss: 0.42, moon: 0.17, solarwind: 0.24, aurora: 0.16, humanity: 0.5, asteroid: 0.6 };
+const SENDS = { dawn: 0.5, quake: 0.55, iss: 0.6, moon: 0.22, solarwind: 0.35, aurora: 0.75, humanity: 0.35, asteroid: 0.6 };
 
 // Seeded impulse response: a dark 4 s hall. Tone.Reverb uses random noise; this doesn't.
 function makeImpulse(raw, seconds = 4.2, seed = 0x5eed) {
@@ -61,7 +61,7 @@ export class Performer {
     this.out = new Tone.Gain(0);
     this.comp = new Tone.Compressor({ threshold: -20, ratio: 3, attack: 0.03, release: 0.35 });
     this.limiter = new Tone.Limiter(-3);
-    this.trim = new Tone.Gain(0.85);   // the limiter can overshoot ~2 dB on hard transients
+    this.trim = new Tone.Gain(0.78);   // the limiter can overshoot ~2.5 dB when gongs stack
     this.out.chain(this.comp, this.limiter, this.trim, Tone.getDestination());
     this.reverb = new Tone.Convolver({ url: makeImpulse(raw), normalize: true });
     this.reverb.connect(this.out);
@@ -155,11 +155,42 @@ export class Performer {
       return { o, g };
     });
 
+    // Aurora: a high, glassy shimmer. Each partial breathes on its own slow LFO.
+    this.auroraOut = new Tone.Gain(0).connect(this.bus.aurora);
+    this.auroraHp = new Tone.Filter({ type: 'highpass', frequency: 700, Q: 0.3 }).connect(this.auroraOut);
+    this.auroraVoices = [0.11, 0.17, 0.23, 0.31].map((rate, i) => {
+      const o = new Tone.Oscillator({ type: 'sine', frequency: 880 + i * 110 });
+      const g = new Tone.Gain(0);
+      const lfo = new Tone.LFO({ frequency: rate, min: 0, max: 0.25, phase: i * 90 }).connect(g.gain);
+      o.connect(g);
+      g.connect(this.auroraHp);
+      return { o, g, lfo };
+    });
+
+    // Wikipedia: soft triangle plucks (deterministic: no noise-excited strings).
+    this.pluckFilter = new Tone.Filter({ type: 'lowpass', frequency: 3000, Q: 0.2 }).connect(this.bus.humanity);
+    this.pluckPool = new Pool(6, () => new Tone.Synth({
+      oscillator: { type: 'triangle' }, envelope: { attack: 0.002, decay: 0.35, sustain: 0, release: 0.25 },
+    }), this.pluckFilter);
+
+    // Asteroids: one deep metallic gong per close approach.
+    this.rockPan = new Tone.Panner(0).connect(this.bus.asteroid);
+    this.rock = new Tone.FMSynth({
+      harmonicity: 2.76, modulationIndex: 8,
+      oscillator: { type: 'sine' }, modulation: { type: 'sine' },
+      envelope: { attack: 0.01, decay: 12, sustain: 0, release: 8 },
+      modulationEnvelope: { attack: 0.02, decay: 6, sustain: 0.05, release: 6 },
+    }).connect(this.rockPan);
+    this.rockSub = new Tone.Synth({
+      oscillator: { type: 'sine' }, envelope: { attack: 0.05, decay: 9, sustain: 0, release: 6 },
+    }).connect(this.rockPan);
+
     this.built = true;
     this.setKey(key, moon, 0);
   }
 
   startSources() {
+    this.auroraVoices.forEach(v => { v.o.start(); v.lfo.start(); });
     this.padVoices.forEach(v => v.o.start());
     this.padTrem.start();
     this.dawnOscs.forEach(o => o.start());
@@ -209,6 +240,30 @@ export class Performer {
       this.gains[k] = LEVELS[k] * (m.vol ?? 1);
       if (this.built) this.bus[k].gain.rampTo(on ? this.gains[k] : 0, 0.25);
     }
+  }
+
+  // Aurora shimmer: level 0..1 (from composer.auroraLevel), pitched to the key.
+  setAurora(level, midis, rampSec = 20) {
+    if (!this.built) return;
+    const t = Tone.now();
+    this.auroraOut.gain.rampTo(level == null ? 0 : 0.05 + 0.95 * level, rampSec, t);
+    if (midis) this.auroraVoices.forEach((v, i) => v.o.frequency.rampTo(mtof(midis[i]), Math.min(rampSec, 8), t));
+  }
+
+  playPluck(note, time) {
+    if (!this.started || this.muted.humanity) return;
+    const v = this.pluckPool.get(time);
+    v.pan.pan.setValueAtTime(note.pan, time);
+    v.until = time + note.dur + 0.3;
+    v.s.envelope.decay = note.dur;
+    v.s.triggerAttackRelease(mtof(note.midi), note.dur, time, note.vel);
+  }
+
+  playAsteroid(note, time) {
+    if (!this.started || this.muted.asteroid) return;
+    this.rock.envelope.decay = note.decay;
+    this.rock.triggerAttackRelease(mtof(note.midi), note.decay * 0.5, time, note.vel);
+    this.rockSub.triggerAttackRelease(mtof(note.midi - 12), note.decay * 0.4, time + 0.05, note.vel * 0.6);
   }
 
   // pad: from composer.solarPad(); null = no data (fade out).

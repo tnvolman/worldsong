@@ -154,3 +154,41 @@ test('places read naturally in the Now line', () => {
   assert.equal(C.nearPlace('south of the Fiji Islands'), 'south of the Fiji Islands');
   assert.equal(C.nearPlace('off the coast of Oregon'), 'off the coast of Oregon');
 });
+
+test('Wikipedia filter keeps human edits on Wikipedias only', () => {
+  const base = { bot: false, type: 'edit', meta: { domain: 'en.wikipedia.org' } };
+  assert.equal(C.isHumanWikipediaEdit(base), true);
+  assert.equal(C.isHumanWikipediaEdit({ ...base, type: 'new' }), true);
+  assert.equal(C.isHumanWikipediaEdit({ ...base, bot: true }), false);
+  assert.equal(C.isHumanWikipediaEdit({ ...base, bot: undefined }), false);
+  assert.equal(C.isHumanWikipediaEdit({ ...base, type: 'log' }), false);
+  assert.equal(C.isHumanWikipediaEdit({ ...base, type: 'categorize' }), false);
+  assert.equal(C.isHumanWikipediaEdit({ ...base, meta: { domain: 'www.wikidata.org' } }), false);
+  assert.equal(C.isHumanWikipediaEdit({ ...base, meta: { domain: 'commons.wikimedia.org' } }), false);
+  assert.equal(C.isHumanWikipediaEdit(null), false);
+});
+
+test('plucks are in key, quiet, deterministic, and capped at 3 a second', () => {
+  const key = C.keyFromMoonPhase(250, 'unsettled');
+  const e = { id: 2096285174, wiki: 'enwiki', type: 'edit', length: { new: 6248, old: 6266 } };
+  const a = C.wikiPluck(e, key), b = C.wikiPluck({ ...e }, key);
+  assert.deepEqual(a, b);
+  assert.ok(key.scale.includes(((a.midi - key.rootPc) % 12 + 12) % 12));
+  assert.ok(a.vel > 0 && a.vel <= 0.14 && Math.abs(a.pan) <= 0.8);
+  const big = C.wikiPluck({ ...e, type: 'new', length: { new: 40000, old: 0 } }, key);
+  assert.ok(big.vel > a.vel && big.dur > a.dur && big.midi >= 84);
+  const cap = new C.RateCap(C.WIKI_MAX_PER_SEC);
+  let played = 0;
+  for (let t = 0; t < 60000; t += 50) if (cap.take(t)) played++;      // a 20-a-second flood for a minute
+  assert.ok(played <= 3 * 60 + 3, `played ${played}`);
+  assert.ok(played >= 3 * 60 - 3);
+});
+
+test('asteroid gongs and aurora shimmer stay in range and in key', () => {
+  const key = C.keyFromMoonPhase(100);
+  const small = C.asteroidGong({ diameterM: 15, missLunar: 80 }, key), big = C.asteroidGong({ diameterM: 900, missLunar: 0.5 }, key);
+  assert.ok(big.midi < small.midi && big.vel > small.vel && big.decay > small.decay);
+  for (const g of [small, big]) assert.ok(key.scale.includes(((g.midi - key.rootPc) % 12 + 12) % 12));
+  assert.ok(C.auroraLevel(0.3, 0) === 0 && C.auroraLevel(9, 100) === 1);
+  for (const m of C.shimmerNotes(key)) assert.ok(key.scale.includes(((m - key.rootPc) % 12 + 12) % 12));
+});

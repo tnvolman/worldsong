@@ -18,6 +18,9 @@ export const LAYER_INFO = [
   { key: 'iss', name: 'ISS' },
   { key: 'moon', name: 'Moon' },
   { key: 'solarwind', name: 'Solar wind' },
+  { key: 'aurora', name: 'Aurora' },
+  { key: 'humanity', name: 'Wikipedia', note: 'Streams about 150 MB an hour while on. Mute it to disconnect.' },
+  { key: 'asteroid', name: 'Asteroids' },
 ];
 
 const MIX_KEY = 'worldsong.mix.v1';
@@ -97,7 +100,7 @@ export class UI {
   setupMixer(mix, onChange) {
     const wrap = $('mixrows');
     const commit = () => { saveMix(mix); this.syncMix(mix); onChange(mix); };
-    for (const { key, name } of LAYER_INFO) {
+    for (const { key, name, note } of LAYER_INFO) {
       const el = document.createElement('div');
       el.className = 'mixrow';
       el.dataset.layer = key;
@@ -109,6 +112,7 @@ export class UI {
       const st = document.createElement('span');
       st.className = 'st';
       label.append(dot, b, st);
+      if (note) { const nt = document.createElement('small'); nt.className = 'note'; nt.textContent = note; label.append(nt); }
       const vol = document.createElement('input');
       vol.type = 'range'; vol.min = '0'; vol.max = '100'; vol.step = '1';
       vol.id = `vol-${key}`;

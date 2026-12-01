@@ -200,3 +200,53 @@ export function phaseName(phaseDeg, illum) {
   if (Math.abs(illum - 0.5) < 0.04) return waxing ? 'first quarter' : 'last quarter';
   return (waxing ? 'waxing ' : 'waning ') + (illum < 0.5 ? 'crescent' : 'gibbous');
 }
+
+// ---------- Aurora ----------
+// Shimmer level: mostly Kp, partly how bright OVATION's oval is (max probability, %).
+export function auroraLevel(kp, maxProb) {
+  return clamp(0.75 * norm(kp ?? 0, 0.3, 7) + 0.25 * norm(maxProb ?? 0, 5, 60), 0, 1);
+}
+export function shimmerNotes(key) {
+  return [0, 2, 4, 7].map(d => degreeToMidi(key, d, 72));
+}
+
+// ---------- Wikipedia (human edits only) ----------
+export const WIKI_MAX_PER_SEC = 3;
+export function isHumanWikipediaEdit(e) {
+  return !!e && e.bot === false && (e.type === 'edit' || e.type === 'new')
+    && !!e.meta && typeof e.meta.domain === 'string' && e.meta.domain.endsWith('.wikipedia.org');
+}
+// Bigger edits are a little louder and longer; new pages sound an octave up.
+export function wikiPluck(e, key) {
+  const h = fnv1a(`${e.wiki}:${e.id}`);
+  const size = Math.abs(((e.length && e.length.new) || 0) - ((e.length && e.length.old) || 0));
+  const s = norm(Math.log10(1 + size), 0, 4);
+  return {
+    midi: degreeToMidi(key, h % 8, e.type === 'new' ? 84 : 72),
+    vel: 0.05 + 0.09 * s,
+    dur: 0.35 + 0.5 * s,
+    pan: ((fnv1a(e.wiki || '') % 1000) / 1000 * 2 - 1) * 0.8,   // by language, not location
+  };
+}
+// Token bucket: at most `perSec` a second, deterministic given arrival times.
+export class RateCap {
+  constructor(perSec) { this.per = perSec; this.tokens = perSec; this.last = null; }
+  take(t) {
+    if (this.last !== null) this.tokens = Math.min(this.per, this.tokens + Math.max(0, t - this.last) / 1000 * this.per);
+    this.last = t;
+    if (this.tokens >= 1) { this.tokens -= 1; return true; }
+    return false;
+  }
+}
+
+// ---------- Asteroids ----------
+// One low gong per close approach: bigger rocks sound lower and longer, closer ones louder.
+export function asteroidGong(a, key) {
+  const size = norm(Math.log10(Math.max(a.diameterM || 20, 1)), 1, 3);      // 10 m … 1 km
+  const close = 1 - norm(Math.log10(Math.max(a.missLunar || 50, 0.01)), -1, 2); // 0.1 … 100 lunar distances
+  return {
+    midi: degreeToMidi(key, size > 0.6 ? 0 : 3, 36),
+    vel: 0.35 + 0.5 * close,
+    decay: 8 + 10 * size,
+  };
+}

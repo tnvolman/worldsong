@@ -12,10 +12,10 @@
 /* VOICE occasion, hushed: a planetarium at 2 a.m.
    IDEA a planetarium instrument; the live Earth is the music box
    PICTURE the night globe full-bleed: gold dawn line, city lights, quake rings, the ISS and its orbit
-   COLOUR deep space #03050b, ink #eef2fa, dawn gold #ffc46b, quake coral #ff8a6a, ISS ice #a6ecff, moon silver #dfe3ec, solar wind violet #c3aaff
+   COLOUR deep space #03050b, ink #eef2fa, dawn gold #ffc46b, quake coral #ff8a6a, ISS ice #a6ecff, moon silver #dfe3ec, solar wind violet #c3aaff, aurora green #7dffb0, Wikipedia parchment #eadfc8, asteroid rose #ff9fce
    TYPE Instrument Serif for the name and invitation, Instrument Sans for everything that works
    LAYOUT globe fills the screen; name top-left, key top-right; invitation, then the Now playing line, layer chips and Mixer along the bottom; log and mixer are drawers (bottom sheets on phones) */
-:root{color-scheme:dark;--bg:#03050b;--ink:#eef2fa;--mute:#a3aec3;--line:rgba(190,205,235,.16);--panel:rgba(6,10,20,.88);--dawn:#ffc46b;--quake:#ff8a6a;--iss:#a6ecff;--moon:#dfe3ec;--sun:#c3aaff;--focus:#ffe2a6}
+:root{color-scheme:dark;--bg:#03050b;--ink:#eef2fa;--mute:#a3aec3;--line:rgba(190,205,235,.16);--panel:rgba(6,10,20,.88);--dawn:#ffc46b;--quake:#ff8a6a;--iss:#a6ecff;--moon:#dfe3ec;--sun:#c3aaff;--aurora:#7dffb0;--wiki:#eadfc8;--rock:#ff9fce;--focus:#ffe2a6}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -44,6 +44,7 @@ button{font:inherit;color:inherit}
 .now{flex:1 1 auto;min-height:24px;font-size:16px;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}
+.btns{display:flex;gap:8px;flex:none}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,15,28,.72);cursor:pointer;font-size:14px;white-space:nowrap}
 .chip i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c)}
 .chip .st{color:var(--mute);font-size:13px}
@@ -76,7 +77,9 @@ button{font:inherit;color:inherit}
 .mixrow.silent .mixname,.mixrow.silent input{opacity:.45}
 .mixname{grid-area:name;display:flex;align-items:center;gap:8px;min-width:0}
 .mixname i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--mute)}
-.mixrow[data-layer=dawn] i{background:var(--dawn)}.mixrow[data-layer=quake] i{background:var(--quake)}.mixrow[data-layer=iss] i{background:var(--iss)}.mixrow[data-layer=moon] i{background:var(--moon)}.mixrow[data-layer=solarwind] i{background:var(--sun)}
+.mixrow[data-layer=dawn] i{background:var(--dawn)}.mixrow[data-layer=quake] i{background:var(--quake)}.mixrow[data-layer=iss] i{background:var(--iss)}.mixrow[data-layer=moon] i{background:var(--moon)}.mixrow[data-layer=solarwind] i{background:var(--sun)}.mixrow[data-layer=aurora] i{background:var(--aurora)}.mixrow[data-layer=humanity] i{background:var(--wiki)}.mixrow[data-layer=asteroid] i{background:var(--rock)}
+.mixname{flex-wrap:wrap}
+.mixname .note{flex-basis:100%;color:var(--mute);font-size:13px;line-height:1.35;padding-left:17px}
 .mixname b{font-weight:500}
 .mixname .st{color:var(--mute);font-size:13px}
 .mixrow input{grid-area:vol;width:100%;height:44px;accent-color:var(--dawn);background:transparent}
@@ -86,7 +89,7 @@ button{font:inherit;color:inherit}
 .tog[aria-pressed=true]{background:#e9ecf2;color:#0b0f1a;border-color:#e9ecf2}
 .tog.solo[aria-pressed=true]{background:var(--dawn);border-color:var(--dawn)}
 .ghost{margin-top:14px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;align-self:flex-start}
-#events .sun .dot{background:var(--sun)}
+#events .sun .dot{background:var(--sun)}#events .aurora .dot{background:var(--aurora)}#events .wiki .dot{background:var(--wiki)}#events .rock .dot{background:var(--rock)}
 details{margin-top:12px;font-size:14px;color:#cdd5e4}
 summary{cursor:pointer;color:var(--ink);min-height:32px}
 details p{margin:8px 0}
@@ -95,6 +98,11 @@ details a{color:var(--iss)}
 .noglobe .noglobe-msg{display:block}
 @media(max-width:600px){
   .mark{font-size:28px}
+  .tickrow{flex-wrap:wrap}
+  .now{flex-basis:100%}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(18px,env(safe-area-inset-right))) 0 calc(-1 * max(18px,env(safe-area-inset-left)));padding:0 max(18px,env(safe-area-inset-right)) 2px max(18px,env(safe-area-inset-left))}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
   .drawer{top:auto;height:72%;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0}
   .chip{padding:0 12px}
 }
@@ -116,7 +124,7 @@ details a{color:var(--iss)}
 <section class="start" id="start">
   <div class="in">
     <h1>The planet is playing.</h1>
-    <p>Every note is a real event: sunrise reaching a city, an earthquake, the space station passing overhead. The Moon sets the key.</p>
+    <p>Every note is a real event: sunrise reaching a city, an earthquake, the space station passing overhead, someone editing Wikipedia, an asteroid passing Earth. The Moon sets the key and the Sun picks the mood.</p>
     <button id="listen" disabled>Loading…</button>
     <p class="small" id="loadmsg">Loading cities, coastlines and orbits</p>
   </div>
@@ -125,7 +133,10 @@ details a{color:var(--iss)}
 <footer class="bottom">
   <div class="tickrow">
     <div class="now" id="now">Listening to the planet</div>
-    <button class="logbtn" id="logbtn" aria-expanded="false" aria-controls="log">What was that?</button>
+    <div class="btns">
+      <button class="logbtn" id="logbtn" aria-expanded="false" aria-controls="log">What was that?</button>
+      <button class="mixbtn" id="mixbtn" aria-expanded="false" aria-controls="mixer">Mixer</button>
+    </div>
   </div>
   <div class="chips" role="group" aria-label="Layers: tap to mute or unmute">
       <button class="chip" data-layer="dawn" aria-pressed="false" style="--c:var(--dawn)"><i></i><b>Dawn</b><span class="st">live</span></button>
@@ -133,7 +144,9 @@ details a{color:var(--iss)}
       <button class="chip" data-layer="iss" aria-pressed="false" style="--c:var(--iss)"><i></i><b>ISS</b><span class="st">…</span></button>
       <button class="chip" data-layer="moon" aria-pressed="false" style="--c:var(--moon)"><i></i><b>Moon</b><span class="st">live</span></button>
       <button class="chip" data-layer="solarwind" aria-pressed="false" style="--c:var(--sun)"><i></i><b>Solar wind</b><span class="st">…</span></button>
-      <button class="mixbtn" id="mixbtn" aria-expanded="false" aria-controls="mixer">Mixer</button>
+      <button class="chip" data-layer="aurora" aria-pressed="false" style="--c:var(--aurora)"><i></i><b>Aurora</b><span class="st">…</span></button>
+      <button class="chip" data-layer="humanity" aria-pressed="false" style="--c:var(--wiki)"><i></i><b>Wikipedia</b><span class="st">…</span></button>
+      <button class="chip" data-layer="asteroid" aria-pressed="false" style="--c:var(--rock)"><i></i><b>Asteroids</b><span class="st">…</span></button>
   </div>
 </footer>
 <p class="sr" id="sr" aria-live="polite"></p>
@@ -157,7 +170,10 @@ details a{color:var(--iss)}
     <p><b>The Moon</b> is computed live. Its phase picks the key, stepping around the circle of fifths: twelve keys a month.</p>
     <p><b>The solar wind</b> comes from NOAA’s real-time feed (the active spacecraft at the L1 point, a million miles sunward), relayed by this site every minute. Faster wind brightens the pad, denser wind thickens it, and a southward magnetic field (negative Bz) adds tension; the glow around the globe follows it too.</p>
     <p><b>The Sun picks the mood</b> from NOAA’s planetary Kp index, averaged over the last 30 minutes: below 3 the scale is major, from 3 it turns Dorian, and in a geomagnetic storm (5 and up) it turns Phrygian. Mood and key change only between phrases.</p>
-    <p>Worldsong v1.1 (Phase 2, steps 1–2), December 1, 2026. Built with three.js, Tone.js, satellite.js and astronomy-engine. Coastlines from Natural Earth.</p>
+    <p><b>The aurora</b> comes from NOAA’s OVATION forecast, relayed every 5 minutes: the green ovals at the poles are its probability map, brightest on the night side. The high shimmer swells with Kp and the oval’s brightness.</p>
+    <p><b>Wikipedia</b> is the live stream of edits from Wikimedia, filtered to human edits (bots excluded) on every language’s Wikipedia, at most 3 notes a second. Bigger edits ring longer; new articles sound an octave up; language sets the stereo position. The sparks in the atmosphere are not locations. The stream uses about 150 MB an hour, so muting the layer disconnects it.</p>
+    <p><b>Asteroids</b> come from NASA’s Near Earth Object Web Service, read with your own key on the server. At the exact minute of each close approach, one low gong: bigger rocks sound lower, closer passes louder.</p>
+    <p>Worldsong v1.2 (Phase 2 complete), December 1, 2026. Built with three.js, Tone.js, satellite.js and astronomy-engine. Coastlines from Natural Earth.</p>
   </details>
 </aside>
 
