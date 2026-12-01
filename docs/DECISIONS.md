@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.4 · 2026-12-01
+Version 1.5 · 2026-12-01
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -82,4 +82,6 @@ Version 1.4 · 2026-12-01
 - **Lock:** two Access applications, `worldsong production` (worldsong-3jc.pages.dev) and `worldsong - Cloudflare Pages` (every preview link), both allowing only `tnvolman@usa.com` with an emailed one-time code, 24-hour sessions.
 - **NASA key:** Michael typed it into the `NASA_API_KEY` secret himself; the site was redeployed. Checked live: all four relay feeds answer (6 asteroid passes today), no key in any answer, start screen says every layer is live.
 - **worldsong.si:** registered by Michael at Dynadot, now pointed at Cloudflare (`dell.ns.cloudflare.com`, `earl.ns.cloudflare.com`), added to Cloudflare on the Free plan. Waiting for the .si registry to publish it. When Cloudflare shows it active: lock it first (same email rule), then attach it to the Pages project. It stays locked until Michael says to make it public; his answer to "locked or public" didn't come through, so locked is the default.
+
+**2026-12-01 · worldsong.si is connected, still locked.** The zone went active about 40 minutes after the nameserver change. In this order: an Access application `worldsong.si` with its own policy `Allow tnvolman@usa.com` (emailed one-time code, 24-hour sessions), then worldsong.si added as a custom domain on the Pages project (a proxied CNAME to worldsong-3jc.pages.dev). Checked: a visitor without the sign-in cookie is redirected to the sign-in for both the page and `/api/*`; signed in, the start screen says every layer is live. The older "Allow Michael" policy (a different email) was left alone.
 

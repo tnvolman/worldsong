@@ -11,7 +11,7 @@ An instrument only the planet can play. A night globe turns live planetary event
 - [x] Phase 2, step 3: aurora shimmer + Wikipedia plucks (human edits only, at most 3 a second)
 - [x] Phase 2, step 4: asteroid gong
 - [x] Cloudflare setup: live at https://worldsong-3jc.pages.dev, locked to Michael (see `docs/SETUP.md`)
-- [ ] worldsong.si: added to Cloudflare, waiting on the .si registry; stays locked until Michael says public
+- [x] worldsong.si: connected, locked to Michael until he says public
 - [ ] Phase 3: Day of Earth
 - [ ] Phase 4: Time Machine
 - [ ] Phase 5: stretch
