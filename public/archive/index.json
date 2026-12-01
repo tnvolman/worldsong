@@ -1,6 +1,14 @@
 {
- "updated": 1796146216144,
+ "updated": 1796150007029,
  "days": [
+  {
+   "date": "2026-11-30",
+   "key": "A♭ major",
+   "quakes": 364,
+   "largest": 7.4,
+   "kpMax": 2,
+   "peakWind": 390
+  },
   {
    "date": "2026-11-29",
    "key": "A♭ Dorian",
