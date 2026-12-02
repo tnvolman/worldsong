@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.24 · 2026-12-02
+Version 1.25 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -251,4 +251,17 @@ Done, on the `centered-header` preview branch:
 - Phones (600 px and narrower) use one centre line. The header stacks the lockup, the tagline and Psalm 19:1, a 15 px muted italic couplet broken at the semicolon with "— Psalm 19:1" under it. The invitation below is centred: "The planet is playing.", the button and the footnote. A soft scrim behind the header keeps the verse legible where a short screen (375 × 667, 390 × 664) brings the globe's rim up behind it. The readout keeps its place and size, and the lockup is exactly centred at 390 px with any key.
 - Desktop: the verse sits under the tagline at the top left (16 px, the opening quote hung in the margin); the invitation stays left-aligned.
 - Footnote: "Every layer is live. Headphones bring out the low notes." whenever that's true. Without the NASA key (previews have none), Asteroids leave the chips, the mixer and the footnote, and the browser console says why. A feed that is really down or behind is named in plain words, e.g. "The solar wind isn't reachable right now. Everything else is live." `src/feed-note.js` writes the line, and its tests check that no mode name such as "needs key" reaches visitors.
+- Checked: no single-word last lines from 300 to 1440 px; the CSP check is clean on all 13 pages; 55 tests pass.
+
+**2026-12-02 · Headline "A planet declaring His handiwork."; the tagline leaves the header.** Michael, word for word:
+> Worldsong mobile, preview only:
+> 1. Replace "The planet is playing." with "A planet declaring His handiwork." (sentence case, same font and size; allow 2 lines, balanced with text-wrap: balance).
+> 2. Remove the small tagline "An instrument declaring His handiwork" under the wordmark so the phrase isn't repeated. Keep it in the page <title> and meta description.
+> 3. Keep the Psalm 19:1 verse centered directly under the wordmark.
+> 4. Deploy a preview and send a side-by-side at 390px. Rebase on main before any push.
+
+Done, on the `centered-header` preview branch, on every screen size (the copy shouldn't differ by device):
+- The headline is "A planet declaring His handiwork." in the same Instrument Serif and size, balanced: two lines on phones ("A planet declaring / His handiwork."), one line from 600 px up and on phones held sideways.
+- The tagline is gone from the header. It stays in the meta description, og:title and og:description, and the page title, which was just "Worldsong", is now "Worldsong · An instrument declaring His handiwork". The share image is unchanged.
+- Psalm 19:1 sits directly under the wordmark: centred on phones, at the top left on desktop.
 - Checked: no single-word last lines from 300 to 1440 px; the CSP check is clean on all 13 pages; 55 tests pass.

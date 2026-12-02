@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Worldsong</title>
+<title>Worldsong · An instrument declaring His handiwork</title>
 <meta name="description" content="An instrument declaring His handiwork: sunrises, earthquakes, the space station and the Moon, played live as music. “The heavens declare the glory of God; and the firmament sheweth his handywork.” — Psalm 19:1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Worldsong">
@@ -29,7 +29,7 @@
    PICTURE the night globe full-bleed: gold dawn line, city lights, quake rings, the ISS and its orbit
    COLOUR deep space #03050b, ink #eef2fa, dawn gold #ffc46b, quake coral #ff8a6a, ISS ice #a6ecff, moon silver #dfe3ec, solar wind violet #c3aaff, aurora green #7dffb0, Wikipedia parchment #eadfc8, asteroid rose #ff9fce
    TYPE Instrument Serif for the name and invitation, Instrument Sans for everything that works
-   LAYOUT globe fills the screen; name, tagline and Psalm 19:1 top-left (centred on phones, as is the invitation), key top-right; invitation, then the Now playing line, layer chips and Mixer along the bottom; log and mixer are drawers (bottom sheets on phones) */
+   LAYOUT globe fills the screen; name and Psalm 19:1 top-left (centred on phones, as is the invitation), key top-right; invitation, then the Now playing line, layer chips and Mixer along the bottom; log and mixer are drawers (bottom sheets on phones) */
 :root{color-scheme:dark;--bg:#03050b;--ink:#eef2fa;--mute:#a3aec3;--line:rgba(190,205,235,.16);--panel:rgba(6,10,20,.88);--dawn:#ffc46b;--quake:#ff8a6a;--iss:#a6ecff;--moon:#dfe3ec;--sun:#c3aaff;--aurora:#7dffb0;--wiki:#eadfc8;--rock:#ff9fce;--focus:#ffe2a6}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -42,19 +42,17 @@ button{font:inherit;color:inherit}
    readout at 390 px without wrapping it (6.4vw is 25 px there), never under 20 px. */
 .mark{min-width:min-content;font-size:clamp(20px,6.4vw,30px)}
 .mark .wm{display:block;width:7.36em;height:auto;margin:.1em 0 .12em -.02em}
-.mark small{display:block;font:400 13px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px;text-wrap:balance}
-/* The tagline fills the wordmark's width before it wraps ("An instrument declaring / His handiwork"). */
-.mark .tag{text-wrap:wrap}
-/* Psalm 19:1 under the tagline: a small, soft italic couplet broken at the semicolon, the reference on
+/* Psalm 19:1 under the wordmark: a small, soft italic couplet broken at the semicolon, the reference on
    its own line. On wide screens the opening quote hangs in the margin so the words line up with the
-   tagline; phones centre it. */
+   wordmark; phones centre it. (The tagline lives in the page title and description; the headline
+   below says the same thing.) */
 .verse{margin:10px 0 0;color:var(--mute)}
 .verse blockquote{margin:0;font:italic 400 16px/1.35 "Instrument Serif",Georgia,serif}
 .verse blockquote span{display:block;text-wrap:balance}
 .verse blockquote span:first-child{text-indent:-.36em}
 .verse figcaption{margin-top:4px;font:400 12px/1.3 "Instrument Sans",system-ui,sans-serif;letter-spacing:.05em;white-space:nowrap;opacity:.82}
-/* Phones held sideways: the verse runs on one line, so the invitation stays clear of it. */
-@media(max-height:440px){.verse blockquote span{display:inline}}
+/* Phones held sideways: the verse and the headline each run on one line, so they stay clear of each other. */
+@media(max-height:440px){.verse blockquote span{display:inline}.start .in{max-width:none}}
 .key{display:flex;align-items:center;gap:10px;text-align:right}
 .key b{display:block;font-weight:500;font-size:16px;line-height:1.2}
 .key div>span{display:block;color:var(--mute);font-size:13px;line-height:1.35;text-wrap:balance}
@@ -70,10 +68,9 @@ button{font:inherit;color:inherit}
   .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);grid-template-rows:minmax(30px,auto) auto;align-items:center;gap:2px 10px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:28px;background:linear-gradient(to bottom,rgba(3,5,11,.9),rgba(3,5,11,.75) 70%,rgba(3,5,11,0))}
   .mark{display:contents;font-size:clamp(20px,5.4vw,26px)}
   .mark .wm{grid-area:1/2;margin:0}
-  .mark .tag{grid-area:2/1/3/-1;margin:0;text-align:center;text-wrap:balance}
-  .mark .verse{grid-area:3/1/4/-1;margin:8px 0 0;text-align:center}
-  /* The rows under the lockup take the full width without widening the readout's column. */
-  .mark .tag,.mark .verse{contain:inline-size}
+  .mark .verse{grid-area:2/1/3/-1;margin:6px 0 0;text-align:center}
+  /* The verse takes the full width without widening the readout's column. */
+  .mark .verse{contain:inline-size}
   .mark .verse blockquote{font-size:15px}
   .mark .verse blockquote span:first-child{text-indent:0}
   .key{grid-area:1/3;justify-self:end;gap:6px}
@@ -183,7 +180,7 @@ body.kiosk{cursor:none}
 
 <header class="top">
   <div class="mark">
-    <img class="wm" src="/lockup.svg" alt="Worldsong" width="736" height="85"><small class="tag">An instrument declaring His&nbsp;handiwork</small>
+    <img class="wm" src="/lockup.svg" alt="Worldsong" width="736" height="85">
     <figure class="verse">
       <blockquote><span>“The heavens declare the glory of God;</span> <span>and the firmament sheweth his&nbsp;handywork.”</span></blockquote>
       <figcaption>— Psalm&nbsp;19:1</figcaption>
@@ -197,7 +194,7 @@ body.kiosk{cursor:none}
 
 <section class="start" id="start">
   <div class="in">
-    <h1>The planet is playing.</h1>
+    <h1>A planet declaring His&nbsp;handiwork.</h1>
     <button id="listen" disabled>Loading…</button>
     <p class="small" id="loadmsg">Loading cities and coastlines</p>
   </div>
