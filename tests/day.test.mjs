@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { composeDay, padFromRow, scoreKeyAt, SECONDS, SPEED, PHRASE } from '../src/day-compose.js';
 
 const cities = JSON.parse(fs.readFileSync(new URL('../public/data/cities.json', import.meta.url))).rows.slice(0, 2500);
-const iss = JSON.parse(fs.readFileSync(new URL('../public/data/iss.json', import.meta.url))).omm;
+const iss = JSON.parse(fs.readFileSync(new URL('./fixtures/iss.json', import.meta.url))).omm;
 const date = '2026-11-30', t0 = Date.parse(date + 'T00:00:00Z');
 const quakes = [
   { id: 'a', t: t0 + 3600000, lat: 38, lon: 142, depth: 20, mag: 7.1, place: '100 km E of X', url: 'u' },
@@ -77,4 +77,26 @@ test('pad rows rebuild the pad the performer expects', () => {
   assert.equal(p.voices.length, 4);
   assert.ok(p.cutoff > 400 && p.spread >= 8);
   assert.equal(padFromRow(null, scoreKeyAt(s, 0)[1]), null);
+});
+
+import { issAtTrack } from '../src/iss-track.js';
+import fsDay from 'node:fs';
+
+test('space station replay follows the stored path; scores and archive keep no orbital elements', () => {
+  const rows = [[0, 0, 400, 1], [0, 90, 410, 1], [60, 90, 420, 0]];
+  const at = ms => issAtTrack(rows, 0, 1000, ms);
+  assert.deepEqual([at(0).lat, at(0).lon, at(0).alt], [0, 0, 400]);
+  const mid = at(500);
+  assert.ok(Math.abs(mid.lat) < 1e-9 && Math.abs(mid.lon - 45) < 1e-9 && mid.alt === 405, 'halfway along the great circle');
+  assert.ok(Math.abs(at(1500).lat - 30) < 1e-9 && Math.abs(at(1500).lon - 90) < 1e-9, 'meridian arc');
+  assert.ok(at(-5000).lon === 0 && Math.abs(at(9000).lat - 60) < 1e-9, 'held at the ends');
+  assert.equal(issAtTrack(null, 0, 1000, 0), null);
+  const s = composeDay({ ...full }, cities);
+  assert.ok(!('issElements' in s));
+  for (const f of fsDay.readdirSync(new URL('../public/archive/', import.meta.url))) {
+    if (f === 'index.json') continue;
+    const a = JSON.parse(fsDay.readFileSync(new URL('../public/archive/' + f, import.meta.url), 'utf8'));
+    assert.ok(!('issElements' in a), `${f} has no raw elements`);
+  }
+  assert.ok(!fsDay.existsSync(new URL('../public/data/iss.json', import.meta.url)), 'no elements shipped with the page');
 });

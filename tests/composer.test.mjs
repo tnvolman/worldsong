@@ -9,7 +9,7 @@ import { IssSource } from '../src/feeds.js';
 
 const cities = JSON.parse(fs.readFileSync('public/data/cities.json', 'utf8')).rows;
 const quakes = JSON.parse(fs.readFileSync('public/data/quakes.json', 'utf8')).rows;
-const iss = JSON.parse(fs.readFileSync('public/data/iss.json', 'utf8'));
+const iss = JSON.parse(fs.readFileSync('tests/fixtures/iss.json', 'utf8'));
 const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
 
 test('the Moon walks the circle of fifths', () => {

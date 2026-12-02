@@ -1,5 +1,5 @@
 # WORLDSONG — Build Prompt
-Version 1.0 · 2026-11-30
+Version 1.1 · 2026-12-02 (stack and layout corrected to what was built: vanilla JavaScript + esbuild + Cloudflare)
 
 ## 1. Mission
 Build WORLDSONG: a web app where a dark 3D globe turns the living planet into music, live.
@@ -27,23 +27,23 @@ A planetarium at 2 a.m., not a dashboard. Deep black, city lights, thin luminous
 UI hidden until touched. Ambient, spacious, slow — calm even when the planet isn't.
 
 ## 4. Stack
-- Vite + TypeScript (strict) + Vitest
-- globe.gl (three.js) — globe, rings, paths, points
+- Vanilla JavaScript (ES modules), bundled with esbuild; tests with Node's built-in test runner (node --test)
+- three.js — globe, rings, paths, points (drawn directly, no wrapper library)
 - Tone.js — synthesis, scheduling, Tone.Offline renders
 - satellite.js v6+ — ISS from OMM JSON via json2satrec
 - astronomy-engine — Sun, Moon, sunrise times, lunar phase
-- Vercel — static site + one serverless proxy
+- Cloudflare Pages — static site + one Pages Function relay; GitHub Actions for the hourly recording
 
 ## 5. Architecture — the core idea: composer ≠ performer
-src/feeds/      one module per source → normalized PlanetEvent[]
-src/composer/   PURE + isomorphic (browser AND Node, never imports Tone):
+src/feeds.js    live sources (USGS, ISS, Wikimedia; the rest through the relay)
+src/composer.js PURE + isomorphic (browser AND Node, never imports Tone); src/day-compose.js for whole days:
                 compose(events, range, rules) → Score
-src/performer/  Tone.js instruments that play a Score live or offline
-src/globe/      visuals driven by the same events
-src/ui/         Listen button, mixer, event log, date picker
-api/feed.ts     proxy: takes a SOURCE KEY from an allowlist (never a raw URL),
+src/performer.js Tone.js instruments that play a Score live or offline
+src/globe.js    visuals driven by the same events
+src/ui.js       Listen button, mixer, event log; src/day.js the day player and Time Machine
+functions/api/[source].js  relay (a Pages Function): takes a SOURCE KEY from an allowlist (never a raw URL),
                 per-source cache TTL
-fixtures/       real payloads captured in Phase 0
+tests/          node --test suites with captured and synthetic payloads (tests/fixtures/)
 docs/           FEEDS.md, DECISIONS.md (dated entries + the reason)
 
 Layer       = dawn | quake | solarwind | aurora | iss | moon | humanity | asteroid
@@ -109,15 +109,15 @@ CONDUCTOR (deterministic)
 ## 7. Phases — after each: stop, summarize, wait for my "go"
 PHASE 0 — Feed spike (no UI)
 - For every source confirm: HTTP 200, CORS, refresh rate, rate limits, license, payload shape
-- Save one real payload per source to fixtures/
+- Save one real payload per source for the tests (tests/fixtures/)
 - Write docs/FEEDS.md: source | endpoint | CORS | refresh | limits | license | fallback
-- CORS-blocked sources go through api/feed.ts
+- CORS-blocked sources go through the relay (functions/api/[source].js)
 - Never invent an endpoint. If one is dead, find the documented replacement or ask me.
 
 PHASE 1 — The instrument (MVP)
 - Globe + Dawn Chorus + Earthquakes + ISS + performer + Listen button + event log
   + per-layer status dots
-- Deploy to Vercel and send me the URL
+- Deploy to Cloudflare Pages and send me the URL
 
 PHASE 2 — Full orchestra
 - Solar Wind, Aurora, Moon, Humanity, Asteroids + conductor rules

@@ -4,15 +4,18 @@
 // - NOAA real-time solar wind lists newest rows first, so the relay reads only the head.
 // - NOAA OVATION aurora (~0.9 MB) is scanned with a hand-rolled integer parser.
 // - NASA NeoWs is read with the NASA_API_KEY secret, which never leaves the server.
+// - CelesTrak (space station elements) is asked at most once per two hours per Cloudflare
+//   location, and an error answer is kept just as long, as CelesTrak's usage policy asks.
+// Every upstream request carries a descriptive User-Agent (contact from the CONTACT variable).
 
-import { isDate, nextDay, SOURCES, OMNI_ID, FIRST, gfzUrl, parseGfz, pickOmniParams, omniDataUrl, parseHapiCsv, hapiStatus, cadUrl, parseCad } from '../../src/history.js';
+import { isDate, nextDay, SOURCES, OMNI_ID, FIRST, gfzUrl, parseGfz, pickOmniParams, omniDataUrl, parseHapiCsv, hapiStatus, cadUrl, parseCad, CELESTRAK_ISS, pickIssOmm, userAgent } from '../../src/history.js';
 
 const SWPC = 'https://services.swpc.noaa.gov';
 // Subrequest caching by status: keep good answers, never keep an upstream error
 // (a plain cacheTtl would cache a NASA outage page for as long as a good answer).
 export const cfCache = ttl => ({ cacheTtlByStatus: { '200-299': ttl, '404': 1, '500-599': 0 }, cacheEverything: true });
 const NASA = 'https://api.nasa.gov';
-const TTL = { solarwind: 60, kp: 300, aurora: 300, asteroids: 3600 };
+const TTL = { solarwind: 60, kp: 300, aurora: 300, asteroids: 3600, iss: 7200 };
 
 // Rows in NOAA's real-time files are flat JSON objects (no nesting), newest first.
 export async function headRows(url, wantActive, maxBytes, fetchImpl = fetch) {
@@ -207,8 +210,19 @@ export async function cad({ query, env, fetchImpl = fetch, now = Date.now() }) {
   return { date: d, approaches: parseCad(j, d), source: 'NASA/JPL SBDB close-approach data' };
 }
 
+// Space station elements from CelesTrak. Good or bad, the answer is kept at the edge for two
+// hours, so CelesTrak sees at most one query per location in that time and none right after an error.
+export async function iss({ env, fetchImpl = fetch }) {
+  const url = (env && env.CELESTRAK_URL) || CELESTRAK_ISS;
+  const r = await fetchImpl(url, { cf: { cacheTtlByStatus: { '200-299': 7200, '300-599': 7200 }, cacheEverything: true } });
+  if (!r.ok) throw new Error(`upstream ${r.status}`);
+  const omm = pickIssOmm(await r.json().catch(() => null));
+  if (!omm) throw new Error('no elements');
+  return { omm, source: 'CelesTrak' };
+}
+
 const CACHE_V = 2;
-const HANDLERS = { solarwind, kp, aurora, asteroids, kphist, omni, cad };
+const HANDLERS = { solarwind, kp, aurora, asteroids, kphist, omni, cad, iss };
 const DATED = new Set(['kphist', 'omni', 'cad']);
 
 const json = (body, status, maxAge = 0) => new Response(JSON.stringify(body), {
@@ -216,6 +230,7 @@ const json = (body, status, maxAge = 0) => new Response(JSON.stringify(body), {
   headers: {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': maxAge ? `private, max-age=${Math.round(maxAge / 2)}` : 'no-store',
+    'x-content-type-options': 'nosniff',
   },
 });
 
@@ -241,7 +256,9 @@ export async function onRequestGet(context) {
     if (hit) return hit;
   }
   try {
-    const body = await handler({ base: (env && env.SWPC_BASE) || SWPC, env, query, fetchImpl: fetch, now });
+    const ua = userAgent(env && env.CONTACT);
+    const fetchUA = (url, init = {}) => fetch(url, { ...init, headers: { 'user-agent': ua, ...(init.headers || {}) } });
+    const body = await handler({ base: (env && env.SWPC_BASE) || SWPC, env, query, fetchImpl: fetchUA, now });
     if (body.cacheFor) { ttl = Math.min(ttl, body.cacheFor); delete body.cacheFor; }
     body.relayedAt = now;
     const res = json(body, 200, ttl);

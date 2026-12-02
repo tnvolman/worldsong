@@ -464,9 +464,8 @@ class SunSource {
   }
 
   async function boot() {
-    const onP = b => ui.loading(`Loading cities, coastlines and orbits · ${Math.round(b / 1024)} KB`);
-    const [cities, coast, issData] = await Promise.all([
-      loadJSON('data/cities.json', onP), loadJSON('data/coast.json', onP), loadJSON('data/iss.json', onP)]);
+    const onP = b => ui.loading(`Loading cities and coastlines · ${Math.round(b / 1024)} KB`);
+    const [cities, coast] = await Promise.all([loadJSON('data/cities.json', onP), loadJSON('data/coast.json', onP)]);
     ctx.cities = cities.rows;
     try {
       if (KIOSK === 'audio') throw new Error('audio-only kiosk');
@@ -479,7 +478,7 @@ class SunSource {
     ui.loading('Checking the live feeds');
     const now = Date.now();
     ctx.quakes = new QuakeSource();
-    ctx.iss = new IssSource(issData);
+    ctx.iss = new IssSource();
     await Promise.all([ctx.quakes.init(now, 'data/quakes.json'), ctx.iss.init(), ctx.sun.poll(now), ctx.aurora.poll(now), ctx.rocks.poll(now)]);
     if (ctx.aurora.fresh && globe) globe.setAurora(ctx.aurora.data.cells);
     if (ctx.sun.kpFresh) { ctx.sun.kpFresh = false; ctx.mood = C.moodFromKp(ctx.sun.kp, 'calm'); }

@@ -2,7 +2,7 @@
 // cities.json  — ~10,000 most populous places (GeoNames via all-the-cities, CC BY 4.0)
 // coast.json   — coastlines (Natural Earth 1:110m via world-atlas, public domain)
 // quakes.json  — USGS "all earthquakes, past day" snapshot, captured 2026-12-01 ~03:59Z
-// iss.json     — ISS orbital elements from CelesTrak (OMM JSON + TLE)
+// (ISS elements are no longer shipped: the relay reads CelesTrak. data-src/iss.json stays as a test fixture source.)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import * as topojson from 'topojson-client';
@@ -52,10 +52,9 @@ const tleOk = line => {
   return s % 10 === +line[68];
 };
 if (!iss.tle.every(tleOk)) throw new Error('TLE checksum failed');
-fs.writeFileSync('public/data/iss.json', JSON.stringify(iss));
 
 const size = f => (fs.statSync('public/data/' + f).size / 1024).toFixed(1) + ' KB';
 console.log('cities', cities.rows.length, size('cities.json'), '| min pop', top.at(-1).population);
 console.log('coast lines', lines.length, 'points', lines.reduce((a, l) => a + l.length / 2, 0), size('coast.json'));
 console.log('quakes', quakes.length, size('quakes.json'), new Date(quakes[0][1]).toISOString(), '→', new Date(quakes.at(-1)[1]).toISOString());
-console.log('iss TLE checksums OK', size('iss.json'));
+console.log('iss TLE checksums OK (not shipped)');

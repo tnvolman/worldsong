@@ -49,7 +49,7 @@ try {
     const d = document.createElement('div');
     d.id = 'og';
     d.innerHTML = '<h1>Worldsong</h1><p class="sub">The planet, played live.</p>'
-      + '<p class="list">Sunrises, earthquakes, the space station, the solar wind and the Moon, turned into music.</p>'
+      + '<p class="list">Sunrises, earthquakes, the space station, the solar&nbsp;wind and the Moon, turned into&nbsp;music.</p>'
       + '<p class="url">worldsong.si</p>';
     document.body.appendChild(d);
   });

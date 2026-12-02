@@ -2,10 +2,10 @@
 // A day's score comes from public/archive/ (composed by the hourly GitHub Action) or,
 // for any other past date, is composed here from historical sources (Phase 4).
 import * as Tone from 'tone';
-import { json2satrec, propagate, gstime, eciToGeodetic } from 'satellite.js';
 import { GlobeView } from './globe.js';
 import { Performer } from './performer.js';
-import { subsolar, moonState, toXYZ, R2D } from './astro.js';
+import { subsolar, moonState, toXYZ } from './astro.js';
+import { issAtTrack } from './iss-track.js';
 import * as C from './composer.js';
 import { composeDay, padFromRow, scoreKeyAt, SECONDS, SPEED } from './day-compose.js';
 import { loadDayData } from './day-sources.js';
@@ -31,7 +31,9 @@ async function getJSON(url) {
   return r.json();
 }
 const today = () => H.utcDate(Date.now());
-const longDate = d => new Date(H.dayStart(d)).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+// "Tuesday, December 1, 2026", wrapping only after the weekday, never leaving the year alone.
+const longDate = d => new Date(H.dayStart(d)).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+  .replace(/ (\d{1,2}), (\d{4})$/, '\u00a0$1,\u00a0$2');
 const clock = s => { const m = Math.max(0, Math.min(1439, Math.floor(s * SPEED / 60))); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')} UTC`; };
 
 // ---------------------------------------------------------------- archive / Time Machine index
@@ -42,7 +44,7 @@ async function showIndex() {
   let days = [];
   try { days = (await getJSON('/archive/index.json')).days || []; } catch (e) { /* none yet */ }
   const list = days.length
-    ? `<ul class="days">${days.map(d => `<li><a href="/day/${d.date}"><b>${esc(longDate(d.date))}</b><span>${esc(d.key)}${d.quakes != null ? ` · ${fmt(d.quakes)} quakes` : ''}${d.largest != null ? `, largest M${d.largest.toFixed(1)}` : ''}${d.peakWind ? ` · wind ${d.peakWind} km/s` : ''}</span></a></li>`).join('')}</ul>`
+    ? `<ul class="days">${days.map(d => `<li><a href="/day/${d.date}"><b>${esc(longDate(d.date))}</b><span>${esc(d.key)}${d.quakes != null ? ` · ${fmt(d.quakes)}\u00a0quakes` : ''}${d.largest != null ? `, largest\u00a0M${d.largest.toFixed(1)}` : ''}${d.peakWind ? ` · wind\u00a0${d.peakWind}\u00a0km/s` : ''}</span></a></li>`).join('')}</ul>`
     : '<p class="sub">The first archived day appears a little after midnight UTC, once a full day has been recorded.</p>';
   $('view').innerHTML = `
     <h1>Day of Earth</h1>
@@ -50,10 +52,10 @@ async function showIndex() {
     <h2 class="sub" style="color:var(--ink);font-size:16px;margin:18px 0 0">Recorded days</h2>
     ${list}
     <h2 class="sub" style="color:var(--ink);font-size:16px;margin:22px 0 0">Time Machine</h2>
-    <p class="sub">Any date back to 1900, rebuilt from the records: earthquakes from USGS, the Kp index from GFZ (from 1932), the solar wind from NASA’s OMNI data (from late 1963). Dawn and the Moon are computed for any date.</p>
+    <p class="sub">Any date back to 1900, rebuilt from the records: earthquakes from USGS, the Kp index from GFZ (from 1932), the solar wind from NASA’s OMNI data (from late 1963). Dawn and the Moon are computed for any&nbsp;date.</p>
     <form class="pick" id="pick"><label for="when">Date</label><input type="date" id="when" min="1900-01-01" max="${max}" value="${max}" required><button class="btn primary" type="submit">Play this day</button></form>
     <div class="quick"><a class="btn" href="/day/1969-07-20">Apollo 11 landing · 1969-07-20</a><a class="btn" href="/day/2011-03-11">Tōhoku earthquake · 2011-03-11</a><a class="btn" href="/day/2003-10-29">Halloween solar storm · 2003-10-29</a><a class="btn" href="/">Live</a></div>
-    <p class="sub" style="margin-top:22px;font-size:13px"><a href="/licenses.txt">Credits and licenses</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support Worldsong</a></p>`;
+    <p class="sub" style="margin-top:22px;font-size:13px"><a href="/licenses.txt">Credits and licenses</a> · <a href="/privacy">Privacy</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support Worldsong</a></p>`;
   $('pick').addEventListener('submit', e => {
     e.preventDefault();
     const d = $('when').value;
@@ -70,15 +72,18 @@ async function showDay(date) {
     $('sub').innerHTML = `This day isn’t over yet in UTC. <a href="/">Listen live</a> or pick <a href="/day/">another day</a>.`;
     return;
   }
-  status('Loading cities, coastlines and orbits…');
-  const [cities, coast, issData] = await Promise.all([getJSON('/data/cities.json'), getJSON('/data/coast.json'), getJSON('/data/iss.json')]);
+  status('Loading cities and coastlines…');
+  const [cities, coast] = await Promise.all([getJSON('/data/cities.json'), getJSON('/data/coast.json')]);
   let score, origin = 'archive';
   try {
     score = await getJSON(`/archive/${date}.json`);
   } catch (e) {
     origin = 'history';
     status('Gathering this day from the records: USGS, GFZ, NASA…');
-    const data = await loadDayData(date, { issElements: [issData.omm] });
+    // Current elements (through the relay) only help within a few days of today.
+    const near = Math.abs(H.dayStart(date) - Date.now()) < 4 * H.DAY_MS;
+    const live = near ? await getJSON('/api/iss').catch(() => null) : null;
+    const data = await loadDayData(date, { issElements: live && live.omm ? [live.omm] : [] });
     status('Composing the day…');
     await new Promise(r => setTimeout(r, 30));
     score = composeDay(data, cities.rows);
@@ -136,7 +141,7 @@ function renderDay(score, origin) {
     <details><summary>Liner notes${origin === 'history' ? ' · rebuilt from the records' : ''}</summary>
       <dl class="notes">${dl.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       <ul class="chips">${chips}</ul>
-      <p class="sub" style="margin-top:8px;font-size:13px">Sources: ${sources}. Wikipedia isn’t replayed: there’s no per-edit history. ${origin === 'archive' ? 'Recorded hourly as it happened.' : 'Rebuilt today from historical records.'} <a href="/licenses.txt">Credits and licenses</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support Worldsong</a>.</p>
+      <p class="sub" style="margin-top:8px;font-size:13px">Sources: ${sources}. Wikipedia isn’t replayed: there’s no per-edit history. ${origin === 'archive' ? 'Recorded hourly as it happened.' : 'Rebuilt today from historical records.'} <a href="/licenses.txt">Credits and licenses</a> · <a href="/privacy">Privacy</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support Worldsong</a>.</p>
     </details>`;
 }
 
@@ -151,14 +156,11 @@ function startGlobe(score, cities, coast) {
   globe.setQuakes(quakes);
   const sun0 = subsolar(t0);
   globe.lookAt(18, sun0.lon - 88);
-  const sats = (score.issElements || []).map(o => ({ epoch: Date.parse(String(o.EPOCH).replace(/Z?$/, 'Z')), rec: json2satrec(o) }));
+  // The station follows the path stored in the score (one point per score-second).
   const issAt = ms => {
-    if (!sats.length) return null;
-    const rec = sats.reduce((b, x) => (Math.abs(x.epoch - ms) < Math.abs(b.epoch - ms) ? x : b)).rec;
-    const pv = propagate(rec, new Date(ms));
-    if (!pv || !pv.position) return null;
-    const g = eciToGeodetic(pv.position, gstime(new Date(ms)));
-    const lat = g.latitude * R2D, lon = g.longitude * R2D, alt = g.height;
+    const at = issAtTrack(score.iss, t0, SPEED * 1000, ms);
+    if (!at) return null;
+    const { lat, lon, alt } = at;
     const sv = globe.sunVec(), p = toXYZ(lat, lon, 1 + alt / 6371);
     const d = p[0] * sv[0] + p[1] * sv[1] + p[2] * sv[2];
     return { lat, lon, alt, sunlit: !(d < 0 && p[0] ** 2 + p[1] ** 2 + p[2] ** 2 - d * d < 1) };

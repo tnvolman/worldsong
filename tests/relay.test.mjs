@@ -264,3 +264,36 @@ test('relay answers 400 for a malformed date', async () => {
   assert.equal(res.status, 400);
 });
 
+
+import { iss } from '../functions/api/[source].js';
+import { userAgent, pickIssOmm, UA_VERSION } from '../src/history.js';
+import fsPkg from 'node:fs';
+
+test('CelesTrak: elements through the relay, error answers kept two hours, never retried here', async () => {
+  const seen = [];
+  const omm = { OBJECT_NAME: 'ISS (ZARYA)', NORAD_CAT_ID: 25544, EPOCH: '2026-12-01T12:00:00.000000', MEAN_MOTION: 15.5 };
+  const good = await iss({ fetchImpl: async (url, init) => { seen.push([url, init]); return new Response(JSON.stringify([omm]), { status: 200 }); } });
+  assert.equal(good.omm.NORAD_CAT_ID, 25544);
+  assert.match(seen[0][0], /celestrak\.org\/NORAD\/elements\/gp\.php\?CATNR=25544&FORMAT=JSON/);
+  assert.deepEqual(seen[0][1].cf.cacheTtlByStatus, { '200-299': 7200, '300-599': 7200 });
+  await assert.rejects(() => iss({ fetchImpl: async () => new Response('No GP data found', { status: 200 }) }), /no elements/);
+  await assert.rejects(() => iss({ fetchImpl: async () => new Response('Forbidden', { status: 403 }) }), /upstream 403/);
+  assert.equal(pickIssOmm({ EPOCH: 'x' }), null);
+});
+
+test('every upstream request carries the Worldsong User-Agent; contact only from the environment', async () => {
+  assert.equal(userAgent(), 'Worldsong/' + UA_VERSION + ' (+https://worldsong.si) live Earth data turned into music');
+  assert.match(userAgent('hello@worldsong.si'), /\(\+https:\/\/worldsong\.si; hello@worldsong\.si\)/);
+  assert.doesNotMatch(userAgent('two words'), /two/);
+  const pkg = JSON.parse(fsPkg.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.version.split('.').slice(0, 2).join('.'), UA_VERSION, 'UA_VERSION in src/history.js follows package.json');
+  const realFetch = globalThis.fetch, agents = [];
+  try {
+    globalThis.fetch = async (url, init = {}) => { agents.push(init.headers && init.headers['user-agent']); return new Response('[]', { status: 200 }); };
+    await onRequestGet({ params: { source: 'kp' }, env: { CONTACT: 'hello@worldsong.si' }, request: new Request('https://x/api/kp'), waitUntil() {} });
+  } finally { globalThis.fetch = realFetch; }
+  assert.ok(agents.length && agents.every(a => a === userAgent('hello@worldsong.si')));
+  const src = fsPkg.readFileSync(new URL('../scripts/days.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /private art project/);
+  assert.match(src, /H\.userAgent\(env\.WORLDSONG_CONTACT\)/);
+});

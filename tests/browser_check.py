@@ -38,10 +38,10 @@ def run(page_url, viewport, name, mode):
             feats = [{'type': 'Feature', 'id': r[0], 'properties': {'time': now_ms - (snap['generated'] - r[1]), 'mag': r[2], 'magType': r[3], 'place': r[7], 'type': 'earthquake', 'url': 'https://earthquake.usgs.gov/earthquakes/eventpage/' + r[0]}, 'geometry': {'type': 'Point', 'coordinates': [r[4], r[5], r[6]]}} for r in snap['rows']]
             day = {'type': 'FeatureCollection', 'metadata': {'generated': now_ms}, 'features': feats}
             hour = {'type': 'FeatureCollection', 'metadata': {'generated': now_ms}, 'features': [{'type': 'Feature', 'id': 'test-new-1', 'properties': {'time': now_ms - 120000, 'mag': 4.9, 'magType': 'mb', 'place': 'Test arrival, south of Fiji', 'type': 'earthquake', 'url': 'https://earthquake.usgs.gov/'}, 'geometry': {'type': 'Point', 'coordinates': [178.0, -21.0, 560.0]}}]}
-            iss = json.load(open(os.path.join(ROOT, 'data', 'iss.json')))
+            iss = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'iss.json')))
             page.route('**/all_day.geojson', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(day)))
             page.route('**/all_hour.geojson', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(hour)))
-            page.route('**/gp.php*', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps([iss['omm']])))
+            page.route('**/api/iss', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'omm': iss['omm']})))
             # Wikimedia EventStreams: human Wikipedia edits mixed with bots, Wikidata and log events
             evs = []
             for k in range(24):

@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.12 · 2026-12-01
+Version 1.14 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -22,7 +22,7 @@ Version 1.12 · 2026-12-01
 ## Phase 2
 
 **2026-12-01 · Michael's instruction, word for word:**
-> Go ahead with Phase 2. Host it on Cloudflare Pages from the private worldsong repo, with the relay as a Pages Function and the pages.dev address locked to me with Cloudflare Access (free tier). Keep the NASA key in a Cloudflare secret. I'll enter it myself, so never put it in code or chat.
+> Go ahead with Phase 2. Host it on Cloudflare Pages […], with the relay as a Pages Function and the pages.dev address locked to me […]. Keep the NASA key in a Cloudflare secret. I'll enter it myself, so never put it in code or chat.
 >
 > Build in this order:
 > 1. Solar wind pad, plus the Sun picking the scale.
@@ -38,7 +38,7 @@ Version 1.12 · 2026-12-01
 
 **2026-12-01 · Only the active spacecraft counts.** NOAA's files interleave three spacecraft (on Dec 1: SOLAR1 active; ACE and IMAP inactive). The relay keeps `active: true` rows and joins wind and magnetic field by minute.
 
-**2026-12-01 · The relay takes a source key, never a URL.** `/api/solarwind` and `/api/kp` only; anything else is 404. Access protects the relay along with the site. *Updated later the same day: the relay now serves `solarwind`, `kp`, `aurora` and `asteroids` (live) and `kphist`, `omni` and `cad` (Time Machine); anything else is still 404.*
+**2026-12-01 · The relay takes a source key, never a URL.** `/api/solarwind` and `/api/kp` only; anything else is 404. While the site is locked, the relay is locked with it. *Updated later the same day: the relay now serves `solarwind`, `kp`, `aurora` and `asteroids` (live), `kphist`, `omni` and `cad` (Time Machine) and `iss` (CelesTrak elements, cached two hours); anything else is still 404.*
 
 **2026-12-01 · The Sun's moods are pentatonic colours of each mode.** The spec said Lydian / Dorian / Phrygian. Calm uses the major pentatonic and is labelled "major" because Lydian's raised 4th grinds against the drones' fifth; unsettled is a Dorian pentatonic (C E♭ F G A); storm is a Phrygian "in" scale (C D♭ F G A♭), which is meant to sound tense. Thresholds: Kp < 3 calm, 3–5 unsettled, 5+ storm, with hysteresis (storm holds until Kp < 4.5; unsettled until < 2.6). Kp = mean of the last 30 one-minute estimates.
 
@@ -68,7 +68,7 @@ Version 1.12 · 2026-12-01
 **2026-12-01 · Michael's words, word for word:**
 > worldsong will go on worldsong.si once it's complete
 
-**2026-12-01 · What that means.** Until then it stays on the pages.dev address behind Access (`worldsong-3jc.pages.dev`). A bare domain like `worldsong.si` only works on Pages if Cloudflare runs its DNS (the registrar's nameservers point to Cloudflare). A custom domain is not covered by the pages.dev Access lock, so attach it only when it is ready to be public, or give it its own Access application first. Anyone can register a .si domain; the registry checks the holder's details against official documents (NIS 2). The domain is the one part that isn't $0.
+**2026-12-01 · What that means.** Until then it stays on the pages.dev address (`worldsong-3jc.pages.dev`), locked to Michael. The domain is the one part that isn't $0.
 
 ## Cloudflare setup, done 2026-12-01
 
@@ -78,12 +78,12 @@ Version 1.12 · 2026-12-01
 > i've already bout it
 
 - **Site:** Pages project `worldsong`, live at `https://worldsong-3jc.pages.dev` (Cloudflare added `-3jc` because the plain name was taken). Built from `main`, no build command, output `public`.
-- **GitHub:** the Cloudflare Workers and Pages app can see `tnvolman/worldsong` and `tnvolman/starhorn` only. Michael approved adding worldsong.
-- **Lock:** two Access applications, `worldsong production` (worldsong-3jc.pages.dev) and `worldsong - Cloudflare Pages` (every preview link), both allowing only `tnvolman@usa.com` with an emailed one-time code, 24-hour sessions.
+- **GitHub:** Cloudflare's Pages app can read only the repositories Michael approved.
+- **Lock:** during development the site and every preview link are locked to Michael.
 - **NASA key:** Michael typed it into the `NASA_API_KEY` secret himself; the site was redeployed. Checked live: all four relay feeds answer (6 asteroid passes today), no key in any answer, start screen says every layer is live.
-- **worldsong.si:** registered by Michael at Dynadot, now pointed at Cloudflare (`dell.ns.cloudflare.com`, `earl.ns.cloudflare.com`), added to Cloudflare on the Free plan. Waiting for the .si registry to publish it. When Cloudflare shows it active: lock it first (same email rule), then attach it to the Pages project. It stays locked until Michael says to make it public; his answer to "locked or public" didn't come through, so locked is the default.
+- **worldsong.si:** registered by Michael and added to Cloudflare on the Free plan. It stays locked until Michael says to make it public.
 
-**2026-12-01 · worldsong.si is connected, still locked.** The zone went active about 40 minutes after the nameserver change. In this order: an Access application `worldsong.si` with its own policy `Allow tnvolman@usa.com` (emailed one-time code, 24-hour sessions), then worldsong.si added as a custom domain on the Pages project (a proxied CNAME to worldsong-3jc.pages.dev). Checked: a visitor without the sign-in cookie is redirected to the sign-in for both the page and `/api/*`; signed in, the start screen says every layer is live. The older "Allow Michael" policy (a different email) was left alone.
+**2026-12-01 · worldsong.si is connected, still locked.** worldsong.si was locked first, then added as a custom domain on the Pages project. Checked: without signing in, neither the page nor `/api/*` can be reached; signed in, the start screen says every layer is live.
 
 ## Phases 3, 4 and 5
 
@@ -112,9 +112,9 @@ Version 1.12 · 2026-12-01
 
 **2026-12-01 · Before going public.** Michael: "Go and also I want to track Joe [how] many visitors to the page". Done: the sources panel says v1.3 and covers the Earth ringing, Days and the Time Machine; `/licenses.txt` holds the data credits and the license of every bundled package, rebuilt with each build; link previews (Open Graph tags, `og.png`). Visitor counts: Cloudflare Web Analytics is on for the Pages project (free, no cookies; it counts browsers that run the page, so not bots, and ad blockers hide some visits). See Cloudflare → Analytics → Web analytics → `worldsong-3jc.pages.dev` (+ `worldsong.si`). The zone's own Analytics → Visitors tab also counts visits, bots included. The Wikipedia titles stay as they are; he didn't ask to hide them.
 
-**2026-12-01 · Earning money: tips first.** Michael: "And consider how to monetize the page somehow but still offer free". Then: "Let’s start with 2 and monitor the traffic", "I already have a stripe account so I could get grok bots to connect it", "Ko-fi works for me". So: a Ko-fi tip page (payouts to his Stripe account), with a "Support Worldsong" link in the sources panel and on the day pages; the music stays free. He creates the Ko-fi page himself; the link goes live once it exists. Keepsakes (option 1) wait for the traffic numbers.
+**2026-12-01 · Earning money: tips first.** Michael: "And consider how to monetize the page somehow but still offer free". Then: "Let’s start with 2 and monitor the traffic", "I already have a stripe account so I could get grok bots to connect it", "Ko-fi works for me". So: a Ko-fi tip page, with a "Support Worldsong" link in the sources panel and on the day pages; the music stays free. He creates the Ko-fi page himself; the link goes live once it exists. Keepsakes (option 1) wait for the traffic numbers.
 
-**2026-12-01 · Ko-fi live; credits, license, commits, Monday report.** Michael: "Yes and The Ko-fi page is live: https://ko-fi.com/worldsong (Stripe connected, Standard fee off)." His instructions, word for word:
+**2026-12-01 · Ko-fi live; credits, license, commits, Monday report.** Michael: "Yes and The Ko-fi page is live: https://ko-fi.com/worldsong […]" (how tips are paid out stays out of these notes until he confirms it). His instructions, word for word:
 > 1. Turn on the "Support Worldsong" links pointing to https://ko-fi.com/worldsong, in the "Where the sounds come from" panel and at the bottom of the day pages, as planned. Keep them out of the bottom bar.
 > 2. Add a Ko-fi line to /licenses.txt and the credits page.
 > 3. Fix the sources panel: it says the Time Machine rebuilds any date back to 1900 from every source, but in src/history.js Kp starts in 1932, OMNI in 1963 and ISS in 1998. Say earthquakes go back to 1900 and the others from their start years.
@@ -128,9 +128,31 @@ How each was done:
 2. `/licenses.txt` is the credits page (the "Credits and licenses" link), so it has one Ko-fi line.
 3. The panel now names each source's start year. Asteroid approaches (NASA/JPL) also go back to 1900. The space station existed from 1998, but only its current orbit is on hand, so it plays only on the last few days.
 4. "All rights reserved", because the repo is private. `package.json` says `"license": "SEE LICENSE IN LICENSE"`. The credits page and the panel carry "© 2026 Michael McClanahan". The third-party licenses are unchanged.
-5. The repo's git identity is now Michael McClanahan <tnvolman@users.noreply.github.com>. Commits still end with a "Co-Authored-By: Claude" line. The hourly recorder keeps its own name (`worldsong-days`).
+5. The repo's git identity is now Michael McClanahan <tnvolman@users.noreply.github.com>. Since commit `a3b34d1`, commits carry no bot credit (see `CLAUDE.md`). The hourly recorder keeps its own name (`worldsong-days`).
 7. A Claude scheduled task runs Mondays at 7:43 am ET on the Mac's Claude browser. It checks that the hourly recorder runs and the daily pages land, then reads visits and the relay's daily requests against the 100,000 free limit.
 
 **2026-12-01 · Version 1.4.** 1.3.0 is the Phases 3–5 release (the zip, commit `b43b887`). Everything added since (credits and licenses page, link previews, visitor counts, Support Worldsong links, LICENSE, panel fixes) is 1.4.0: `package.json`, `package-lock.json`, the sources panel and `/licenses.txt` now agree with the README. Michael: "Go ahead".
 
 **2026-12-01 · No Wikipedia titles on screen.** The live stream is unfiltered, so a vandal's page title could show in the event log. The log now says how many edits played and which wiki the latest came from, without the title; its link still opens the edit on Wikipedia, and the plucks sound the same. Michael: "Do the one choice and then I’ll let you know".
+
+**2026-12-02 · Team review before unlocking (at `dd2ab08`).** Michael: "Before Worldsong's site unlocks, please fix these (team review at dd2ab08). Repo stays private." His list, word for word:
+> 1. Add public/_headers: HSTS, X-Content-Type-Options nosniff, frame-ancestors 'none', Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy, and a first Content-Security-Policy that still allows the live feeds, Google Fonts and Cloudflare Web Analytics.
+> 2. Redirect worldsong-3jc.pages.dev to https://worldsong.si so there is one public origin.
+> 3. CelesTrak: cache it server-side in the Pages Function instead of fetching on every visit, and stop redistributing raw issElements in public/archive.
+> 4. Relay: send a descriptive User-Agent with contact info (JPL fair use). Change scripts/days.mjs:22 so it no longer says "private art project".
+> 5. licenses.txt: state each source's terms (CelesTrak, NASA/JPL/OMNI, EarthScope, Wikimedia), add "EarthScope Consortium, NSF award 2435260", credit the "Where the ISS at?" fallback, and remove "paid out through Stripe" until I confirm it.
+> 6. Add a short privacy notice covering Cloudflare Web Analytics, Google Fonts and the live data feeds.
+> 7. Brand: add a favicon, apple-touch-icon and theme-color. Fix phone line breaks (tagline ending "can play", moon line "crescent", hero "an / asteroid", Day index lone "2026", Time Machine blurb at 1440 ending "date"). Cut the 47-word hero paragraph. Regenerate og.png so "solar wind" stays on one line.
+> 8. Docs: remove my personal email, Access setup, registrar/DNS notes and the private repo name from docs/; fix PROMPT.md (it's vanilla JS + esbuild + Cloudflare, not Vite/TS/Vercel); fix DECISIONS.md:117 Ko-fi claim.
+> 9. Run npm test and the build, push, and tell me the new commit.
+
+How each was done:
+1. `public/_headers` sets HSTS (one year, subdomains), nosniff, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, the referrer policy, a Permissions-Policy that turns off camera, microphone, location, motion sensors, payment, USB and Topics, and an enforced CSP: scripts from the site and Cloudflare Web Analytics; styles from the site and Google Fonts (inline styles allowed); fonts from Google; connections only to the site, USGS, EarthScope, Wikimedia EventStreams, "Where the ISS at?" and Cloudflare's analytics endpoint. Checked in headless Chromium (live page while listening, kiosk, Days, an archived day and a Time Machine day while playing, privacy page): no violations. Relay answers carry nosniff too.
+2. Cloudflare's documented way is an account-level Bulk Redirect: `worldsong-3jc.pages.dev` → `https://worldsong.si`, 301, path and query kept, preview links left alone. It is set in the dashboard, not the repo; pending until Michael signs Claude's browser back in to Cloudflare.
+3. New relay source `/api/iss`: the server asks CelesTrak at most once per two hours per Cloudflare location and keeps an error answer as long (CelesTrak's policy: at most hourly, stop at any error). The live page and the Time Machine use it; "Where the ISS at?" is the only fallback. Scores keep only the computed path, the day player replays from it, the eight archived days lost their `issElements`, and the bundled `public/data/iss.json` is gone (it was the same raw elements; it lives on as a test fixture). The recorder asks CelesTrak on even UTC hours only, once, with no retry after an error.
+4. One User-Agent for the relay and the recorder: `Worldsong/1.4 (+https://worldsong.si) live Earth data turned into music`. An email or URL is added from the `CONTACT` Cloudflare variable and the `WORLDSONG_CONTACT` GitHub variable, so no personal address sits in the code; none is set yet.
+5. `/licenses.txt` states each source's terms and credits, including "NSF award 2435260", the network DOIs, SPDF's acknowledgement sentence, CelesTrak's usage policy, Wikimedia's Terms of Use, and "Where the ISS at?". The Ko-fi line no longer says how tips are paid out.
+6. `/privacy` (version 1.0): visit counts, fonts, live data, what stays on the device (mixer levels), Ko-fi. Linked from the sources panel and the day pages.
+7. Icons from one drawing (`scripts/icons.mjs`): night globe with the line of dawn. Line breaks: balanced tagline; the moon line breaks only between its parts; the hero is one line again ("The planet is playing."), as the first-screen spec says; archive dates keep "December 1, 2026" together and phone rows stack; "any date" stays together. `og.png` re-rendered with "solar wind" together.
+8. Docs no longer carry the personal email, the lock setup, registrar and DNS notes or the repo's name; SETUP.md is rewritten; PROMPT.md 1.1 names the real stack and files; the Ko-fi entry keeps Michael's words without the payout details.
+9. Tests and build run before the push.

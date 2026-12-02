@@ -16,18 +16,20 @@ const DAYS = path.join(ROOT, 'data', 'days');
 const ARCHIVE = path.join(ROOT, 'public', 'archive');
 const env = process.env;
 const SWPC = env.SWPC_BASE || 'https://services.swpc.noaa.gov';
-const CELESTRAK = env.CELESTRAK_URL || 'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON';
+const CELESTRAK = env.CELESTRAK_URL || H.CELESTRAK_ISS;
 const base = (url, key) => (env[key] ? url.replace(H.SOURCES[key.split('_')[0].toLowerCase()], env[key]) : url);
 const NOW = env.DAYS_NOW ? Date.parse(env.DAYS_NOW) : Date.now();
-const HEADERS = { 'user-agent': 'Worldsong (private art project; github.com/tnvolman)' };
+// Contact (email or URL) from the WORLDSONG_CONTACT repository variable; none is kept in the code.
+const HEADERS = { 'user-agent': H.userAgent(env.WORLDSONG_CONTACT) };
 const log = (...a) => console.log('[days]', ...a);
 
-async function get(url, as = 'json') {
+// attempts: 1 for sources that ask clients to stop at the first error (CelesTrak).
+async function get(url, as = 'json', attempts = 2) {
   let err;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
     try {
       const r = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(45000) });
-      if (!r.ok) throw new Error(`${r.status}`);
+      if (!r.ok) { err = new Error(`${r.status}`); break; }
       return as === 'json' ? await r.json() : as === 'text' ? await r.text() : new Uint8Array(await r.arrayBuffer());
     } catch (e) { err = e; }
   }
@@ -102,9 +104,11 @@ async function snapshot() {
     const t = Date.parse(o.observed);
     if (!Number.isNaN(t)) done.aurora = mergeByDay('aurora.json', ['t', 'max', 'northEdge', 'southEdge'], [[t, o.max, o.northEdge, o.southEdge]], { tOf: r => r[0], store: r => r, load: r => r });
   } catch (e) { log('aurora failed:', e.message); }
-  // Space station orbital elements, one per epoch.
-  try {
-    const omm = await get(CELESTRAK);
+  // Space station orbital elements, one per epoch. CelesTrak asks for at most one query an
+  // hour; every second hour (even UTC hours) is plenty, since its elements change a few times a day.
+  if (new Date(NOW).getUTCHours() % 2) log('iss: CelesTrak is asked on even UTC hours only');
+  else try {
+    const omm = await get(CELESTRAK, 'json', 1);
     if (Array.isArray(omm) && omm[0] && omm[0].EPOCH) {
       const d = H.utcDate(NOW), file = path.join(dayDir(d), 'iss.json');
       let have = [];

@@ -80,7 +80,9 @@ export class UI {
 
   setKey(key, moon, phaseText, moodText) {
     $('keyname').textContent = `Key of ${key.name} ${key.modeName}`;
-    $('keywhy').textContent = `Moon ${Math.round(moon.illum * 100)}% · ${phaseText}${moodText ? ` · Sun ${moodText}` : ''}`;
+    // Lines break only between the parts, never inside "waning crescent" or "Sun calm (Kp 0.6)".
+    const keep = t => String(t).replace(/ /g, '\u00a0');
+    $('keywhy').textContent = [keep(`Moon ${Math.round(moon.illum * 100)}%`), keep(phaseText), moodText ? keep(`Sun ${moodText}`) : null].filter(Boolean).join('\u00a0· ');
     const k = moon.illum, r = 11, c = 12, rx = (Math.abs(1 - 2 * k) * r).toFixed(2);
     const waxing = ((moon.phase % 360) + 360) % 360 < 180;
     const d = waxing

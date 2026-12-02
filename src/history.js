@@ -15,6 +15,25 @@ export const SOURCES = {
   dataselect: 'https://service.earthscope.org/fdsnws/dataselect/1/query',
 };
 export const OMNI_ID = 'OMNI2_H0_MRG1HR';
+// CelesTrak's current elements for the space station. Its usage policy asks for no more than one
+// query an hour and an immediate stop on any error, so only servers ask it (relay and recorder),
+// never visitors' browsers, and every answer is kept for two hours.
+export const CELESTRAK_ISS = 'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON';
+
+// Who is asking, sent with every server-side request (relay and hourly recorder) so data
+// providers can see the project and reach it. The contact (an email or URL) comes from the
+// environment, so no personal address sits in the code. Keep the version in step with package.json.
+export const UA_VERSION = '1.4';
+export function userAgent(contact) {
+  const c = typeof contact === 'string' && /^[\w.+@:/%-]{3,120}$/.test(contact.trim()) ? `; ${contact.trim()}` : '';
+  return `Worldsong/${UA_VERSION} (+https://worldsong.si${c}) live Earth data turned into music`;
+}
+
+// The space station's elements from a CelesTrak OMM answer, or null.
+export function pickIssOmm(j) {
+  const o = Array.isArray(j) ? j.find(x => x && Number(x.NORAD_CAT_ID) === 25544) || j[0] : j;
+  return o && typeof o === 'object' && o.EPOCH && Number.isFinite(Number(o.MEAN_MOTION)) ? o : null;
+}
 export const FIRST = { quakes: '1900-01-01', kp: '1932-01-01', omni: '1963-11-27', iss: '1998-11-20', cad: '1900-01-01' };
 
 export function isDate(s) {

@@ -9,25 +9,46 @@ const VERSION = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
 
 const DATA = `DATA AND SERVICES
 
-Earthquakes: USGS Earthquake Hazards Program, earthquake catalogue and live feeds (U.S. public domain).
-Seismograms ("the Earth ringing"): EarthScope Consortium FDSN web services. Networks:
+Each source's own terms apply. Worldsong turns the data into sound and pictures, credits it here,
+and doesn't sell it. Privacy: https://worldsong.si/privacy
+
+Earthquakes: USGS Earthquake Hazards Program, live feeds and the ComCat catalogue. USGS-authored
+  data are in the U.S. public domain.
+Seismograms ("the Earth ringing"): EarthScope Consortium FDSN web services. Data were accessed from
+  the NSF National Geophysical Facility data archive operated by EarthScope Consortium, NSF award 2435260,
+  under EarthScope's terms of service (credit to EarthScope and its sponsors, and respectful use of its
+  services). Networks:
   IU  Albuquerque Seismological Laboratory/USGS (1988), Global Seismograph Network (GSN - IRIS/USGS), doi:10.7914/SN/IU
   II  Scripps Institution of Oceanography (1986), IRIS/IDA Seismic Network, doi:10.7914/SN/II
   CU  Albuquerque Seismological Laboratory/USGS (2006), Caribbean USGS Network, doi:10.7914/SN/CU
   IC  Albuquerque Seismological Laboratory/USGS (1992), New China Digital Seismograph Network, doi:10.7914/SN/IC
-Solar wind, planetary K index and OVATION aurora: NOAA Space Weather Prediction Center (U.S. public domain).
+Solar wind, planetary K index and OVATION aurora: NOAA Space Weather Prediction Center. U.S. Government
+  data, public domain.
 Historical Kp index: GFZ German Research Centre for Geosciences. Matzka, J., Bronkalla, O., Tornow, K., Elger, K. and
   Stolle, C. (2021): Geomagnetic Kp index. V. 1.0. GFZ Data Services. doi:10.5880/Kp.0001. Licensed CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/). Changes: values are turned into musical settings.
-Historical solar wind: NASA/GSFC Space Physics Data Facility, OMNI hourly data (OMNI2_H0_MRG1HR) through CDAWeb.
-  King, J.H. and Papitashvili, N.E. (2005), J. Geophys. Res., 110, A02104.
-Asteroid close approaches: NASA/JPL Solar System Dynamics, SBDB Close-Approach Data API; NASA Near Earth Object Web Service.
-Space station orbital elements: CelesTrak.
-Wikipedia edits: Wikimedia EventStreams (Wikimedia Foundation).
+Historical solar wind: NASA/GSFC Space Physics Data Facility, OMNI hourly data (OMNI2_H0_MRG1HR) through CDAWeb,
+  open NASA data used under SPDF's data use policy. As SPDF asks: "We acknowledge use of NASA/GSFC's Space
+  Physics Data Facility's OMNIWeb (or CDAWeb or ftp) service, and OMNI data." King, J.H. and Papitashvili, N.E.
+  (2005), J. Geophys. Res., 110, A02104.
+Asteroid close approaches: NASA/JPL Solar System Dynamics (SBDB Close-Approach Data API), and NASA's Near Earth
+  Object Web Service through api.nasa.gov with this site's own API key, within its rate limits. NASA and JPL
+  data, credited here; their names don't imply endorsement.
+Space station orbital elements: CelesTrak (https://celestrak.org/), freely available under CelesTrak's usage
+  policy: this site's server asks at most once every two hours per location and stops at any error answer
+  (keeping it for two hours). Visitors' browsers never call CelesTrak, and the elements aren't republished:
+  archived days keep only the computed path.
+Space station fallback: "Where the ISS at?" (https://wheretheiss.at/). When the relay can't answer, your
+  browser asks its API once for the station's orbit (its rate limit is about one request a second).
+Wikipedia edits: Wikimedia EventStreams (Wikimedia Foundation), used under the Wikimedia Terms of Use and its
+  API usage guidelines. Only edit metadata is used: no article text, and no titles on screen.
 Places and populations: GeoNames (https://www.geonames.org/), CC BY 4.0. Changes: reduced to the 10,000 most populous places.
 Coastlines: Natural Earth (public domain).
 Fonts: Instrument Sans and Instrument Serif, SIL Open Font License 1.1, served by Google Fonts.
-Tips: Ko-fi (https://ko-fi.com/worldsong), paid out through Stripe. Tips are optional; Worldsong is free for everyone.
+
+SUPPORT
+
+Tips: Ko-fi (https://ko-fi.com/worldsong). Tips are optional; Worldsong is free for everyone.
 `;
 
 const LICENSE_FILES = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'LICENCE', 'LICENCE.md', 'license', 'license.md', 'License.md', 'LICENSE-MIT'];

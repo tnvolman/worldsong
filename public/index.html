@@ -16,6 +16,10 @@
 <meta property="og:image:alt" content="The Earth at night with city lights and the line of dawn, beside the word Worldsong">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://worldsong.si/">
+<meta name="theme-color" content="#03050b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
@@ -35,14 +39,14 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));pointer-events:none}
 .mark{font:400 32px/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
-.mark small{display:block;font:400 13px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px}
+.mark small{display:block;font:400 13px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px;text-wrap:balance}
 .key{display:flex;align-items:center;gap:10px;text-align:right}
 .key b{display:block;font-weight:500;font-size:16px;line-height:1.2}
-.key span{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.key span{display:block;color:var(--mute);font-size:13px;line-height:1.35;text-wrap:balance}
 .key svg{flex:none;width:28px;height:28px}
 .start{position:fixed;left:0;right:0;bottom:0;padding:56px max(18px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(3,5,11,.96) 40%,rgba(3,5,11,0))}
 .start .in{max-width:600px}
-.start h1{font:400 clamp(38px,6vw,52px)/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.start h1{font:400 clamp(38px,6vw,52px)/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
 .start p{margin:0 0 18px;color:#cdd5e4;max-width:52ch}
 .start .small{font-size:14px;color:var(--mute);margin:14px 0 0}
 #listen{min-height:52px;padding:0 28px;border-radius:999px;border:0;background:var(--dawn);color:#1b1306;font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 0 0 0 rgba(255,196,107,.5);animation:pulse 2.6s ease-out infinite}
@@ -131,7 +135,7 @@ body.kiosk{cursor:none}
 <p class="noglobe-msg">This browser can’t draw the globe, but the sound still works.</p>
 
 <header class="top">
-  <div class="mark">Worldsong<small>An instrument only the planet can play</small></div>
+  <div class="mark">Worldsong<small>An instrument only the planet can&nbsp;play</small></div>
   <div class="key" aria-live="polite">
     <div><b id="keyname">Finding the Moon…</b><span id="keywhy">it sets the key</span></div>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1a2030"/><path id="moonlit" fill="#e9ecf2" d=""/></svg>
@@ -141,9 +145,8 @@ body.kiosk{cursor:none}
 <section class="start" id="start">
   <div class="in">
     <h1>The planet is playing.</h1>
-    <p>Every note is a real event: sunrise reaching a city, an earthquake, the space station passing overhead, someone editing Wikipedia, an asteroid passing Earth. The Moon sets the key and the Sun picks the mood.</p>
     <button id="listen" disabled>Loading…</button>
-    <p class="small" id="loadmsg">Loading cities, coastlines and orbits</p>
+    <p class="small" id="loadmsg">Loading cities and coastlines</p>
   </div>
 </section>
 
@@ -194,11 +197,11 @@ body.kiosk{cursor:none}
     <p><b>Asteroids</b> come from NASA’s Near Earth Object Web Service, read on this site’s server. At the exact minute of each close approach, one low gong: bigger rocks sound lower, closer passes louder.</p>
     <p><b>Days:</b> every day is recorded hourly and becomes a three-minute piece at <a href="/day/">worldsong.si/day</a>. The Time Machine rebuilds older days from the records, each from the year it begins: earthquakes from USGS and asteroid close approaches from NASA/JPL back to 1900, the Kp index from GFZ Potsdam (CC BY 4.0) from 1932, and NASA’s OMNI solar wind from late 1963. Dawn and the Moon are computed for any date. The space station has flown since 1998, but only its current orbit is on hand, so it plays on the last few days only.</p>
     <p><b>Free for everyone.</b> If Worldsong brings you joy, you can help keep it playing: <a href="https://ko-fi.com/worldsong" target="_blank" rel="noopener">Support Worldsong</a> on Ko-fi.</p>
-    <p>Worldsong v1.4, December 1, 2026. © 2026 Michael McClanahan. Built with three.js, Tone.js, satellite.js and astronomy-engine. Coastlines from Natural Earth; places from GeoNames (CC BY 4.0). <a href="/licenses.txt">Credits and licenses</a>.</p>
+    <p>Worldsong v1.4, December 1, 2026. © 2026 Michael McClanahan. Built with three.js, Tone.js, satellite.js and astronomy-engine. Coastlines from Natural Earth; places from GeoNames (CC BY 4.0). <a href="/licenses.txt">Credits and licenses</a> · <a href="/privacy">Privacy</a>.</p>
   </details>
 </aside>
 
 <noscript><p style="position:fixed;top:40%;left:0;right:0;text-align:center">Worldsong needs JavaScript to listen to the planet.</p></noscript>
-<script src="app.js?v=7b872753a5"></script>
+<script src="app.js?v=be72520361"></script>
 </body>
 </html>

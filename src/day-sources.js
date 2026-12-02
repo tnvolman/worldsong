@@ -14,8 +14,8 @@ async function getJSON(url, ms = 20000) {
   } finally { clearTimeout(timer); }
 }
 
-// bundledIss: the elements shipped with the page (and live CelesTrak, if fetched) — only
-// used when their epoch is within a few days of the date; older days stay silent.
+// issElements: current elements from the relay, if fetched — only used when their epoch is
+// within a few days of the date; older days have no space station.
 export async function loadDayData(date, { relay = '/api/', issElements = [] } = {}) {
   const want = (first, f) => (date >= first ? f() : Promise.resolve(null));
   const safe = p => p.catch(() => null);

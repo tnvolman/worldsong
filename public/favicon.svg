@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="g" cx="38%" cy="34%" r="72%">
+      <stop offset="0" stop-color="#1a2b4d"/><stop offset=".7" stop-color="#08101f"/><stop offset="1" stop-color="#03050b"/>
+    </radialGradient>
+    <linearGradient id="d" x1="0" x2="1"><stop offset="0" stop-color="#3b5f96"/><stop offset="1" stop-color="#1c2f52"/></linearGradient>
+    <clipPath id="c"><circle cx="32" cy="32" r="29"/></clipPath>
+    <filter id="b" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  </defs>
+  
+  <circle cx="32" cy="32" r="29" fill="url(#g)"/>
+  <g clip-path="url(#c)" fill="#ffc46b">
+    <circle cx="19" cy="22" r="1.1" opacity=".85"/><circle cx="24" cy="28" r=".9" opacity=".7"/>
+    <circle cx="15" cy="33" r=".9" opacity=".6"/><circle cx="22" cy="40" r="1.1" opacity=".8"/><circle cx="28" cy="46" r=".8" opacity=".6"/>
+  </g>
+  <g clip-path="url(#c)">
+    <path d="M35 1 C52 13 52 51 35 63 L66 63 L66 1 Z" fill="url(#d)" opacity=".75"/>
+    <path d="M35 1 C52 13 52 51 35 63" fill="none" stroke="#ffc46b" stroke-width="5" opacity=".8" filter="url(#b)"/>
+    <path d="M35 1 C52 13 52 51 35 63" fill="none" stroke="#ffe2a6" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <circle cx="32" cy="32" r="29" fill="none" stroke="#a6ecff" stroke-opacity=".35" stroke-width="1.2"/>
+</svg>

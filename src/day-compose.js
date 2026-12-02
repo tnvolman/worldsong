@@ -257,8 +257,8 @@ export function composeDay(data, cities) {
     },
     keys: keys.map(k => [k.s, k.key, k.voice, k.kp]),
     curves: { dawn: dawnCurve, aurora: auroraCurve, pad },
+    // Only the computed path is kept; the orbital elements themselves are never republished.
     iss: issTrack,
-    issElements: usable ? (data.iss || []).filter(o => Math.abs(Date.parse(String(o.EPOCH).replace(/Z?$/, 'Z')) - (t0 + DAY / 2)) < 4 * DAY) : null,
     events,
   };
 }

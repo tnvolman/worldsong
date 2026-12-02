@@ -1,14 +1,17 @@
-// Data sources. Each tries the live feed first; if the page can't reach it
-// (the claude.ai viewer blocks outside requests), it falls back to real data
-// captured at build time and says so in its status.
+// Data sources. Each tries the live feed first and says in its status when it can't reach it.
+// Earthquakes fall back to real data captured at build time.
 import { json2satrec, twoline2satrec, propagate, gstime, eciToGeodetic } from 'satellite.js';
 import { R2D, toXYZ } from './astro.js';
 
 export const URLS = {
   usgsDay: 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson',
   usgsHour: 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson',
-  celestrak: 'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON',
+  // CelesTrak is read by this site's relay (cached two hours), never from visitors' browsers.
+  iss: 'api/iss',
+  celestrakPage: 'https://celestrak.org/',
+  // Fallback when the relay can't answer: "Where the ISS at?" (about one request a second allowed).
   wtia: 'https://api.wheretheiss.at/v1/satellites/25544/tles',
+  wtiaPage: 'https://wheretheiss.at/',
 };
 const DAY = 86400000;
 
@@ -112,23 +115,19 @@ export class QuakeSource {
 }
 
 export class IssSource {
-  constructor(bundled) { this.bundled = bundled; this.mode = 'loading'; this.satrec = null; this.epochMs = null; }
+  constructor() { this.mode = 'loading'; this.satrec = null; this.epochMs = null; }
 
+  // The relay's CelesTrak elements first, then "Where the ISS at?". No elements ship with the page.
   async init() {
-    const omm = await tryJSON(URLS.celestrak);
-    if (Array.isArray(omm) && omm[0] && omm[0].MEAN_MOTION) {
-      this.satrec = json2satrec(omm[0]); this.epochMs = Date.parse(omm[0].EPOCH + 'Z'); this.mode = 'live'; this.source = URLS.celestrak; return;
+    const j = await tryJSON(URLS.iss);
+    if (j && j.omm && j.omm.MEAN_MOTION) {
+      this.satrec = json2satrec(j.omm); this.epochMs = Date.parse(String(j.omm.EPOCH).replace(/Z?$/, 'Z')); this.mode = 'live'; this.source = URLS.celestrakPage; return;
     }
     const t = await tryJSON(URLS.wtia);
     if (t && t.line1 && t.line2) {
-      this.satrec = twoline2satrec(t.line1, t.line2); this.epochMs = t.tle_timestamp * 1000; this.mode = 'live'; this.source = URLS.wtia; return;
+      this.satrec = twoline2satrec(t.line1, t.line2); this.epochMs = t.tle_timestamp * 1000; this.mode = 'live'; this.source = URLS.wtiaPage; return;
     }
-    if (this.bundled) {
-      this.satrec = json2satrec(this.bundled.omm);
-      this.epochMs = Date.parse(this.bundled.omm.EPOCH + 'Z');
-      this.mode = 'elements';
-      this.source = this.bundled.source;
-    } else this.mode = 'down';
+    this.mode = 'down';
   }
 
   ageDays(nowMs) { return this.epochMs ? (nowMs - this.epochMs) / DAY : Infinity; }
