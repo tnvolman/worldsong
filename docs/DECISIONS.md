@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.7 · 2026-12-01
+Version 1.8 · 2026-12-01
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -109,3 +109,7 @@ Version 1.7 · 2026-12-01
 **2026-12-01 · Storm days keep the magnetic field.** OMNI has no speed or density for all of 29–30 October 2003 (the plasma instrument was blinded), but the field is there, with Bz down to −26.5 nT. Hours with only the field now drive the pad (middle brightness; Bz sets the tension), and the notes say "speed not recorded". OMNI's data run about a week behind for plasma and five weeks for the field.
 
 **2026-12-01 · Deploys reach browsers at once.** worldsong.si's Cloudflare zone tells browsers to keep `.js` files for 4 hours. The build now writes `app.js?v=<hash>` and `day.js?v=<hash>` into the pages, which browsers always recheck.
+
+**2026-12-01 · Before going public.** Michael: "Go and also I want to track Joe [how] many visitors to the page". Done: the sources panel says v1.3 and covers the Earth ringing, Days and the Time Machine; `/licenses.txt` holds the data credits and the license of every bundled package, rebuilt with each build; link previews (Open Graph tags, `og.png`). Visitor counts: Cloudflare Web Analytics is on for the Pages project (free, no cookies; it counts browsers that run the page, so not bots, and ad blockers hide some visits). See Cloudflare → Analytics → Web analytics → `worldsong-3jc.pages.dev` (+ `worldsong.si`). The zone's own Analytics → Visitors tab also counts visits, bots included. The Wikipedia titles stay as they are; he didn't ask to hide them.
+
+**2026-12-01 · Earning money (open).** Michael: "And consider how to monetize the page somehow but still offer free". Options are in the chat; no decision yet.
