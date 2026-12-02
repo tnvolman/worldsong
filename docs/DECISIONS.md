@@ -68,7 +68,7 @@ Version 1.10 · 2026-12-01
 **2026-12-01 · Michael's words, word for word:**
 > worldsong will go on worldsong.si once it's complete
 
-**2026-12-01 · What that means.** Until then it stays on `worldsong.pages.dev` behind Access. A bare domain like `worldsong.si` only works on Pages if Cloudflare runs its DNS (the registrar's nameservers point to Cloudflare). A custom domain is not covered by the pages.dev Access lock, so attach it only when it is ready to be public, or give it its own Access application first. Anyone can register a .si domain; the registry checks the holder's details against official documents (NIS 2). The domain is the one part that isn't $0.
+**2026-12-01 · What that means.** Until then it stays on the pages.dev address behind Access (`worldsong-3jc.pages.dev`). A bare domain like `worldsong.si` only works on Pages if Cloudflare runs its DNS (the registrar's nameservers point to Cloudflare). A custom domain is not covered by the pages.dev Access lock, so attach it only when it is ready to be public, or give it its own Access application first. Anyone can register a .si domain; the registry checks the holder's details against official documents (NIS 2). The domain is the one part that isn't $0.
 
 ## Cloudflare setup, done 2026-12-01
 

@@ -13,7 +13,7 @@ An instrument only the planet can play. A night globe turns live planetary event
 - [x] Cloudflare setup: live at https://worldsong-3jc.pages.dev, locked to Michael (see `docs/SETUP.md`)
 - [x] worldsong.si: connected, locked to Michael until he says public
 - [x] Phase 3: Day of Earth — hourly recording by a GitHub Action, a 3-minute score per finished day, player at /day/
-- [x] Phase 4: Time Machine — any date from 1900, rebuilt from USGS, GFZ, NASA OMNI and JPL records
+- [x] Phase 4: Time Machine — any date from 1900, rebuilt from the records each source has (USGS and JPL from 1900, GFZ Kp from 1932, NASA OMNI from late 1963)
 - [x] Phase 5: Hear the Earth ring (real seismograms after M6.5+), Listening Stone kiosk mode
 - [ ] Phase 5: Earth Radio 24/7 stream — ready, waiting on decisions in `docs/PHASE5.md`
 
