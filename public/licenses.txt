@@ -41,6 +41,8 @@ Wikipedia edits: Wikimedia EventStreams (Wikimedia Foundation), used under the W
 Places and populations: GeoNames (https://www.geonames.org/), CC BY 4.0. Changes: reduced to the 10,000 most populous places.
 Coastlines: Natural Earth (public domain).
 Fonts: Instrument Sans and Instrument Serif, SIL Open Font License 1.1, served by Google Fonts.
+Wordmark: lettered from Marcellus SC by Brian J. Bonislawsky (Astigmatic), SIL Open Font License 1.1, as outlines
+  in the logo; the font itself isn't served.
 
 SUPPORT
 

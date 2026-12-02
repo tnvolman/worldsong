@@ -72,6 +72,7 @@ Cloudflare Pages, connected to this private repo: build command empty, output di
 - `scripts/stamp.mjs`, `scripts/licenses.mjs`: run by `npm run build`; version the bundle URLs and write `public/licenses.txt` (data credits and the license of every bundled package)
 - `scripts/og-image.mjs`: renders `public/og.png`, the link-preview picture (run by hand when the look changes)
 - `scripts/icons.mjs`: draws the mark (`public/logo.svg`) and renders the icons `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` and the lock-screen player artwork `artwork-512.png` (run by hand)
+- `scripts/wordmark.mjs`: letters the wordmark from Marcellus SC and locks it up with the mark: `public/lockup.svg` for the headers and share image, and `public/brand/` (a light-background lockup and stacked square avatars, dark and light, as SVG and 1024 px PNG). Run by hand with the font file from `@fontsource/marcellus-sc`
 - `src/iss-track.js`: replays the space station on archived days from the stored path (no orbital elements are republished)
 - `tests/`: logic and relay tests (`npm test`), offline audio levels (`tests/audio_check.py`), headless page checks (`tests/browser_check.py`, `tests/day_check.py`)
 - `data/days/`: the hourly recordings (written by the Action)

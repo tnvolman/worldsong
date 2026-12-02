@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.20 · 2026-12-02
+Version 1.21 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -210,3 +210,11 @@ Done:
 - Tagline: "An instrument declaring His handiwork". Under it, in the same muted style, “The heavens declare the glory of God; and the firmament sheweth his handywork.” with "— Psalm 19:1" on its own line, never broken. At 390 px the tagline takes two lines and the verse three (four at 320 px); the key readout wraps no more than before, and no last line is a single word from 300 to 1440 px.
 - The page description, og:title, og:description, og:image:alt, the share image and the README carry the new words. The share image dropped its list of layers; the description now carries it.
 - Tab icons: favicon.svg and favicon.ico (16 and 32 px) are the plain globe and line of dawn, filling the square, with a brighter rim for dark tab bars. The larger icons keep the waves.
+
+**2026-12-02 · Wordmark: Marcellus small caps.** Michael, word for word:
+> Go with option 4, Marcellus small caps, letter-spaced. Use the A mark beside it in the header and stacked for square avatars. In the header, make the wordmark as large as it can be without wrapping the key readout at 390px, and never smaller than 20px. Apply it on the main page, Days and privacy, plus the share image. Then rebase onto the latest main before pushing.
+
+Done (Claude had recommended option 3, Fraunces; Michael chose option 4):
+- `scripts/wordmark.mjs` letters "Worldsong" from Marcellus SC (small caps, letter-spaced 0.1 em) as outlines and locks it up with mark A, the globe as tall as a capital and sitting on the baseline: `public/lockup.svg`, and in `public/brand/` a lockup for light backgrounds and the stacked square avatars, dark and light, as SVG and 1024 px PNG, kept inside the circle a round avatar crops to.
+- The headers on the main page, Days and privacy use the lockup at `clamp(20px, 6.4vw, 30px)`: 24.96 px at 390 px, the largest that keeps "Key of E♭ major" on one line (25.5 px wraps it); 20 px below 313 px; 30 px from 469 px up. The header column can't shrink below the lockup, so it never runs under the key readout. Dorian and Phrygian key names wrap at 390 px at any wordmark size, as they did before.
+- The share image shows the lockup over the globe. `/licenses.txt` credits Marcellus SC (SIL Open Font License 1.1).

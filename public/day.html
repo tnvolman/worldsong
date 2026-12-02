@@ -34,7 +34,9 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));pointer-events:none;z-index:2}
 .top a,.top button{pointer-events:auto}
-.mark{font:400 30px/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;text-decoration:none}
+/* The lockup (public/lockup.svg) is sized in em, as on the main page: 25 px at 390, never under 20 px. */
+.mark{min-width:min-content;font-size:clamp(20px,6.4vw,30px);text-decoration:none}
+.mark .wm{display:block;width:7.36em;height:auto;margin:.1em 0 .12em -.02em}
 .mark small{display:block;font:400 13px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px}
 .key{text-align:right}
 .key b{display:block;font-weight:500;font-size:16px;line-height:1.2}
@@ -72,14 +74,14 @@ form.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
 form.pick input{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06)}
 .quick{display:flex;flex-wrap:wrap;gap:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:560px){h1{font-size:27px}.mark{font-size:25px}.transport{gap:8px}.btn.primary{min-width:96px}.notes{max-height:28vh}.days a{flex-direction:column;gap:2px}.days a span{text-align:left}}
+@media (max-width:560px){h1{font-size:27px}.transport{gap:8px}.btn.primary{min-width:96px}.notes{max-height:28vh}.days a{flex-direction:column;gap:2px}.days a span{text-align:left}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body class="day">
 <canvas id="globe" aria-hidden="true"></canvas>
 <header class="top">
-  <a class="mark" href="/">Worldsong<small>Day of Earth</small></a>
+  <a class="mark" href="/"><img class="wm" src="/lockup.svg" alt="Worldsong" width="736" height="85"><small>Day of Earth</small></a>
   <div class="key" id="key" aria-live="polite"></div>
 </header>
 <main class="panel">

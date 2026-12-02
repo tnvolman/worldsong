@@ -38,7 +38,10 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));pointer-events:none}
-.mark{font:400 32px/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
+/* The lockup (mark and wordmark, public/lockup.svg) is sized in em: as large as it can be beside the key
+   readout at 390 px without wrapping it (6.4vw is 25 px there), never under 20 px. */
+.mark{min-width:min-content;font-size:clamp(20px,6.4vw,30px)}
+.mark .wm{display:block;width:7.36em;height:auto;margin:.1em 0 .12em -.02em}
 .mark small{display:block;font:400 13px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px;text-wrap:balance}
 .mark .verse{margin-top:6px;max-width:19em}
 .mark .ref{display:block;white-space:nowrap}
@@ -120,7 +123,6 @@ details a{color:var(--iss)}
 .noglobe-msg{display:none;position:fixed;top:45%;left:0;right:0;text-align:center;color:var(--mute);padding:0 24px}
 .noglobe .noglobe-msg{display:block}
 @media(max-width:600px){
-  .mark{font-size:28px}
   .tickrow{flex-wrap:wrap}
   .now{flex-basis:100%}
   .btns{flex:1 1 100%;flex-wrap:wrap;gap:6px}
@@ -143,7 +145,7 @@ body.kiosk{cursor:none}
 <p class="noglobe-msg">This browser can’t draw the globe, but the sound still&nbsp;works.</p>
 
 <header class="top">
-  <div class="mark">Worldsong<small>An instrument declaring His&nbsp;handiwork</small><small class="verse">“The heavens declare the glory of God; and the firmament sheweth his&nbsp;handywork.”<span class="ref">— Psalm&nbsp;19:1</span></small></div>
+  <div class="mark"><img class="wm" src="/lockup.svg" alt="Worldsong" width="736" height="85"><small>An instrument declaring His&nbsp;handiwork</small><small class="verse">“The heavens declare the glory of God; and the firmament sheweth his&nbsp;handywork.”<span class="ref">— Psalm&nbsp;19:1</span></small></div>
   <div class="key" aria-live="polite">
     <div><b id="keyname">Finding the Moon…</b><span id="keywhy">it sets the key</span></div>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1a2030"/><path id="moonlit" fill="#e9ecf2" d=""/></svg>
