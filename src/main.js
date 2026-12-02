@@ -317,7 +317,9 @@ class SunSource {
       const w = ctx.wikiWin, e = w.latest;
       if (w.human) {
         ui.log({ cls: 'wiki', label: `Wikipedia · ${w.human} human edits in 15 s`,
-          detail: `${w.played} played${e ? ` · latest: “${e.title}” on ${e.server_name}` : ''} · Wikimedia EventStreams`,
+          // No article titles on screen: the stream is unfiltered, so a vandal's page title could show.
+          // The link still opens the edit on Wikipedia for anyone who wants to see it.
+          detail: `${w.played} played${e ? ` · latest on ${e.server_name}` : ''} · Wikimedia EventStreams`,
           url: e ? safeWikiUrl(e.notify_url) : null }, now);
       }
       ctx.wikiWin = { since: now, human: 0, played: 0, latest: null };
