@@ -102,6 +102,9 @@ button{font:inherit;color:inherit}
 .ghost{margin-top:14px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;align-self:flex-start}
 #events .sun .dot{background:var(--sun)}#events .aurora .dot{background:var(--aurora)}#events .wiki .dot{background:var(--wiki)}#events .rock .dot{background:var(--rock)}
 details{margin-top:12px;font-size:14px;color:#cdd5e4}
+/* Open, the sources panel takes the drawer and scrolls; the event list waits below. */
+#log:has(details[open]) #events{display:none}
+#log details[open]{flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:8px}
 summary{cursor:pointer;color:var(--ink);min-height:32px}
 details p{margin:8px 0}
 details a{color:var(--iss)}
