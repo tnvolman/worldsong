@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.27 · 2026-12-02
+Version 1.28 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -292,3 +292,19 @@ Done, on the `centered-header` preview branch (phones, 600 px and narrower):
 - Desktop keeps its readout; the Days page keeps its phone readout.
 - Nothing goes to main until Michael says yes.
 - Checked: no single-word last lines from 300 to 1440 px; the CSP check is clean on all 13 pages; 55 tests pass.
+
+**2026-12-02 · Phones clear the Dynamic Island and the home indicator.** Michael, word for word:
+> Worldsong mobile: clear the iPhone camera cutout.
+> 1. Ensure the viewport meta includes viewport-fit=cover: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+> 2. Top header container: padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+> 3. Bottom block (footnote): padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+> 4. If the globe is sized with 100vh, switch to 100dvh so it fits after the shift.
+> 5. Test in Safari responsive mode as "iPhone 15 Pro" (or any Dynamic Island model) and confirm the mark + WORLDSONG sit fully below the cutout. Send a screenshot. Rebase on main and wait for Michael's yes before pushing.
+
+Done, on the `centered-header` preview branch:
+1. All three pages already had `viewport-fit=cover`.
+2. The phone header on the main page and Days now starts 16 px below the safe area (it used to sit right at its edge).
+3. On phones the invitation (headline, button, footnote) and the bar shown while playing keep 16 px above the home indicator. The phone bottom sheets (log and mixer) do the same, and no longer add the top inset, which left an empty band at their top.
+4. The globe isn't sized with 100vh: it is a fixed layer filling the screen, which already follows the visible area, so nothing changed.
+5. Safari can't be run from Claude's workspace, so the check used Chromium with iPhone safe areas emulated and the island drawn in its place. iPhone 15 Pro (safe area 59 px top, 34 px bottom): the logo starts at 81 px, 33 px below the island, and the footnote ends 16 px above the home indicator. iPhone 16 Pro (62 px): 36 px below the island. The final check is on an iPhone.
+- Checked: no single-word last lines; the CSP check is clean on all 13 pages; 55 tests pass. Nothing goes to main until Michael says yes.

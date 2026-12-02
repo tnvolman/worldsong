@@ -44,7 +44,7 @@ button,input,select{font:inherit;color:inherit}
 .key>span{display:block;color:var(--mute);font-size:13px;line-height:1.35}
 /* Phones: centred as on the main page; the readout keeps the key and Kp (the transport has the clock). */
 @media(max-width:600px){
-  .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);grid-template-rows:minmax(30px,auto) auto;align-items:center;gap:2px 10px;padding-top:max(14px,env(safe-area-inset-top))}
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);grid-template-rows:minmax(30px,auto) auto;align-items:center;gap:2px 10px;padding-top:calc(env(safe-area-inset-top, 0px) + 16px)}
   .mark{display:contents;font-size:clamp(20px,5.4vw,26px)}
   .mark a{grid-area:1/2}
   .mark .wm{margin:0}
