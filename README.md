@@ -1,5 +1,5 @@
 # WORLDSONG
-Version 1.3 (Phases 3–5) · 2026-12-01
+Version 1.4 (Phases 3–5) · 2026-12-01
 
 An instrument only the planet can play. A night globe turns live planetary events into music: dawn reaching cities, earthquakes, the International Space Station, the Moon setting the key, the Sun picking the mood, the aurora, people editing Wikipedia, and asteroids passing Earth.
 
@@ -51,7 +51,7 @@ npx wrangler pages dev public
 ```
 
 ## Hosting
-Cloudflare Pages, connected to this private repo: build command empty, output directory `public`. `functions/api/[source].js` is the relay (a Pages Function) for `solarwind`, `kp`, `aurora` and `asteroids` only. The pages.dev address sits behind Cloudflare Access. The NASA key lives only in a Cloudflare secret named `NASA_API_KEY`. Step-by-step: `docs/SETUP.md`.
+Cloudflare Pages, connected to this private repo: build command empty, output directory `public`. `functions/api/[source].js` is the relay (a Pages Function) for `solarwind`, `kp`, `aurora` and `asteroids` (live) and `kphist`, `omni` and `cad` (Time Machine) only. The pages.dev address sits behind Cloudflare Access. The NASA key lives only in a Cloudflare secret named `NASA_API_KEY`. Step-by-step: `docs/SETUP.md`.
 
 ## Layout
 - `src/composer.js`: pure, deterministic music rules (no Tone, no DOM, no clock)

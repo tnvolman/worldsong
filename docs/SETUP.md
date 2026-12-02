@@ -1,5 +1,5 @@
 # WORLDSONG — Cloudflare setup
-Version 1.2 · 2026-12-01
+Version 1.3 · 2026-12-01
 
 Everything here happens in the Cloudflare dashboard, signed in as you, on free plans. The code is already in `tnvolman/worldsong` (private). About 15 minutes.
 
@@ -19,15 +19,15 @@ Everything here happens in the Cloudflare dashboard, signed in as you, on free p
 | Build command | *(leave empty)* |
 | Build output directory | `public` |
 
-- [ ] **Save and Deploy**. Your address is `https://worldsong.pages.dev` (if that name is taken, Cloudflare shows the one you got; use it below).
+- [ ] **Save and Deploy**. Your address is `https://worldsong-3jc.pages.dev` (Cloudflare added `-3jc` because the plain name was taken).
 
 ## 2. Lock it to you with Cloudflare Access (free)
 By default Access only covers preview links, so these steps extend it to the main address.
 - [ ] In the project: **Settings** → **General** → **Enable access policy**. If Cloudflare asks you to set up Zero Trust first, pick any team name and the **Free** plan ($0 for up to 50 users). It may ask for a payment method; nothing is charged on Free.
 - [ ] Select **Manage** on the new Access policy. In **Access** → **Applications**, select the worldsong application → **Configure**.
-- [ ] Under **Public hostname**, delete the `*` from the **Subdomain** field so it reads `worldsong.pages.dev`, then **Save**. If the name clashes, rename the application (for example `worldsong production`).
+- [ ] Under **Public hostname**, delete the `*` from the **Subdomain** field so it reads `worldsong-3jc.pages.dev`, then **Save**. If the name clashes, rename the application (for example `worldsong production`).
 - [ ] Back in the project: **Settings** → **General** → **Enable access policy** again. This re-protects the preview links.
-- [ ] In **Access** → **Applications** you should now see two: `worldsong.pages.dev` and `*.worldsong.pages.dev`.
+- [ ] In **Access** → **Applications** you should now see two: `worldsong-3jc.pages.dev` and `*.worldsong-3jc.pages.dev`.
 
 The default rule lets in only members of your Cloudflare account (you), signing in with a one-time code sent to your email.
 
@@ -47,7 +47,7 @@ Without the key everything else works, and the Asteroids chip says "needs key".
 ## 4. Check it
 - [ ] Open the address in a private window. You should get Cloudflare's sign-in page, not Worldsong. Enter your email, then the code.
 - [ ] Worldsong loads. Under **Listen** it should say "Every layer is live." If a layer isn't, the line names it.
-- [ ] Optional: after signing in, open `https://worldsong.pages.dev/api/kp`. A short JSON answer means the relay works. In a fresh private window the same address shows the sign-in page, so the relay is locked too.
+- [ ] Optional: after signing in, open `https://worldsong-3jc.pages.dev/api/kp`. A short JSON answer means the relay works. In a fresh private window the same address shows the sign-in page, so the relay is locked too.
 
 ## What it costs
 $0.
@@ -66,10 +66,10 @@ The Wikipedia layer streams about 150 MB an hour while you can hear it. On cellu
 | Asteroids: needs key | Step 3, then redeploy |
 | Solar wind or Aurora: down | NOAA is briefly offline; the chip clears on its own |
 
-## Later: moving to worldsong.si
-Only when Worldsong is complete and ready to be public.
-- [ ] Register `worldsong.si` at any .si registrar. Not free (roughly $12–25 a year). Use your details exactly as on your ID; the .si registry checks them.
-- [ ] In Cloudflare: **Add a domain** → `worldsong.si` → **Free** plan. At your registrar, replace the nameservers with the two Cloudflare shows you.
-- [ ] In the Pages project: **Custom domains** → **Set up a custom domain** → `worldsong.si`. Cloudflare adds the DNS record and certificate.
-- [ ] Access: to make it public, there is nothing more to do (keep or drop the pages.dev lock). To keep it private a while longer, add an Access application for `worldsong.si` before attaching it, because the pages.dev lock doesn't cover it.
+## worldsong.si (done 2026-12-01)
+- [x] Register `worldsong.si` at any .si registrar. Not free (roughly $12–25 a year). Use your details exactly as on your ID; the .si registry checks them.
+- [x] In Cloudflare: **Add a domain** → `worldsong.si` → **Free** plan. At your registrar, replace the nameservers with the two Cloudflare shows you.
+- [x] In the Pages project: **Custom domains** → **Set up a custom domain** → `worldsong.si`. Cloudflare adds the DNS record and certificate.
+- [x] Access: worldsong.si has its own Access application (`worldsong.si`, allowing only tnvolman@usa.com), added before the domain was attached.
+- [ ] To make it public: remove the `worldsong.si` Access application, and keep worldsong-3jc.pages.dev locked or send it to worldsong.si so there is one public address.
 

@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.9 · 2026-12-01
+Version 1.10 · 2026-12-01
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -38,7 +38,7 @@ Version 1.9 · 2026-12-01
 
 **2026-12-01 · Only the active spacecraft counts.** NOAA's files interleave three spacecraft (on Dec 1: SOLAR1 active; ACE and IMAP inactive). The relay keeps `active: true` rows and joins wind and magnetic field by minute.
 
-**2026-12-01 · The relay takes a source key, never a URL.** `/api/solarwind` and `/api/kp` only; anything else is 404. Access protects the relay along with the site.
+**2026-12-01 · The relay takes a source key, never a URL.** `/api/solarwind` and `/api/kp` only; anything else is 404. Access protects the relay along with the site. *Updated later the same day: the relay now serves `solarwind`, `kp`, `aurora` and `asteroids` (live) and `kphist`, `omni` and `cad` (Time Machine); anything else is still 404.*
 
 **2026-12-01 · The Sun's moods are pentatonic colours of each mode.** The spec said Lydian / Dorian / Phrygian. Calm uses the major pentatonic and is labelled "major" because Lydian's raised 4th grinds against the drones' fifth; unsettled is a Dorian pentatonic (C E♭ F G A); storm is a Phrygian "in" scale (C D♭ F G A♭), which is meant to sound tense. Thresholds: Kp < 3 calm, 3–5 unsettled, 5+ storm, with hysteresis (storm holds until Kp < 4.5; unsettled until < 2.6). Kp = mean of the last 30 one-minute estimates.
 
@@ -113,3 +113,20 @@ Version 1.9 · 2026-12-01
 **2026-12-01 · Before going public.** Michael: "Go and also I want to track Joe [how] many visitors to the page". Done: the sources panel says v1.3 and covers the Earth ringing, Days and the Time Machine; `/licenses.txt` holds the data credits and the license of every bundled package, rebuilt with each build; link previews (Open Graph tags, `og.png`). Visitor counts: Cloudflare Web Analytics is on for the Pages project (free, no cookies; it counts browsers that run the page, so not bots, and ad blockers hide some visits). See Cloudflare → Analytics → Web analytics → `worldsong-3jc.pages.dev` (+ `worldsong.si`). The zone's own Analytics → Visitors tab also counts visits, bots included. The Wikipedia titles stay as they are; he didn't ask to hide them.
 
 **2026-12-01 · Earning money: tips first.** Michael: "And consider how to monetize the page somehow but still offer free". Then: "Let’s start with 2 and monitor the traffic", "I already have a stripe account so I could get grok bots to connect it", "Ko-fi works for me". So: a Ko-fi tip page (payouts to his Stripe account), with a "Support Worldsong" link in the sources panel and on the day pages; the music stays free. He creates the Ko-fi page himself; the link goes live once it exists. Keepsakes (option 1) wait for the traffic numbers.
+
+**2026-12-01 · Ko-fi live; credits, license, commits, Monday report.** Michael: "Yes and The Ko-fi page is live: https://ko-fi.com/worldsong (Stripe connected, Standard fee off)." His instructions, word for word:
+> 1. Turn on the "Support Worldsong" links pointing to https://ko-fi.com/worldsong, in the "Where the sounds come from" panel and at the bottom of the day pages, as planned. Keep them out of the bottom bar.
+> 2. Add a Ko-fi line to /licenses.txt and the credits page.
+> 3. Fix the sources panel: it says the Time Machine rebuilds any date back to 1900 from every source, but in src/history.js Kp starts in 1932, OMNI in 1963 and ISS in 1998. Say earthquakes go back to 1900 and the others from their start years.
+> 4. Add a LICENSE file (© Michael McClanahan) and set package.json author to "Michael McClanahan (@tnvolman)" with the matching license.
+> 5. From now on, commit as Michael McClanahan <tnvolman@users.noreply.github.com>, not as Claude.
+> 6. Update docs/DECISIONS.md (the relay now serves aurora, asteroids, kphist, omni and cad) and the SETUP.md URLs (worldsong-3jc.pages.dev).
+> 7. Set up the Monday traffic report, including the check that the daily recordings are still saving.
+
+How each was done:
+1. The links also sit on the Days index. The bottom bar is unchanged.
+2. `/licenses.txt` is the credits page (the "Credits and licenses" link), so it has one Ko-fi line.
+3. The panel now names each source's start year. Asteroid approaches (NASA/JPL) also go back to 1900. The space station existed from 1998, but only its current orbit is on hand, so it plays only on the last few days.
+4. "All rights reserved", because the repo is private. `package.json` says `"license": "SEE LICENSE IN LICENSE"`. The credits page and the panel carry "© 2026 Michael McClanahan". The third-party licenses are unchanged.
+5. The repo's git identity is now Michael McClanahan <tnvolman@users.noreply.github.com>. Commits still end with a "Co-Authored-By: Claude" line. The hourly recorder keeps its own name (`worldsong-days`).
+7. A Claude scheduled task runs Mondays at 7:43 am ET on the Mac's Claude browser. It checks that the hourly recorder runs and the daily pages land, then reads visits and the relay's daily requests against the 100,000 free limit.
