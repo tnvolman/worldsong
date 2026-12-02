@@ -1,5 +1,5 @@
 WORLDSONG - CREDITS AND LICENSES
-Version 1.3.0 · generated with each build
+Version 1.4.0 · generated with each build
 
 Worldsong © 2026 Michael McClanahan (@tnvolman). All rights reserved.
 

@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.10 · 2026-12-01
+Version 1.11 · 2026-12-01
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -130,3 +130,5 @@ How each was done:
 4. "All rights reserved", because the repo is private. `package.json` says `"license": "SEE LICENSE IN LICENSE"`. The credits page and the panel carry "© 2026 Michael McClanahan". The third-party licenses are unchanged.
 5. The repo's git identity is now Michael McClanahan <tnvolman@users.noreply.github.com>. Commits still end with a "Co-Authored-By: Claude" line. The hourly recorder keeps its own name (`worldsong-days`).
 7. A Claude scheduled task runs Mondays at 7:43 am ET on the Mac's Claude browser. It checks that the hourly recorder runs and the daily pages land, then reads visits and the relay's daily requests against the 100,000 free limit.
+
+**2026-12-01 · Version 1.4.** 1.3.0 is the Phases 3–5 release (the zip, commit `b43b887`). Everything added since (credits and licenses page, link previews, visitor counts, Support Worldsong links, LICENSE, panel fixes) is 1.4.0: `package.json`, `package-lock.json`, the sources panel and `/licenses.txt` now agree with the README. Michael: "Go ahead".
