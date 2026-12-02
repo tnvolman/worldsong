@@ -78,11 +78,22 @@ export class UI {
 
   started() { document.body.classList.add('playing'); }
 
-  setKey(key, moon, phaseText, moodText) {
-    $('keyname').textContent = `Key of ${key.name} ${key.modeName}`;
+  // The readout has a long form and, for phones, a short one: the key without "Key of", and Kp alone
+  // (the Moon glyph beside it shows the phase). Phones hide .long only visually, so screen readers
+  // hear the same long form everywhere and skip .short.
+  setKey(key, moon, phaseText, moodText, kp = null) {
+    const span = (cls, text) => {
+      const el = Object.assign(document.createElement('span'), { className: cls, textContent: text });
+      if (cls === 'short') el.setAttribute('aria-hidden', 'true');
+      return el;
+    };
+    $('keyname').replaceChildren(span('long', 'Key of '), `${key.name} ${key.modeName}`);
     // Lines break only between the parts, never inside "waning crescent" or "Sun calm (Kp 0.6)".
     const keep = t => String(t).replace(/ /g, '\u00a0');
-    $('keywhy').textContent = [keep(`Moon ${Math.round(moon.illum * 100)}%`), keep(phaseText), moodText ? keep(`Sun ${moodText}`) : null].filter(Boolean).join('\u00a0· ');
+    const pct = `Moon\u00a0${Math.round(moon.illum * 100)}%`;
+    $('keywhy').replaceChildren(
+      span('long', [pct, keep(phaseText), moodText ? keep(`Sun ${moodText}`) : null].filter(Boolean).join('\u00a0· ')),
+      span('short', kp == null ? pct : `Kp\u00a0${kp.toFixed(1)}`));
     const k = moon.illum, r = 11, c = 12, rx = (Math.abs(1 - 2 * k) * r).toFixed(2);
     const waxing = ((moon.phase % 360) + 360) % 360 < 180;
     const d = waxing

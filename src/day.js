@@ -257,7 +257,8 @@ function wireTransport(score, coast) {
     if (!dragging) scrub.value = String(Math.min(SECONDS, p));
     clk.textContent = clock(Math.min(SECONDS - 0.01, p));
     const k = scoreKeyAt(score, Math.min(SECONDS - 1, p));
-    $('key').innerHTML = `<b>${esc(k[1].name)} ${esc(k[1].modeName)}</b><span>${clock(Math.min(SECONDS - 0.01, p))}${k[3] != null ? ` · Kp ${k[3]}` : ''}</span>`;
+    // Phones hide .long (visually only): the transport already shows the clock.
+    $('key').innerHTML = `<b>${esc(k[1].name)} ${esc(k[1].modeName)}</b><span><span class="long">${clock(Math.min(SECONDS - 0.01, p))}${k[3] != null ? ' · ' : ''}</span>${k[3] != null ? `Kp ${k[3]}` : ''}</span>`;
   };
   async function close() {
     const c = T.ctx;

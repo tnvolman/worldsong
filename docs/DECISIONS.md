@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.22 · 2026-12-02
+Version 1.23 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -223,3 +223,15 @@ Done (Claude had recommended option 3, Fraunces; Michael chose option 4):
 > on a phone, the tagline breaks after "An instrument," which leaves "declaring His handiwork" as its own line. Let the tagline run the full width of the wordmark so it wraps more evenly, or set it a touch smaller so it fits on one line.
 
 Done: one line would need about 10 px type at 390 px (the tagline is 237 px wide at 13 px; the wordmark is 184 px), so the tagline now fills the wordmark's width before it wraps: "An instrument declaring / His handiwork" at every phone width from 320 to 430 px, one line on wider screens. The verse keeps its balanced wrap; the key readout is unchanged.
+
+**2026-12-02 · Centred header on phones; Psalm 19:1 above the invitation.** Michael, word for word:
+> Try a centered header on mobile. Center the A mark and the Marcellus WORLDSONG wordmark at the top, with "An instrument declaring His handiwork" on one line under it. Shrink the tagline slightly if it needs to fit at 390px. Move the Psalm 19:1 verse out of the header and put it just above "The planet is playing" in a soft, muted italic, keeping "— Psalm 19:1" on its own line. Keep the key, moon and Kp readout small in the top right, and make sure it doesn't collide with the centered wordmark at 390px. Leave desktop as it is unless centering looks better there too. Deploy it to a preview so Michael can compare it side by side with the current version, then rebase onto the latest main before pushing.
+> I am looking for Premium elite design
+> To match the awesome tool
+
+Built on the `centered-header` branch and deployed as a Cloudflare preview; worldsong.si changes only when it is merged.
+- Phones (600 px and narrower), on the main page and Days: the lockup sits on the page's centre line with the tagline on one line under it, at 13 px as before (231 px wide; 354 px of room at 390 px, so no shrinking). The readout stays small at the top right: the key without "Key of" ("E♭ major"), Kp under it ("Kp 0.6", or "Moon 72%" until NOAA answers) and the Moon at 16 px. On Days it shows the key and Kp; the transport already has the clock. Screen readers hear the full readout at every width.
+- The lockup on phones is `clamp(20px, 5.4vw, 26px)`: 21 px at 390 px (155 px wide), so even the longest key, "D♭ Phrygian", clears it by 10 px with the lockup exactly centred. The readout's column never shrinks below its text, so nothing can overlap: from 360 to 375 px a long key nudges the lockup up to 11 px left of centre, and at 320 px it sits 15 to 31 px left.
+- Psalm 19:1 is now an epigraph just above "The planet is playing.": Instrument Serif italic in the muted grey, a couplet broken at the semicolon, the opening quote hung in the margin so the words line up with the invitation, and "— Psalm 19:1" on its own line in small spaced type. Like the invitation, it leaves when Listen is pressed; the header keeps the tagline.
+- Desktop keeps the header at the top left. Centred, the wordmark and tagline sat on the globe's rim and the line of dawn, and the left edge lines up with the invitation. Privacy keeps its left-aligned header.
+- Checked: no single-word last lines from 300 to 1440 px; the verse clears the header on phones held sideways; the CSP check is clean on all 13 pages; 51 tests pass.

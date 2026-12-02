@@ -196,7 +196,7 @@ class SunSource {
     const moodChanged = changed && key.mode !== ctx.key.mode;
     ctx.key = key; ctx.voice = voice;
     setNowPlaying(keyTitle(key));   // the lock-screen player's title follows the key
-    ui.setKey(key, ctx.moon, C.phaseName(ctx.moon.phase, ctx.moon.illum), moodText());
+    ui.setKey(key, ctx.moon, C.phaseName(ctx.moon.phase, ctx.moon.illum), moodText(), ctx.sun.kp);
     if (perf.started) perf.setKey(key, voice, changed ? 8 : 20);
     if (changed) { applyPad(8); applyAurora(8); }
     if (changed && ctx.listening) {
