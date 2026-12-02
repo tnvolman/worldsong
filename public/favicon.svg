@@ -1,25 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
-    <radialGradient id="n" cx="25%" cy="39.06%" r="45.31%">
+    <radialGradient id="n" cx="36.41%" cy="34.14%" r="65.7%">
       <stop offset="0" stop-color="#26426f"/><stop offset=".62" stop-color="#0d1830"/><stop offset="1" stop-color="#05080f"/>
     </radialGradient>
-    <clipPath id="c"><circle cx="44" cy="64" r="40"/></clipPath>
-    <filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <clipPath id="c"><circle cx="64" cy="64" r="58"/></clipPath>
+    <filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.9"/></filter>
     <linearGradient id="w" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffc46b" stop-opacity="0.45"/><stop offset="0.2" stop-color="#ffc46b"/>
-      <stop offset=".5" stop-color="#ffe2a6"/><stop offset="0.8" stop-color="#ffc46b"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0.45"/>
+      <stop offset="0" stop-color="#ffc46b" stop-opacity="0"/><stop offset="0.3" stop-color="#ffc46b"/>
+      <stop offset=".5" stop-color="#ffe2a6"/><stop offset="0.7" stop-color="#ffc46b"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/>
     </linearGradient>
     <filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>
   </defs>
   
-  <circle cx="44" cy="64" r="40" fill="url(#n)"/>
+  <circle cx="64" cy="64" r="58" fill="url(#n)"/>
   
   <g clip-path="url(#c)">
-    <path d="M46 22 C68.8 42 68.8 86 46 106 L88 108 L88 20 Z" fill="#2c4d82" opacity=".75"/>
-    <path d="M46 22 C68.8 42 68.8 86 46 106" fill="none" stroke="#ffc46b" stroke-width="10" opacity=".5" filter="url(#b)"/>
-    <path d="M46 22 C68.8 42 68.8 86 46 106" fill="none" stroke="#ffe2a6" stroke-width="6" stroke-linecap="round"/>
+    <path d="M66.9 4 C99.96 32.1 99.96 95.9 66.9 124 L126 126 L126 2 Z" fill="#2c4d82" opacity=".75"/>
+    <path d="M66.9 4 C99.96 32.1 99.96 95.9 66.9 124" fill="none" stroke="#ffc46b" stroke-width="16" opacity=".5" filter="url(#b)"/>
+    <path d="M66.9 4 C99.96 32.1 99.96 95.9 66.9 124" fill="none" stroke="#ffe2a6" stroke-width="9" stroke-linecap="round"/>
   </g>
-  <circle cx="44" cy="64" r="39.2" fill="none" stroke="#a6ecff" stroke-opacity=".4" stroke-width="3"/>
+  <circle cx="64" cy="64" r="56" fill="none" stroke="#a6ecff" stroke-opacity="0.55" stroke-width="4"/>
   
-  <path d="M83.09 29.71 A41.78 41.78 0 0 1 83.09 98.29 A78.3 78.3 0 0 0 83.09 29.71 Z" fill="url(#w)" opacity="1"/><path d="M96.93 22.92 A55.73 55.73 0 0 1 96.93 105.08 A88.82 88.82 0 0 0 96.93 22.92 Z" fill="url(#w)" opacity="0.7"/>
+  
 </svg>

@@ -1,7 +1,7 @@
 # WORLDSONG
 Version 1.4 (Phases 3–5) · 2026-12-01
 
-An instrument only the planet can play. A night globe turns live planetary events into music: dawn reaching cities, earthquakes, the International Space Station, the Moon setting the key, the Sun picking the mood, the aurora, people editing Wikipedia, and asteroids passing Earth.
+An instrument declaring His handiwork. “The heavens declare the glory of God; and the firmament sheweth his handywork.” (Psalm 19:1) A night globe turns live planetary events into music: dawn reaching cities, earthquakes, the International Space Station, the Moon setting the key, the Sun picking the mood, the aurora, people editing Wikipedia, and asteroids passing Earth.
 
 ## Status
 - [x] Phase 0: feeds checked (see `docs/FEEDS.md`)

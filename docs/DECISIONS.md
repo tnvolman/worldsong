@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.19 · 2026-12-02
+Version 1.20 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -199,3 +199,14 @@ Done: the mark is "Dawn chorus": the night globe with the line of dawn (the old 
 > That blank square on the lock-screen player won't fill in on its own when the site's icons change. It comes from the page's audio settings, which name an artwork image for the player. Right now it names none, or names a file that doesn't exist. Since Claude is already swapping in A, ask it to also set the lock-screen player artwork to the A icon at 512×512. While it's in there, Claude can change the "worldsong.si" title to something like "Worldsong · Key of E♭ major".
 
 Done: the pages named no artwork and no title at all. `src/now-playing.js` sets both through the Media Session API: the artwork is `public/artwork-512.png` (mark A on the night background, 512×512, written by `scripts/icons.mjs`), and the live page's title follows the key, e.g. "Worldsong · Key of E♭ major" (Dorian and Phrygian when the Sun changes the mood). A day page's player is titled with its date, e.g. "Worldsong · March 11, 2011". Tests cover the title and the artwork.
+
+**2026-12-02 · Wordmark options, the new tagline, plain tab icons.** Michael, word for word:
+> Please give me 3 or 4 wordmark options for "Worldsong" before you build anything. Pair each with the A mark and show it large, in the header at 390px, and stacked for square avatars, on dark and light. Explore custom lettering on Instrument Serif (a W that echoes the sound waves, or an o shaped like a globe), a serif with more character, and small caps or letter-spaced versions. Keep it one word, readable at 20px, with no color split on "song". Recommend one and say why.
+> Change the tagline to "An instrument declaring His handiwork". Under it, in the same muted style, add: "The heavens declare the glory of God; and the firmament sheweth his handywork." — Psalm 19:1. Keep the reference on one line and leave out "KJV". The tone stays gentle and welcoming. Update the share image and meta description to match, and make sure the tagline wraps to no more than two lines at 390px.
+> For the 16px and 32px tab icons, use the simple globe and dawn line without the waves. Rebase onto the latest main before pushing, because the Donate button is live there.
+
+Done:
+- Wordmarks: four options on the "Worldsong logo options" design canvas, page "Wordmarks", each with mark A: large on dark and light, in the header at 390 px, stacked for square avatars, and the name alone at 20 px. 1 Instrument Serif with a globe o; 2 Instrument Serif with a ripple W (a bowed W was tried first and looked damaged); 3 Fraunces, recommended; 4 Marcellus small caps, letter-spaced (it has to run smaller in the header to clear the key readout). Nothing goes into the site until one is picked.
+- Tagline: "An instrument declaring His handiwork". Under it, in the same muted style, “The heavens declare the glory of God; and the firmament sheweth his handywork.” with "— Psalm 19:1" on its own line, never broken. At 390 px the tagline takes two lines and the verse three (four at 320 px); the key readout wraps no more than before, and no last line is a single word from 300 to 1440 px.
+- The page description, og:title, og:description, og:image:alt, the share image and the README carry the new words. The share image dropped its list of layers; the description now carries it.
+- Tab icons: favicon.svg and favicon.ico (16 and 32 px) are the plain globe and line of dawn, filling the square, with a brighter rim for dark tab bars. The larger icons keep the waves.

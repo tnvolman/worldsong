@@ -45,13 +45,14 @@ try {
     #og h1{position:absolute;left:190px;top:176px;margin:0;font:400 112px/1 "OG Serif",serif;color:#eef2fa;letter-spacing:-.01em}
     #og p{position:absolute;left:76px;margin:0;font:500 30px/1.3 "OG Sans",sans-serif;color:#eef2fa}
     #og .sub{top:312px}
-    #og .list{top:366px;font-size:21px;color:#a3aec3;max-width:520px}
+    #og .verse{top:368px;font-size:23px;line-height:1.4;color:#a3aec3;max-width:540px;text-wrap:balance}
+    #og .verse span{display:block;white-space:nowrap}
     #og .url{top:520px;font-size:22px;color:#ffc46b}` });
   await page.evaluate(() => {
     const d = document.createElement('div');
     d.id = 'og';
-    d.innerHTML = '<img src="/logo.svg" alt=""><h1>Worldsong</h1><p class="sub">The planet, played live.</p>'
-      + '<p class="list">Sunrises, earthquakes, the space station, the solar&nbsp;wind and the Moon, turned into&nbsp;music.</p>'
+    d.innerHTML = '<img src="/logo.svg" alt=""><h1>Worldsong</h1><p class="sub">An instrument declaring His&nbsp;handiwork</p>'
+      + '<p class="verse">“The heavens declare the glory of God; and the firmament sheweth his&nbsp;handywork.”<span>— Psalm&nbsp;19:1</span></p>'
       + '<p class="url">worldsong.si</p>';
     document.body.appendChild(d);
   });

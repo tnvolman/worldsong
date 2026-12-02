@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Worldsong</title>
-<meta name="description" content="A live instrument played by the planet: dawn, earthquakes, the space station and the Moon, turned into music.">
+<meta name="description" content="An instrument declaring His handiwork: sunrises, earthquakes, the space station and the Moon, played live as music. “The heavens declare the glory of God; and the firmament sheweth his handywork.” — Psalm 19:1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Worldsong">
-<meta property="og:title" content="Worldsong · the planet, played live">
-<meta property="og:description" content="Sunrises, earthquakes, the space station, the solar wind and the Moon, turned into music as they happen.">
+<meta property="og:title" content="Worldsong · An instrument declaring His handiwork">
+<meta property="og:description" content="An instrument declaring His handiwork: sunrises, earthquakes, the space station and the Moon, played live as music. “The heavens declare the glory of God; and the firmament sheweth his handywork.” — Psalm 19:1">
 <meta property="og:url" content="https://worldsong.si/">
 <meta property="og:image" content="https://worldsong.si/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Earth at night with city lights and the line of dawn, beside the word Worldsong">
+<meta property="og:image:alt" content="The Earth at night with the line of dawn, beside the Worldsong mark and name, the line “An instrument declaring His handiwork” and Psalm 19:1">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://worldsong.si/">
 <meta name="theme-color" content="#03050b">
@@ -40,6 +40,8 @@ button{font:inherit;color:inherit}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));pointer-events:none}
 .mark{font:400 32px/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
 .mark small{display:block;font:400 13px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px;text-wrap:balance}
+.mark .verse{margin-top:6px;max-width:19em}
+.mark .ref{display:block;white-space:nowrap}
 .key{display:flex;align-items:center;gap:10px;text-align:right}
 .key b{display:block;font-weight:500;font-size:16px;line-height:1.2}
 .key span{display:block;color:var(--mute);font-size:13px;line-height:1.35;text-wrap:balance}
@@ -141,7 +143,7 @@ body.kiosk{cursor:none}
 <p class="noglobe-msg">This browser can’t draw the globe, but the sound still&nbsp;works.</p>
 
 <header class="top">
-  <div class="mark">Worldsong<small>An instrument only the planet can&nbsp;play</small></div>
+  <div class="mark">Worldsong<small>An instrument declaring His&nbsp;handiwork</small><small class="verse">“The heavens declare the glory of God; and the firmament sheweth his&nbsp;handywork.”<span class="ref">— Psalm&nbsp;19:1</span></small></div>
   <div class="key" aria-live="polite">
     <div><b id="keyname">Finding the Moon…</b><span id="keywhy">it sets the key</span></div>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1a2030"/><path id="moonlit" fill="#e9ecf2" d=""/></svg>

@@ -1,5 +1,5 @@
 // Writes the Worldsong mark and the site icons from one drawing: public/logo.svg (the mark),
-// public/favicon.svg (a bolder cut for tab sizes), public/favicon.ico (16 and 32 px) and
+// public/favicon.svg (the plain globe and dawn line, for tabs), public/favicon.ico (16 and 32 px) and
 // public/apple-touch-icon.png (180 px), and public/artwork-512.png, the lock-screen player's
 // artwork (src/now-playing.js). Run by hand when the mark changes:
 //   CHROME_PATH=/path/to/chrome node scripts/icons.mjs   (CHROME_PATH optional)
@@ -11,20 +11,19 @@ const f = n => +n.toFixed(2);
 
 // The mark ("Dawn chorus"): the night globe with the line of dawn, sounding. Soft waves spread from
 // its sunrise side; each is a lens (thick in the middle, pointed at the tips) that fades out at both
-// ends. `small` is the cut for 16–48 px: no city lights, two bolder waves, thicker lines.
-// `pad` widens the view (in units of the 128 drawing) and `bg` fills it, for the home-screen icon.
+// ends. `small` is the 16 and 32 px tab icon: the globe and the line of dawn alone, no waves or city
+// lights, filling the square. `pad` widens the view (in units of the 128 drawing) and `bg` fills it,
+// for the home-screen icon.
 function mark({ small = false, pad = 0, bg = null } = {}) {
-  const cx = small ? 44 : 42, cy = 64, r = small ? 40 : 38;
+  const cx = small ? 64 : 42, cy = 64, r = small ? 58 : 38;
   const lens = (R, a, w) => {
     const h = R * Math.sin(a), xt = cx + R * Math.cos(a);
     const rad = s => (h * h + s * s) / (2 * s);
     const so = cx + R + w / 2 - xt, si = cx + R - w / 2 - xt;
     return `M${f(xt)} ${f(cy - h)} A${f(rad(so))} ${f(rad(so))} 0 0 1 ${f(xt)} ${f(cy + h)} A${f(rad(si))} ${f(rad(si))} 0 0 0 ${f(xt)} ${f(cy - h)} Z`;
   };
-  const set = small
-    ? [[r + 12, 0.72, 10, 1], [r + 27, 0.66, 8, .7]]
-    : [[r + 10, 0.74, 6, 1], [r + 20.5, 0.71, 5, .78], [r + 31, 0.68, 4, .56], [r + 41.5, 0.65, 3.2, .36]];
-  const fade = small ? [.45, .2, .8] : [0, .3, .7];
+  const set = small ? [] : [[r + 10, 0.74, 6, 1], [r + 20.5, 0.71, 5, .78], [r + 31, 0.68, 4, .56], [r + 41.5, 0.65, 3.2, .36]];
+  const fade = [0, .3, .7];
   const waves = set.map(([R, a, w, o]) => `<path d="${lens(R, a, w)}" fill="url(#w)" opacity="${o}"/>`).join('');
   const lights = small ? '' : `<g clip-path="url(#c)" fill="${P.gold}">${[[-20, -16, 1.9, .85], [-11, -5, 1.6, .7], [-25, 3, 1.6, .6], [-14, 15, 1.9, .8], [-4, 25, 1.4, .6]]
     .map(([x, y, s, o]) => `<circle cx="${cx + x}" cy="${cy + y}" r="${s}" opacity="${o}"/>`).join('')}</g>`;
@@ -48,10 +47,10 @@ function mark({ small = false, pad = 0, bg = null } = {}) {
   ${lights}
   <g clip-path="url(#c)">
     <path d="${dawn} L${cx + r + 4} ${cy + r + 4} L${cx + r + 4} ${cy - r - 4} Z" fill="${P.day}" opacity=".75"/>
-    <path d="${dawn}" fill="none" stroke="${P.gold}" stroke-width="${small ? 10 : 9}" opacity=".5" filter="url(#b)"/>
-    <path d="${dawn}" fill="none" stroke="${P.gold2}" stroke-width="${small ? 6 : 3.6}" stroke-linecap="round"/>
+    <path d="${dawn}" fill="none" stroke="${P.gold}" stroke-width="${small ? 16 : 9}" opacity=".5" filter="url(#b)"/>
+    <path d="${dawn}" fill="none" stroke="${P.gold2}" stroke-width="${small ? 9 : 3.6}" stroke-linecap="round"/>
   </g>
-  <circle cx="${cx}" cy="${cy}" r="${r - 0.8}" fill="none" stroke="${P.rim}" stroke-opacity=".4" stroke-width="${small ? 3 : 1.6}"/>
+  <circle cx="${cx}" cy="${cy}" r="${r - (small ? 2 : 0.8)}" fill="none" stroke="${P.rim}" stroke-opacity="${small ? .55 : .4}" stroke-width="${small ? 4 : 1.6}"/>
   ${small ? '' : `<g filter="url(#g)" opacity=".55">${waves}</g>`}
   ${waves}
 </svg>`;

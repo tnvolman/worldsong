@@ -19,7 +19,7 @@
     <path d="M43.9 24 C65.56 43.1 65.56 84.9 43.9 104" fill="none" stroke="#ffc46b" stroke-width="9" opacity=".5" filter="url(#b)"/>
     <path d="M43.9 24 C65.56 43.1 65.56 84.9 43.9 104" fill="none" stroke="#ffe2a6" stroke-width="3.6" stroke-linecap="round"/>
   </g>
-  <circle cx="42" cy="64" r="37.2" fill="none" stroke="#a6ecff" stroke-opacity=".4" stroke-width="1.6"/>
+  <circle cx="42" cy="64" r="37.2" fill="none" stroke="#a6ecff" stroke-opacity="0.4" stroke-width="1.6"/>
   <g filter="url(#g)" opacity=".55"><path d="M77.45 31.63 A41.45 41.45 0 0 1 77.45 96.37 A59.6 59.6 0 0 0 77.45 31.63 Z" fill="url(#w)" opacity="1"/><path d="M86.36 25.87 A52.02 52.02 0 0 1 86.36 102.13 A68.3 68.3 0 0 0 86.36 25.87 Z" fill="url(#w)" opacity="0.78"/><path d="M95.65 20.61 A62.93 62.93 0 0 1 95.65 107.39 A77.19 77.19 0 0 0 95.65 20.61 Z" fill="url(#w)" opacity="0.56"/><path d="M105.29 15.89 A73.89 73.89 0 0 1 105.29 112.11 A86.52 86.52 0 0 0 105.29 15.89 Z" fill="url(#w)" opacity="0.36"/></g>
   <path d="M77.45 31.63 A41.45 41.45 0 0 1 77.45 96.37 A59.6 59.6 0 0 0 77.45 31.63 Z" fill="url(#w)" opacity="1"/><path d="M86.36 25.87 A52.02 52.02 0 0 1 86.36 102.13 A68.3 68.3 0 0 0 86.36 25.87 Z" fill="url(#w)" opacity="0.78"/><path d="M95.65 20.61 A62.93 62.93 0 0 1 95.65 107.39 A77.19 77.19 0 0 0 95.65 20.61 Z" fill="url(#w)" opacity="0.56"/><path d="M105.29 15.89 A73.89 73.89 0 0 1 105.29 112.11 A86.52 86.52 0 0 0 105.29 15.89 Z" fill="url(#w)" opacity="0.36"/>
 </svg>
