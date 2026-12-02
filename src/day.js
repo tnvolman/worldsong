@@ -34,7 +34,7 @@ const today = () => H.utcDate(Date.now());
 // "Tuesday, December 1, 2026", wrapping only after the weekday, never leaving the year alone.
 const longDate = d => new Date(H.dayStart(d)).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
   .replace(/ (\d{1,2}), (\d{4})$/, '\u00a0$1,\u00a0$2');
-const clock = s => { const m = Math.max(0, Math.min(1439, Math.floor(s * SPEED / 60))); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')} UTC`; };
+const clock = s => { const m = Math.max(0, Math.min(1439, Math.floor(s * SPEED / 60))); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}\u00a0UTC`; };
 
 // ---------------------------------------------------------------- archive / Time Machine index
 async function showIndex() {
@@ -83,7 +83,7 @@ async function showDay(date) {
     // Current elements (through the relay) only help within a few days of today.
     const near = Math.abs(H.dayStart(date) - Date.now()) < 4 * H.DAY_MS;
     const live = near ? await getJSON('/api/iss').catch(() => null) : null;
-    const onRetry = ms => status(`A source is busy. Trying again in ${Math.round(ms / 1000)} seconds…`);
+    const onRetry = ms => status(`A source is busy. Trying again in ${Math.round(ms / 1000)}\u00a0seconds…`);
     const data = await loadDayData(date, { issElements: live && live.omm ? [live.omm] : [], onRetry });
     status('Composing the day…');
     await new Promise(r => setTimeout(r, 30));
@@ -103,19 +103,19 @@ function renderDay(score, origin) {
   if (n.kp) bits.push(`Kp ${n.kp.max}`);
   bits.push(`${n.moon.name} Moon`);
   const dl = [];
-  dl.push(['Key', `${n.key.start}${n.key.changes ? `, ${n.key.changes} change${n.key.changes > 1 ? 's' : ''} through the day` : ''}`]);
-  dl.push(['Dawn', `${fmt(n.dawn.places)} of ${fmt(n.dawn.of)} places saw sunrise (${(n.dawn.people / 1e9).toFixed(2)} billion people)`]);
+  dl.push(['Key', `${n.key.start}${n.key.changes ? `, ${n.key.changes} change${n.key.changes > 1 ? 's' : ''} through the\u00a0day` : ''}`]);
+  dl.push(['Dawn', `${fmt(n.dawn.places)} of ${fmt(n.dawn.of)} places saw sunrise (${(n.dawn.people / 1e9).toFixed(2)} billion\u00a0people)`]);
   if (n.quakes) {
     const l = n.quakes.largest;
     dl.push(['Earthquakes', `${fmt(n.quakes.count)} recorded, ${fmt(n.quakes.m25)} of M2.5 or more${l ? `. Largest: <a href="${esc(l.url)}" target="_blank" rel="noopener">M${l.mag.toFixed(1)} ${esc(C.nearPlace(l.place))}</a>, ${clock((l.t - H.dayStart(score.date)) / 1000 / SPEED)}` : ''}`]);
   }
   if (n.solarWind && (n.solarWind.peak || n.solarWind.minBz != null)) {
-    const sw = n.solarWind, south = sw.minBz != null && sw.minBz < 0 ? `field turned as far south as ${sw.minBz} nT` : 'field stayed north';
-    dl.push(['Solar wind', sw.peak ? `peaked at ${sw.peak.speed} km/s${sw.minBz != null ? `; ${south}` : ''}` : `speed not recorded; the magnetic ${south}`]);
+    const sw = n.solarWind, south = sw.minBz != null && sw.minBz < 0 ? `field turned as far south as ${sw.minBz}\u00a0nT` : 'field stayed north';
+    dl.push(['Solar wind', sw.peak ? `peaked at ${sw.peak.speed}\u00a0km/s${sw.minBz != null ? `; ${south}` : ''}` : `speed not recorded; the magnetic ${south}`]);
   }
-  if (n.kp) dl.push(['Geomagnetic', `Kp reached ${n.kp.max}${n.aurora ? `; the aurora oval reached ${n.aurora.southmostNorthEdge}°N` : ''}`]);
+  if (n.kp) dl.push(['Geomagnetic', `Kp reached ${n.kp.max}${n.aurora ? `; the aurora oval reached\u00a0${n.aurora.southmostNorthEdge}°N` : ''}`]);
   if (n.iss) dl.push(['Space station', `${n.iss.orbits} orbits`]);
-  if (n.asteroids) dl.push(['Asteroids', n.asteroids.count ? `${n.asteroids.count} passed within 97 lunar distances; closest ${esc(n.asteroids.closest.name)} at ${n.asteroids.closest.missLunar} LD` : 'none within 97 lunar distances']);
+  if (n.asteroids) dl.push(['Asteroids', n.asteroids.count ? `${n.asteroids.count} passed within 97 lunar distances; closest ${esc(n.asteroids.closest.name)} at ${n.asteroids.closest.missLunar}\u00a0LD` : 'none within 97 lunar distances']);
   // A busy source (rate limit, or the source didn't answer) isn't the same as no data for the date.
   const busy = new Set(score.busy || []);
   const chips = Object.entries(LAYER_NAMES).map(([k, [label, c]]) => {

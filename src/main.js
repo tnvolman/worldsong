@@ -471,10 +471,10 @@ class SunSource {
     const modes = { 'Earthquakes': ctx.quakes.mode, 'the solar wind': ctx.sun.mode, 'the aurora': ctx.aurora.mode, 'the asteroids': ctx.rocks.mode };
     if (Object.values(modes).includes('loading')) return null;
     const notLive = Object.entries(modes).filter(([, m]) => m !== 'live');
-    return !notLive.length ? 'Every layer is live. Headphones bring out the low notes.'
+    return !notLive.length ? 'Every layer is live. Headphones bring out the low\u00a0notes.'
       : ctx.quakes.mode === 'delayed' && ctx.sun.mode === 'down'
-        ? 'This viewer can’t reach live feeds, so earthquakes replay USGS’s past 24 hours, one day late, and the space-weather, Wikipedia and asteroid layers are off. Dawn, the space station and the Moon are live.'
-        : `${notLive.map(([k, m]) => `${k[0].toUpperCase()}${k.slice(1)}: ${m}`).join(' · ')}. Everything else is live. Headphones bring out the low notes.`;
+        ? 'This viewer can’t reach live feeds, so earthquakes replay USGS’s past 24 hours, one day late, and the space-weather, Wikipedia and asteroid layers are off. Dawn, the space station and the Moon are\u00a0live.'
+        : `${notLive.map(([k, m]) => `${k[0].toUpperCase()}${k.slice(1)}: ${m}`).join(' · ')}. Everything else is live. Headphones bring out the low\u00a0notes.`;
   }
 
   async function boot() {
@@ -529,7 +529,7 @@ class SunSource {
     step();
     setInterval(step, 250);
     requestAnimationFrame(frame);
-    ui.ready(onListen, feedNote() || 'Still checking a few feeds. Headphones bring out the low notes.');
+    ui.ready(onListen, feedNote() || 'Still checking a few feeds. Headphones bring out the low\u00a0notes.');
     if (KIOSK !== null) startKiosk();
     window.__worldsong = { ctx, perf, mix, get globe() { return globe; } };
   }

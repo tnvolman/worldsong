@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.16 · 2026-12-02
+Version 1.17 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -181,3 +181,13 @@ How each was done:
 3. Time Machine: 429, 424 and 502–504 answers, timeouts and dropped connections count as busy. A busy source is retried once: after Retry-After if the answer has one, otherwise after 10 s for the rate limit (Cloudflare's free plan blocks for 10 s) and 3 s for the rest; a timeout isn't retried. Still busy: its layers show "busy, try again" (dashed chip), and a line above the player names them with a Try again button. A 404 or an empty answer is still "not available for this date". Tests cover the retry, Retry-After, and busy versus not available.
 4. Live page: Kp goes first and is the only call the Listen button waits for (it sets the mood, and so the key); the space station, solar wind, aurora and asteroids follow at 1, 2, 3 and 4 s, and later polls keep that spacing. The start screen's feed note fills in once the last of them is back. A 10-second window still holds all 5 calls, so the stagger spreads a page load out but doesn't lower its count.
 5. README: "Cloudflare Pages: deploys from this repo" and "worldsong.si: connected; behind Cloudflare Access until launch".
+
+**2026-12-02 · No one-word last lines (Forge Governor at e4ecd02).** Michael, word for word:
+> One last typography fix before unlock (Forge Governor at e4ecd02). On the main page's sources panel, each of these ends on a single word alone on the last line, with the real Instrument fonts:
+> - 320px: the aurora entry ends on "brightness." and the credits end on "· Privacy."
+> - 360px and 390px: the Moon entry ends on "month."
+> - 1280px: the Earth ringing entry ends on "hear."
+> Fix all four so every last line has at least two words (text-wrap: pretty or nowrap on the final words, same approach as /privacy), then check 300-1440px for any others. Also tick the SETUP.md box that says Rhea "is setting up" the pages.dev redirect; it's live.
+> Run npm test and the build, push, and send me the new commit.
+
+Done: the drawers' paragraphs use `text-wrap: pretty`, and every paragraph in the sources panel, the mixer and log hints, and the "can't draw the globe" line has no-break spaces between its last words ("can hear.", "keys a month.", "licenses · Privacy."), so a last line keeps at least two words, in browsers without `pretty` too. A sweep with the real fonts (every 10 px from 300 to 1440 plus common phone widths, with and without a classic scrollbar) found 13 such endings in the sources panel and a few elsewhere, all fixed the same way: the mixer and log hints, the start screen's feed note, two `/privacy` lines (version 1.3), and the day player's liner notes, where numbers now keep their units (km/s, nT, LD, UTC, "billion people"). After the fix the sweep finds none on the main page, `/privacy`, `/day/`, two recorded days or a Time Machine day. SETUP.md 1.7 and the README say the pages.dev redirect is live; it keeps the path and query.

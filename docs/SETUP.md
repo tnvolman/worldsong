@@ -1,5 +1,5 @@
 # WORLDSONG — Cloudflare setup
-Version 1.6 · 2026-12-02
+Version 1.7 · 2026-12-02
 
 Everything here is in the Cloudflare dashboard, on free plans. The code lives in a private GitHub repository.
 
@@ -29,7 +29,7 @@ The relay and the hourly recorder identify themselves to data providers as `Worl
 
 ## 3. Domain and one public address
 - [x] `worldsong.si` is a **Custom domain** on the Pages project; Cloudflare runs its DNS and certificate.
-- [ ] **pages.dev redirect:** Rhea is setting this up in Cloudflare. The redirect sends every path on `worldsong-3jc.pages.dev` to `https://worldsong.si` (Cloudflare's documented way is an account-level Bulk Redirect; preview links stay as they are).
+- [x] **pages.dev redirect:** live, set up by Rhea. Every path on `worldsong-3jc.pages.dev` goes to the same path on `https://worldsong.si`, query included (checked: `/privacy?check=1` lands on `https://worldsong.si/privacy?check=1`).
 - [x] **`/api/*` rate limit, HTTPS redirects, `/api` edge caching:** set by Rhea. The limit is 10 requests per 10 seconds per IP. One listening tab calls `/api/*` about 85 times an hour; when the page opens, its 5 calls go out about a second apart. Each Time Machine date adds 3, and a busy answer (429 or 424) is retried once.
 
 ## 4. Visitor counts

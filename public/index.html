@@ -47,7 +47,7 @@ button{font:inherit;color:inherit}
 .start{position:fixed;left:0;right:0;bottom:0;padding:56px max(18px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(3,5,11,.96) 40%,rgba(3,5,11,0))}
 .start .in{max-width:600px}
 .start h1{font:400 clamp(38px,6vw,52px)/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
-.start p{margin:0 0 18px;color:#cdd5e4;max-width:52ch}
+.start p{margin:0 0 18px;color:#cdd5e4;max-width:52ch;text-wrap:pretty}
 .start .small{font-size:14px;color:var(--mute);margin:14px 0 0}
 #listen{min-height:52px;padding:0 28px;border-radius:999px;border:0;background:var(--dawn);color:#1b1306;font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 0 0 0 rgba(255,196,107,.5);animation:pulse 2.6s ease-out infinite}
 #listen:disabled{background:#2a3244;color:var(--mute);cursor:default;animation:none}
@@ -80,6 +80,8 @@ button{font:inherit;color:inherit}
 .dhead h2{font:400 30px/1.05 "Instrument Serif",Georgia,serif;margin:0}
 .dhead button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:22px;line-height:1}
 .hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+/* Last lines keep at least two words: pretty wrapping, and a no-break space before each paragraph's last word. */
+.drawer p{text-wrap:pretty}
 #events{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1 1 auto;border-top:1px solid var(--line)}
 #events li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 0;border-bottom:1px solid var(--line)}
 #events .dot{width:9px;height:9px;border-radius:50%;margin-top:7px;background:var(--mute)}
@@ -133,7 +135,7 @@ body.kiosk{cursor:none}
 </head>
 <body>
 <canvas id="globe" aria-label="Live globe showing the dawn line, city lights, recent earthquakes, the International Space Station and the Moon"></canvas>
-<p class="noglobe-msg">This browser can’t draw the globe, but the sound still works.</p>
+<p class="noglobe-msg">This browser can’t draw the globe, but the sound still&nbsp;works.</p>
 
 <header class="top">
   <div class="mark">Worldsong<small>An instrument only the planet can&nbsp;play</small></div>
@@ -175,34 +177,34 @@ body.kiosk{cursor:none}
 
 <aside class="drawer" id="mixer" hidden aria-label="Mixer">
   <div class="dhead"><h2>Mixer</h2><button id="closemix" aria-label="Close the mixer">×</button></div>
-  <p class="hint">Volume, mute and solo for each layer. Solo plays only the soloed layers. Remembered on this device.</p>
+  <p class="hint">Volume, mute and solo for each layer. Solo plays only the soloed layers. Remembered on this&nbsp;device.</p>
   <div id="mixrows"></div>
   <button class="ghost" id="mixreset">Reset all levels</button>
 </aside>
 
 <aside class="drawer" id="log" hidden aria-label="Event log">
   <div class="dhead"><h2>What was that?</h2><button id="closelog" aria-label="Close the log">×</button></div>
-  <p class="hint">Every sound, newest first, with a link to where it came from. Tap a layer below the globe to mute it.</p>
+  <p class="hint">Every sound, newest first, with a link to where it came from. Tap a layer below the globe to mute&nbsp;it.</p>
   <ol id="events"></ol>
   <details>
     <summary>Where the sounds come from</summary>
-    <p><b>Dawn</b> is computed live from the Sun’s position over the 10,000 most populous places (GeoNames, CC BY 4.0). Each 2.5 seconds, the largest city to reach sunrise rings; the soft tone underneath swells with how many people the dawn is touching.</p>
-    <p><b>Earthquakes</b> come live from the USGS Earthquake Hazards Program. Magnitude sets loudness and length, depth sets pitch, and waves from M5+ quakes spread across the globe at the real surface-wave speed of about 3.5 km/s.</p>
-    <p><b>The Earth ringing:</b> after a quake of magnitude 6.5 or more, the recording from the nearest seismometer (EarthScope, global networks IU, II, CU and IC) is played 1,000 times faster, so an hour of ground motion becomes about four seconds you can hear.</p>
-    <p><b>The ISS</b> is computed live with SGP4 from CelesTrak orbital elements (epoch <span id="issepoch">at build time</span>). Its pitch follows its latitude, so each 92-minute orbit is one phrase. Chimes mark its sunrises and sunsets.</p>
-    <p><b>The Moon</b> is computed live. Its phase picks the key, stepping around the circle of fifths: twelve keys a month.</p>
-    <p><b>The solar wind</b> comes from NOAA’s real-time feed (the active spacecraft at the L1 point, a million miles sunward), relayed by this site every minute. Faster wind brightens the pad, denser wind thickens it, and a southward magnetic field (negative Bz) adds tension; the glow around the globe follows it too.</p>
-    <p><b>The Sun picks the mood</b> from NOAA’s planetary Kp index, averaged over the last 30 minutes: below 3 the scale is major, from 3 it turns Dorian, and in a geomagnetic storm (5 and up) it turns Phrygian. Mood and key change only between phrases.</p>
-    <p><b>The aurora</b> comes from NOAA’s OVATION forecast, relayed every 5 minutes: the green ovals at the poles are its probability map, brightest on the night side. The high shimmer swells with Kp and the oval’s brightness.</p>
-    <p><b>Wikipedia</b> is the live stream of edits from Wikimedia, filtered to human edits (bots excluded) on every language’s Wikipedia, at most 3 notes a second. Bigger edits ring longer; new articles sound an octave up; language sets the stereo position. The sparks in the atmosphere are not locations. The stream uses about 150 MB an hour, so muting the layer disconnects it.</p>
-    <p><b>Asteroids</b> come from NASA’s Near Earth Object Web Service, read on this site’s server. At the exact minute of each close approach, one low gong: bigger rocks sound lower, closer passes louder.</p>
-    <p><b>Days:</b> every day is recorded hourly and becomes a three-minute piece at <a href="/day/">worldsong.si/day</a>. The Time Machine rebuilds older days from the records, each from the year it begins: earthquakes from USGS and asteroid close approaches from NASA/JPL back to 1900, the Kp index from GFZ Potsdam (CC BY 4.0) from 1932, and NASA’s OMNI solar wind from late 1963. Dawn and the Moon are computed for any date. The space station has flown since 1998, but only its current orbit is on hand, so it plays on the last few days only.</p>
+    <p><b>Dawn</b> is computed live from the Sun’s position over the 10,000 most populous places (GeoNames, CC BY 4.0). Each 2.5 seconds, the largest city to reach sunrise rings; the soft tone underneath swells with how many people the dawn is&nbsp;touching.</p>
+    <p><b>Earthquakes</b> come live from the USGS Earthquake Hazards Program. Magnitude sets loudness and length, depth sets pitch, and waves from M5+ quakes spread across the globe at the real surface-wave speed of about 3.5&nbsp;km/s.</p>
+    <p><b>The Earth ringing:</b> after a quake of magnitude 6.5 or more, the recording from the nearest seismometer (EarthScope, global networks IU, II, CU and IC) is played 1,000 times faster, so an hour of ground motion becomes about four seconds you can&nbsp;hear.</p>
+    <p><b>The ISS</b> is computed live with SGP4 from CelesTrak orbital elements (epoch <span id="issepoch">at build time</span>). Its pitch follows its latitude, so each 92-minute orbit is one phrase. Chimes mark its sunrises and&nbsp;sunsets.</p>
+    <p><b>The Moon</b> is computed live. Its phase picks the key, stepping around the circle of fifths: twelve keys&nbsp;a&nbsp;month.</p>
+    <p><b>The solar wind</b> comes from NOAA’s real-time feed (the active spacecraft at the L1 point, a million miles sunward), relayed by this site every minute. Faster wind brightens the pad, denser wind thickens it, and a southward magnetic field (negative Bz) adds tension; the glow around the globe follows&nbsp;it&nbsp;too.</p>
+    <p><b>The Sun picks the mood</b> from NOAA’s planetary Kp index, averaged over the last 30 minutes: below 3 the scale is major, from 3 it turns Dorian, and in a geomagnetic storm (5 and up) it turns Phrygian. Mood and key change only between&nbsp;phrases.</p>
+    <p><b>The aurora</b> comes from NOAA’s OVATION forecast, relayed every 5 minutes: the green ovals at the poles are its probability map, brightest on the night side. The high shimmer swells with Kp and the oval’s&nbsp;brightness.</p>
+    <p><b>Wikipedia</b> is the live stream of edits from Wikimedia, filtered to human edits (bots excluded) on every language’s Wikipedia, at most 3 notes a second. Bigger edits ring longer; new articles sound an octave up; language sets the stereo position. The sparks in the atmosphere are not locations. The stream uses about 150 MB an hour, so muting the layer disconnects&nbsp;it.</p>
+    <p><b>Asteroids</b> come from NASA’s Near Earth Object Web Service, read on this site’s server. At the exact minute of each close approach, one low gong: bigger rocks sound lower, closer passes&nbsp;louder.</p>
+    <p><b>Days:</b> every day is recorded hourly and becomes a three-minute piece at <a href="/day/">worldsong.si/day</a>. The Time Machine rebuilds older days from the records, each from the year it begins: earthquakes from USGS and asteroid close approaches from NASA/JPL back to 1900, the Kp index from GFZ Potsdam (CC BY 4.0) from 1932, and NASA’s OMNI solar wind from late 1963. Dawn and the Moon are computed for any date. The space station has flown since 1998, but only its current orbit is on hand, so it plays on the last few days&nbsp;only.</p>
     <p><b>Free for everyone.</b> If Worldsong brings you joy, you can help keep it playing: <span class="nw"><a href="https://ko-fi.com/worldsong" target="_blank" rel="noopener">Support Worldsong</a> on Ko-fi.</span></p>
-    <p>Worldsong v1.4, December 1, 2026. © 2026 Michael McClanahan. Built with three.js, Tone.js, satellite.js and astronomy-engine. Coastlines from Natural Earth; places from GeoNames (CC BY 4.0). <a href="/licenses.txt">Credits and licenses</a> · <a href="/privacy">Privacy</a>.</p>
+    <p>Worldsong v1.4, December 1, 2026. © 2026 Michael McClanahan. Built with three.js, Tone.js, satellite.js and astronomy-engine. Coastlines from Natural Earth; places from GeoNames (CC BY 4.0). <a href="/licenses.txt">Credits and licenses</a>&nbsp;·&nbsp;<a href="/privacy">Privacy</a>.</p>
   </details>
 </aside>
 
 <noscript><p style="position:fixed;top:40%;left:0;right:0;text-align:center">Worldsong needs JavaScript to listen to the planet.</p></noscript>
-<script src="app.js?v=9c49651b58"></script>
+<script src="app.js?v=8fd1f95566"></script>
 </body>
 </html>
