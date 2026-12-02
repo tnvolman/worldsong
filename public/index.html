@@ -43,6 +43,8 @@ button{font:inherit;color:inherit}
 .mark{min-width:min-content;font-size:clamp(20px,6.4vw,30px)}
 .mark .wm{display:block;width:7.36em;height:auto;margin:.1em 0 .12em -.02em}
 .mark small{display:block;font:400 13px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px;text-wrap:balance}
+/* The tagline fills the wordmark's width before it wraps ("An instrument declaring / His handiwork"). */
+.mark .tag{text-wrap:wrap}
 .mark .verse{margin-top:6px;max-width:19em}
 .mark .ref{display:block;white-space:nowrap}
 .key{display:flex;align-items:center;gap:10px;text-align:right}
@@ -145,7 +147,7 @@ body.kiosk{cursor:none}
 <p class="noglobe-msg">This browser can’t draw the globe, but the sound still&nbsp;works.</p>
 
 <header class="top">
-  <div class="mark"><img class="wm" src="/lockup.svg" alt="Worldsong" width="736" height="85"><small>An instrument declaring His&nbsp;handiwork</small><small class="verse">“The heavens declare the glory of God; and the firmament sheweth his&nbsp;handywork.”<span class="ref">— Psalm&nbsp;19:1</span></small></div>
+  <div class="mark"><img class="wm" src="/lockup.svg" alt="Worldsong" width="736" height="85"><small class="tag">An instrument declaring His&nbsp;handiwork</small><small class="verse">“The heavens declare the glory of God; and the firmament sheweth his&nbsp;handywork.”<span class="ref">— Psalm&nbsp;19:1</span></small></div>
   <div class="key" aria-live="polite">
     <div><b id="keyname">Finding the Moon…</b><span id="keywhy">it sets the key</span></div>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1a2030"/><path id="moonlit" fill="#e9ecf2" d=""/></svg>

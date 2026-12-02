@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.21 · 2026-12-02
+Version 1.22 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -218,3 +218,8 @@ Done (Claude had recommended option 3, Fraunces; Michael chose option 4):
 - `scripts/wordmark.mjs` letters "Worldsong" from Marcellus SC (small caps, letter-spaced 0.1 em) as outlines and locks it up with mark A, the globe as tall as a capital and sitting on the baseline: `public/lockup.svg`, and in `public/brand/` a lockup for light backgrounds and the stacked square avatars, dark and light, as SVG and 1024 px PNG, kept inside the circle a round avatar crops to.
 - The headers on the main page, Days and privacy use the lockup at `clamp(20px, 6.4vw, 30px)`: 24.96 px at 390 px, the largest that keeps "Key of E♭ major" on one line (25.5 px wraps it); 20 px below 313 px; 30 px from 469 px up. The header column can't shrink below the lockup, so it never runs under the key readout. Dorian and Phrygian key names wrap at 390 px at any wordmark size, as they did before.
 - The share image shows the lockup over the globe. `/licenses.txt` credits Marcellus SC (SIL Open Font License 1.1).
+
+**2026-12-02 · Tagline wrap on phones.** Michael, word for word:
+> on a phone, the tagline breaks after "An instrument," which leaves "declaring His handiwork" as its own line. Let the tagline run the full width of the wordmark so it wraps more evenly, or set it a touch smaller so it fits on one line.
+
+Done: one line would need about 10 px type at 390 px (the tagline is 237 px wide at 13 px; the wordmark is 184 px), so the tagline now fills the wordmark's width before it wraps: "An instrument declaring / His handiwork" at every phone width from 320 to 430 px, one line on wider screens. The verse keeps its balanced wrap; the key readout is unchanged.
