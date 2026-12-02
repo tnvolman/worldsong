@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.8 · 2026-12-01
+Version 1.9 · 2026-12-01
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -112,4 +112,4 @@ Version 1.8 · 2026-12-01
 
 **2026-12-01 · Before going public.** Michael: "Go and also I want to track Joe [how] many visitors to the page". Done: the sources panel says v1.3 and covers the Earth ringing, Days and the Time Machine; `/licenses.txt` holds the data credits and the license of every bundled package, rebuilt with each build; link previews (Open Graph tags, `og.png`). Visitor counts: Cloudflare Web Analytics is on for the Pages project (free, no cookies; it counts browsers that run the page, so not bots, and ad blockers hide some visits). See Cloudflare → Analytics → Web analytics → `worldsong-3jc.pages.dev` (+ `worldsong.si`). The zone's own Analytics → Visitors tab also counts visits, bots included. The Wikipedia titles stay as they are; he didn't ask to hide them.
 
-**2026-12-01 · Earning money (open).** Michael: "And consider how to monetize the page somehow but still offer free". Options are in the chat; no decision yet.
+**2026-12-01 · Earning money: tips first.** Michael: "And consider how to monetize the page somehow but still offer free". Then: "Let’s start with 2 and monitor the traffic", "I already have a stripe account so I could get grok bots to connect it", "Ko-fi works for me". So: a Ko-fi tip page (payouts to his Stripe account), with a "Support Worldsong" link in the sources panel and on the day pages; the music stays free. He creates the Ko-fi page himself; the link goes live once it exists. Keepsakes (option 1) wait for the traffic numbers.
