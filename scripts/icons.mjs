@@ -1,6 +1,7 @@
 // Writes the Worldsong mark and the site icons from one drawing: public/logo.svg (the mark),
 // public/favicon.svg (a bolder cut for tab sizes), public/favicon.ico (16 and 32 px) and
-// public/apple-touch-icon.png (180 px). Run by hand when the mark changes:
+// public/apple-touch-icon.png (180 px), and public/artwork-512.png, the lock-screen player's
+// artwork (src/now-playing.js). Run by hand when the mark changes:
 //   CHROME_PATH=/path/to/chrome node scripts/icons.mjs   (CHROME_PATH optional)
 import fs from 'node:fs';
 import { chromium } from 'playwright';
@@ -70,6 +71,8 @@ const png = async (svg, size) => {
 try {
   // Home-screen icon: square and full-bleed (the phone rounds the corners), the mark inset.
   fs.writeFileSync('public/apple-touch-icon.png', await png(mark({ pad: 14, bg: '#03050b' }), 180));
+  // Lock-screen and notification player artwork: the same square, 512 px.
+  fs.writeFileSync('public/artwork-512.png', await png(mark({ pad: 14, bg: '#03050b' }), 512));
   // favicon.ico holding 16 and 32 px PNGs of the small cut (the ICO format allows PNG entries).
   const imgs = [await png(mark({ small: true }), 16), await png(mark({ small: true }), 32)];
   const head = Buffer.alloc(6 + 16 * imgs.length);
@@ -83,7 +86,7 @@ try {
     offset += buf.length;
   });
   fs.writeFileSync('public/favicon.ico', Buffer.concat([head, ...imgs]));
-  console.log('wrote public/logo.svg, public/favicon.svg, public/favicon.ico (16, 32), public/apple-touch-icon.png (180)');
+  console.log('wrote public/logo.svg, public/favicon.svg, public/favicon.ico (16, 32), public/apple-touch-icon.png (180), public/artwork-512.png (512)');
 } finally {
   await browser.close();
 }

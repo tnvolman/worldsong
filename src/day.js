@@ -14,6 +14,7 @@ import { encodeWav } from './wav.js';
 import { drawCard } from './card.js';
 import { loadMix } from './ui.js';
 import { seismoForQuake } from './seismo.js';
+import { setNowPlaying } from './now-playing.js';
 
 // Tips keep Worldsong free (Ko-fi, one-time tips without a platform fee).
 const SUPPORT_URL = 'https://ko-fi.com/worldsong';
@@ -268,6 +269,7 @@ function wireTransport(score, coast) {
     const ctx = new Tone.Context({ latencyHint: 'playback' });
     Tone.setContext(ctx);
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
+    setNowPlaying(`Worldsong · ${new Date(H.dayStart(score.date)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}`);
     await Tone.start();
     const perf = new Performer();
     const k = scoreKeyAt(score, fromS);

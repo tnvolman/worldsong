@@ -8,6 +8,7 @@ import { DawnDetector } from './dawn.js';
 import { QuakeSource, IssSource, loadJSON, tryJSON } from './feeds.js';
 import { subsolar, moonState, toXYZ, D2R } from './astro.js';
 import * as C from './composer.js';
+import { setNowPlaying, keyTitle } from './now-playing.js';
 import { seismoForQuake, SEISMO_MIN_MAG } from './seismo.js';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk');
@@ -194,6 +195,7 @@ class SunSource {
     const changed = !first && ctx.key && (key.index !== ctx.key.index || key.mode !== ctx.key.mode);
     const moodChanged = changed && key.mode !== ctx.key.mode;
     ctx.key = key; ctx.voice = voice;
+    setNowPlaying(keyTitle(key));   // the lock-screen player's title follows the key
     ui.setKey(key, ctx.moon, C.phaseName(ctx.moon.phase, ctx.moon.illum), moodText());
     if (perf.started) perf.setKey(key, voice, changed ? 8 : 20);
     if (changed) { applyPad(8); applyAurora(8); }

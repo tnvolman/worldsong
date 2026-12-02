@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.18 · 2026-12-02
+Version 1.19 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -194,3 +194,8 @@ Done: the drawers' paragraphs use `text-wrap: pretty`, and every paragraph in th
 
 **2026-12-02 · The logo.** Michael, word for word: "Adequate logo for it?", then "WorldSong logo should say both", "Soften A so they look more like sound waves" and "Let’s go with A."
 Done: the mark is "Dawn chorus": the night globe with the line of dawn (the old icon), with soft sound waves spreading from its sunrise side, so it says both world and song. `scripts/icons.mjs` draws it and writes `public/logo.svg`, `favicon.svg` (a bolder cut for tab sizes: no city lights, two waves), `favicon.ico` (16 and 32 px) and `apple-touch-icon.png`; the share picture `og.png` shows the mark beside the name. The name stays "Worldsong": asked "What would you do about the name?", Claude recommended keeping it, and no change was asked for. The other two options, B (Planet note) and C (Staff globe), stay on the "Worldsong logo options" design canvas.
+
+**2026-12-02 · Lock-screen player.** Michael, word for word:
+> That blank square on the lock-screen player won't fill in on its own when the site's icons change. It comes from the page's audio settings, which name an artwork image for the player. Right now it names none, or names a file that doesn't exist. Since Claude is already swapping in A, ask it to also set the lock-screen player artwork to the A icon at 512×512. While it's in there, Claude can change the "worldsong.si" title to something like "Worldsong · Key of E♭ major".
+
+Done: the pages named no artwork and no title at all. `src/now-playing.js` sets both through the Media Session API: the artwork is `public/artwork-512.png` (mark A on the night background, 512×512, written by `scripts/icons.mjs`), and the live page's title follows the key, e.g. "Worldsong · Key of E♭ major" (Dorian and Phrygian when the Sun changes the mood). A day page's player is titled with its date, e.g. "Worldsong · March 11, 2011". Tests cover the title and the artwork.
