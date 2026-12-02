@@ -102,6 +102,13 @@ export class UI {
     $('moonlit').setAttribute('d', d);
   }
 
+  // A layer that can't run here at all (Asteroids without the NASA key) leaves the chips and the mixer.
+  hideLayer(layer, hidden) {
+    const chip = this.chips[layer], row = this.rows[layer];
+    if (chip && chip.hidden !== hidden) chip.hidden = hidden;
+    if (row && row.el.hidden !== hidden) row.el.hidden = hidden;
+  }
+
   setStatus(layer, text, state) {
     const el = this.chips[layer];
     if (el) { el.querySelector('.st').textContent = text; el.dataset.state = state; }

@@ -1,5 +1,5 @@
 # WORLDSONG — Cloudflare setup
-Version 1.7 · 2026-12-02
+Version 1.8 · 2026-12-02
 
 Everything here is in the Cloudflare dashboard, on free plans. The code lives in a private GitHub repository.
 
@@ -23,7 +23,7 @@ In the project: **Settings** → **Variables and Secrets**, with **Production** 
 |---|---|---|
 | `NASA_API_KEY` | Secret | Key for NASA's Near Earth Object Web Service. Typed in by Michael; never in code, the repo or chat. |
 
-After changing either: **Deployments** → latest production deployment → **⋯** → **Retry deployment**. Without the NASA key everything else works, and the Asteroids chip says "needs key".
+After changing either: **Deployments** → latest production deployment → **⋯** → **Retry deployment**. Without the NASA key everything else works; the Asteroids layer stays hidden and the browser console says why. Previews have no key, so they never show Asteroids.
 
 The relay and the hourly recorder identify themselves to data providers as `Worldsong/1.4 (+https://worldsong.si; worldsong@worldsong.si)` (set in `src/history.js`; the address forwards to Michael).
 
@@ -52,7 +52,7 @@ The Wikipedia layer streams about 150 MB an hour while you can hear it. On cellu
 | You see | Do this |
 |---|---|
 | The build fails | **Settings** → **Builds**: build command empty, output directory `public` |
-| Asteroids: needs key | Section 2, then redeploy |
+| No Asteroids chip, and the browser console says the relay has no NASA key | Section 2, then redeploy |
 | Space station: down | CelesTrak and "Where the ISS at?" both didn't answer; it retries on the next visit (CelesTrak at most every two hours) |
 | Solar wind or Aurora: down | NOAA is briefly offline; the chip clears on its own |
 | A page looks unstyled or a feed is blocked | The Content-Security-Policy in `public/_headers` may need the new source added |

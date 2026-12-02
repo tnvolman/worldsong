@@ -29,7 +29,7 @@
    PICTURE the night globe full-bleed: gold dawn line, city lights, quake rings, the ISS and its orbit
    COLOUR deep space #03050b, ink #eef2fa, dawn gold #ffc46b, quake coral #ff8a6a, ISS ice #a6ecff, moon silver #dfe3ec, solar wind violet #c3aaff, aurora green #7dffb0, Wikipedia parchment #eadfc8, asteroid rose #ff9fce
    TYPE Instrument Serif for the name and invitation, Instrument Sans for everything that works
-   LAYOUT globe fills the screen; name top-left (centred on phones), key top-right; Psalm 19:1 above the invitation, then the Now playing line, layer chips and Mixer along the bottom; log and mixer are drawers (bottom sheets on phones) */
+   LAYOUT globe fills the screen; name, tagline and Psalm 19:1 top-left (centred on phones, as is the invitation), key top-right; invitation, then the Now playing line, layer chips and Mixer along the bottom; log and mixer are drawers (bottom sheets on phones) */
 :root{color-scheme:dark;--bg:#03050b;--ink:#eef2fa;--mute:#a3aec3;--line:rgba(190,205,235,.16);--panel:rgba(6,10,20,.88);--dawn:#ffc46b;--quake:#ff8a6a;--iss:#a6ecff;--moon:#dfe3ec;--sun:#c3aaff;--aurora:#7dffb0;--wiki:#eadfc8;--rock:#ff9fce;--focus:#ffe2a6}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -45,6 +45,16 @@ button{font:inherit;color:inherit}
 .mark small{display:block;font:400 13px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px;text-wrap:balance}
 /* The tagline fills the wordmark's width before it wraps ("An instrument declaring / His handiwork"). */
 .mark .tag{text-wrap:wrap}
+/* Psalm 19:1 under the tagline: a small, soft italic couplet broken at the semicolon, the reference on
+   its own line. On wide screens the opening quote hangs in the margin so the words line up with the
+   tagline; phones centre it. */
+.verse{margin:10px 0 0;color:var(--mute)}
+.verse blockquote{margin:0;font:italic 400 16px/1.35 "Instrument Serif",Georgia,serif}
+.verse blockquote span{display:block;text-wrap:balance}
+.verse blockquote span:first-child{text-indent:-.36em}
+.verse figcaption{margin-top:4px;font:400 12px/1.3 "Instrument Sans",system-ui,sans-serif;letter-spacing:.05em;white-space:nowrap;opacity:.82}
+/* Phones held sideways: the verse runs on one line, so the invitation stays clear of it. */
+@media(max-height:440px){.verse blockquote span{display:inline}}
 .key{display:flex;align-items:center;gap:10px;text-align:right}
 .key b{display:block;font-weight:500;font-size:16px;line-height:1.2}
 .key div>span{display:block;color:var(--mute);font-size:13px;line-height:1.35;text-wrap:balance}
@@ -56,10 +66,16 @@ button{font:inherit;color:inherit}
    readout's column never narrows past its text, so nothing can overlap. At 390 px even the longest
    key (D♭ Phrygian) fits beside the lockup without moving it (5.4vw: 21 px, 155 px wide). */
 @media(max-width:600px){
-  .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);grid-template-rows:minmax(30px,auto) auto;align-items:center;gap:2px 10px;padding-top:max(14px,env(safe-area-inset-top))}
+  /* A soft scrim keeps the verse legible where a short screen brings the globe's rim up behind it. */
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);grid-template-rows:minmax(30px,auto) auto;align-items:center;gap:2px 10px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:28px;background:linear-gradient(to bottom,rgba(3,5,11,.9),rgba(3,5,11,.75) 70%,rgba(3,5,11,0))}
   .mark{display:contents;font-size:clamp(20px,5.4vw,26px)}
   .mark .wm{grid-area:1/2;margin:0}
   .mark .tag{grid-area:2/1/3/-1;margin:0;text-align:center;text-wrap:balance}
+  .mark .verse{grid-area:3/1/4/-1;margin:8px 0 0;text-align:center}
+  /* The rows under the lockup take the full width without widening the readout's column. */
+  .mark .tag,.mark .verse{contain:inline-size}
+  .mark .verse blockquote{font-size:15px}
+  .mark .verse blockquote span:first-child{text-indent:0}
   .key{grid-area:1/3;justify-self:end;gap:6px}
   .key b{font-size:12px;line-height:1.25}
   .key div>span{font-size:11px;line-height:1.3;font-variant-numeric:tabular-nums}
@@ -69,20 +85,13 @@ button{font:inherit;color:inherit}
 }
 .start{position:fixed;left:0;right:0;bottom:0;padding:56px max(18px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(3,5,11,.96) 40%,rgba(3,5,11,0))}
 .start .in{max-width:600px}
-/* Psalm 19:1 as an epigraph: a soft italic couplet broken at the semicolon, the opening quote hung in
-   the margin so the words line up with the invitation, and the reference on its own line. */
-.verse{margin:0 0 18px;color:var(--mute)}
-.verse blockquote{margin:0;font:italic 400 clamp(17px,4.7vw,21px)/1.34 "Instrument Serif",Georgia,serif}
-.verse blockquote span{display:block;text-wrap:balance}
-.verse blockquote span:first-child{text-indent:-.36em}
-.verse figcaption{margin-top:6px;font:400 12px/1.3 "Instrument Sans",system-ui,sans-serif;letter-spacing:.05em;white-space:nowrap;opacity:.82}
-/* Phones held sideways: a shorter invitation, so the verse stays clear of the header. */
-@media(max-height:440px){.start{padding-top:24px}.verse{margin-bottom:12px}.verse blockquote{font-size:17px}}
 .start h1{font:400 clamp(38px,6vw,52px)/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
 .start p{margin:0 0 18px;color:#cdd5e4;max-width:52ch;text-wrap:pretty}
 .start .small{font-size:14px;color:var(--mute);margin:14px 0 0}
 #listen{min-height:52px;padding:0 28px;border-radius:999px;border:0;background:var(--dawn);color:#1b1306;font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 0 0 0 rgba(255,196,107,.5);animation:pulse 2.6s ease-out infinite}
 #listen:disabled{background:#2a3244;color:var(--mute);cursor:default;animation:none}
+/* Phones: the invitation shares the header's centre line. */
+@media(max-width:600px){.start .in{margin:0 auto;text-align:center}.start .in p{margin-left:auto;margin-right:auto}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,196,107,.45)}100%{box-shadow:0 0 0 18px rgba(255,196,107,0)}}
 .bottom{position:fixed;left:0;right:0;bottom:0;display:none;padding:40px max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(3,5,11,.9) 30%,rgba(3,5,11,0));pointer-events:none}
 .playing .start{display:none}
@@ -104,6 +113,7 @@ button{font:inherit;color:inherit}
 .chip.soloed{border-color:var(--c)}
 .chip[data-state=loading] .st{color:var(--mute)}
 .chip b{font-weight:500}
+.chip[hidden],.mixrow[hidden]{display:none}
 .mixbtn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(10,15,28,.72);cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:auto}
 .logbtn{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,196,107,.5);background:rgba(255,196,107,.1);color:var(--dawn);cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) 18px}
@@ -172,7 +182,13 @@ body.kiosk{cursor:none}
 <p class="noglobe-msg">This browser can’t draw the globe, but the sound still&nbsp;works.</p>
 
 <header class="top">
-  <div class="mark"><img class="wm" src="/lockup.svg" alt="Worldsong" width="736" height="85"><small class="tag">An instrument declaring His&nbsp;handiwork</small></div>
+  <div class="mark">
+    <img class="wm" src="/lockup.svg" alt="Worldsong" width="736" height="85"><small class="tag">An instrument declaring His&nbsp;handiwork</small>
+    <figure class="verse">
+      <blockquote><span>“The heavens declare the glory of God;</span> <span>and the firmament sheweth his&nbsp;handywork.”</span></blockquote>
+      <figcaption>— Psalm&nbsp;19:1</figcaption>
+    </figure>
+  </div>
   <div class="key" aria-live="polite">
     <div><b id="keyname"><span class="long">Finding the </span>Moon…</b><span id="keywhy"><span class="long">it sets the key</span></span></div>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1a2030"/><path id="moonlit" fill="#e9ecf2" d=""/></svg>
@@ -181,10 +197,6 @@ body.kiosk{cursor:none}
 
 <section class="start" id="start">
   <div class="in">
-    <figure class="verse">
-      <blockquote><span>“The heavens declare the glory of God;</span> <span>and the firmament sheweth his&nbsp;handywork.”</span></blockquote>
-      <figcaption>— Psalm&nbsp;19:1</figcaption>
-    </figure>
     <h1>The planet is playing.</h1>
     <button id="listen" disabled>Loading…</button>
     <p class="small" id="loadmsg">Loading cities and coastlines</p>
@@ -244,6 +256,6 @@ body.kiosk{cursor:none}
 </aside>
 
 <noscript><p style="position:fixed;top:40%;left:0;right:0;text-align:center">Worldsong needs JavaScript to listen to the planet.</p></noscript>
-<script src="app.js?v=0793abe856"></script>
+<script src="app.js?v=a30e36dba1"></script>
 </body>
 </html>

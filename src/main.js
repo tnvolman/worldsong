@@ -9,6 +9,7 @@ import { QuakeSource, IssSource, loadJSON, tryJSON } from './feeds.js';
 import { subsolar, moonState, toXYZ, D2R } from './astro.js';
 import * as C from './composer.js';
 import { setNowPlaying, keyTitle } from './now-playing.js';
+import { feedNote } from './feed-note.js';
 import { seismoForQuake, SEISMO_MIN_MAG } from './seismo.js';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk');
@@ -49,7 +50,12 @@ class AsteroidSource {
       if (j && Array.isArray(j.approaches)) {
         this.list = j.approaches.map(a => ({ t: a[0], name: a[1], diameterM: a[2], missLunar: a[3], speedKms: a[4], hazardous: a[5], url: a[6], id: a[7] }));
         this.mode = 'live'; this.fresh = true;
-      } else this.mode = noKey ? 'needs key' : this.list.length ? 'stale' : 'down';
+      } else if (noKey && !this.list.length) {
+        // No NASA key on this deployment (previews have none): the layer leaves quietly, and only the
+        // console says why, so a lost key can still be spotted.
+        if (this.mode !== 'off') console.info('Worldsong: the asteroid layer is hidden because the relay has no NASA key.');
+        this.mode = 'off';
+      } else this.mode = this.list.length ? 'stale' : 'down';
     } finally { this.busy = false; }
   }
   due(now) { const out = this.list.filter(a => a.t > this.cursor && a.t <= now); this.cursor = Math.max(this.cursor, now); return out; }
@@ -237,6 +243,7 @@ class SunSource {
     const w = ctx.wiki.mode;
     ui.setStatus('humanity', w, w === 'live' ? 'live' : w === 'connecting' ? 'loading' : w === 'off' ? 'stale' : 'down');
     const r = ctx.rocks.mode;
+    ui.hideLayer('asteroid', r === 'off');
     ui.setStatus('asteroid', r === 'loading' ? '…' : r, r === 'live' ? 'live' : r === 'stale' ? 'stale' : r === 'loading' ? 'loading' : 'down');
   }
 
@@ -388,7 +395,7 @@ class SunSource {
     if (now - ctx.moonAt > 60000) updateMoon(now);
     if (now - ctx.statusAt > 5000) updateStatuses(now);
     // The start screen's feed note, once the last staggered first call is back (not after Listen).
-    if (!ctx.noted && !ui.listen.disabled) { const n = feedNote(); if (n) { ctx.noted = true; ui.loading(n); updateStatuses(now); } }
+    if (!ctx.noted && !ui.listen.disabled) { const n = note(); if (n) { ctx.noted = true; ui.loading(n); updateStatuses(now); } }
     if (ctx.listening && now - ctx.nowAt > 1000) { ctx.nowAt = now; ui.setNow(nowLine(now)); }
   }
 
@@ -468,16 +475,8 @@ class SunSource {
       .catch(err => ui.fail(`Sound couldn’t start here (${err && err.message ? err.message : 'unknown error'}).`));
   }
 
-  // What the start screen says about the feeds; null while a staggered first call is still out.
-  function feedNote() {
-    const modes = { 'Earthquakes': ctx.quakes.mode, 'the solar wind': ctx.sun.mode, 'the aurora': ctx.aurora.mode, 'the asteroids': ctx.rocks.mode };
-    if (Object.values(modes).includes('loading')) return null;
-    const notLive = Object.entries(modes).filter(([, m]) => m !== 'live');
-    return !notLive.length ? 'Every layer is live. Headphones bring out the low\u00a0notes.'
-      : ctx.quakes.mode === 'delayed' && ctx.sun.mode === 'down'
-        ? 'This viewer can’t reach live feeds, so earthquakes replay USGS’s past 24 hours, one day late, and the space-weather, Wikipedia and asteroid layers are off. Dawn, the space station and the Moon are\u00a0live.'
-        : `${notLive.map(([k, m]) => `${k[0].toUpperCase()}${k.slice(1)}: ${m}`).join(' · ')}. Everything else is live. Headphones bring out the low\u00a0notes.`;
-  }
+  // What the start screen says about the feeds (src/feed-note.js); null while a first call is still out.
+  const note = () => feedNote({ quakes: ctx.quakes.mode, sun: ctx.sun.mode, aurora: ctx.aurora.mode, rocks: ctx.rocks.mode });
 
   async function boot() {
     const onP = b => ui.loading(`Loading cities and coastlines · ${Math.round(b / 1024)} KB`);
@@ -531,7 +530,7 @@ class SunSource {
     step();
     setInterval(step, 250);
     requestAnimationFrame(frame);
-    ui.ready(onListen, feedNote() || 'Still checking a few feeds. Headphones bring out the low\u00a0notes.');
+    ui.ready(onListen, note() || 'Still checking a few feeds. Headphones bring out the low\u00a0notes.');
     if (KIOSK !== null) startKiosk();
     window.__worldsong = { ctx, perf, mix, get globe() { return globe; } };
   }

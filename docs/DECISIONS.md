@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.23 · 2026-12-02
+Version 1.24 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -235,3 +235,20 @@ Built on the `centered-header` branch and deployed as a Cloudflare preview; worl
 - Psalm 19:1 is now an epigraph just above "The planet is playing.": Instrument Serif italic in the muted grey, a couplet broken at the semicolon, the opening quote hung in the margin so the words line up with the invitation, and "— Psalm 19:1" on its own line in small spaced type. Like the invitation, it leaves when Listen is pressed; the header keeps the tagline.
 - Desktop keeps the header at the top left. Centred, the wordmark and tagline sat on the globe's rim and the line of dawn, and the left edge lines up with the invitation. Privacy keeps its left-aligned header.
 - Checked: no single-word last lines from 300 to 1440 px; the verse clears the header on phones held sideways; the CSP check is clean on all 13 pages; 51 tests pass.
+
+**2026-12-02 · One centre line on phones; Psalm 19:1 under the tagline; a plain footnote.** Michael, word for word, asking "Thoughts on this?":
+> Worldsong mobile layout fix, preview only, don't push to main:
+> 1. Use one center axis. Center-align the verse, its "— Psalm 19:1" line, "The planet is playing.", the Tap to listen button and the footnote, all with text-align: center and the button centered.
+> 2. Center the A mark and wordmark on the viewport, not in the leftover space. Take the key/moon/Kp readout out of the flex flow (position: absolute; top/right) so it can't shift the logo.
+> 3. Put the verse directly under the tagline at the top, small muted italic, max-width ~30ch, centered. Remove it from the bottom block so it no longer collides with the moon icon.
+> 4. Bottom block is only: "The planet is playing." / button / footnote.
+> 5. Footnote copy: "Every layer is live. Headphones bring out the low notes." Never show "needs key" text to visitors; hide that layer silently if its key is missing.
+> 6. Deploy a preview and send a side-by-side with the current live site at 390px wide. Rebase on main before any push.
+
+Claude recommended 1, 4 and 6 as written, with these changes: for 2, keep the readout where it was (the lockup was already on the screen's centre line at 390 px; pinned with position: absolute, the readout's Kp line ran into the end of the tagline below 390 px, by 8 px at 360, and at 320 px the key hit the wordmark with every key); for 3, break the verse at the semicolon instead of at 30ch, and move it up on desktop too; for 5, a plain, honest line when a feed is really down, and a console note when the key is missing. Michael: "Yes".
+
+Done, on the `centered-header` preview branch:
+- Phones (600 px and narrower) use one centre line. The header stacks the lockup, the tagline and Psalm 19:1, a 15 px muted italic couplet broken at the semicolon with "— Psalm 19:1" under it. The invitation below is centred: "The planet is playing.", the button and the footnote. A soft scrim behind the header keeps the verse legible where a short screen (375 × 667, 390 × 664) brings the globe's rim up behind it. The readout keeps its place and size, and the lockup is exactly centred at 390 px with any key.
+- Desktop: the verse sits under the tagline at the top left (16 px, the opening quote hung in the margin); the invitation stays left-aligned.
+- Footnote: "Every layer is live. Headphones bring out the low notes." whenever that's true. Without the NASA key (previews have none), Asteroids leave the chips, the mixer and the footnote, and the browser console says why. A feed that is really down or behind is named in plain words, e.g. "The solar wind isn't reachable right now. Everything else is live." `src/feed-note.js` writes the line, and its tests check that no mode name such as "needs key" reaches visitors.
+- Checked: no single-word last lines from 300 to 1440 px; the CSP check is clean on all 13 pages; 55 tests pass.

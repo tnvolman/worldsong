@@ -29,7 +29,7 @@ An instrument declaring His handiwork. “The heavens declare the glory of God; 
 | Wikipedia | Wikimedia EventStreams, human edits only | direct, only while audible (~150 MB an hour) |
 | Asteroids | NASA NeoWs close approaches, today and tomorrow | relay, hourly, with the `NASA_API_KEY` secret |
 
-Every layer has a chip under the globe (live, stale, down, needs key) and a row in the mixer.
+Every layer has a chip under the globe (live, stale, down) and a row in the mixer. Where the relay has no NASA key (previews), Asteroids stay hidden and the browser console says why.
 
 ## Run it
 Run each line separately, in Terminal, inside the `worldsong` folder:
