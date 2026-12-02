@@ -79,8 +79,8 @@ export class UI {
   started() { document.body.classList.add('playing'); }
 
   // The readout has a long form and, for phones, a short one: the key without "Key of", and Kp alone
-  // (the Moon glyph beside it shows the phase). Phones hide .long only visually, so screen readers
-  // hear the same long form everywhere and skip .short.
+  // (the status line above the headline names the Moon's phase). Phones hide .long only visually, so
+  // screen readers hear the same long form everywhere and skip .short.
   setKey(key, moon, phaseText, moodText, kp = null) {
     const span = (cls, text) => {
       const el = Object.assign(document.createElement('span'), { className: cls, textContent: text });
@@ -93,13 +93,20 @@ export class UI {
     const pct = `Moon\u00a0${Math.round(moon.illum * 100)}%`;
     $('keywhy').replaceChildren(
       span('long', [pct, keep(phaseText), moodText ? keep(`Sun ${moodText}`) : null].filter(Boolean).join('\u00a0· ')),
-      span('short', kp == null ? pct : `Kp\u00a0${kp.toFixed(1)}`));
+      span('short', kp == null ? '' : `Kp\u00a0${kp.toFixed(1)}`));
     const k = moon.illum, r = 11, c = 12, rx = (Math.abs(1 - 2 * k) * r).toFixed(2);
     const waxing = ((moon.phase % 360) + 360) % 360 < 180;
     const d = waxing
       ? `M${c} ${c - r}A${r} ${r} 0 0 1 ${c} ${c + r}A${rx} ${r} 0 0 ${k < 0.5 ? 0 : 1} ${c} ${c - r}Z`
       : `M${c} ${c - r}A${r} ${r} 0 0 0 ${c} ${c + r}A${rx} ${r} 0 0 ${k < 0.5 ? 1 : 0} ${c} ${c - r}Z`;
     $('moonlit').setAttribute('d', d);
+    // The status line above the headline (phones): the same glyph, then "Waning crescent · 34%".
+    const line = $('moonline');
+    if (line) {
+      line.querySelector('path').setAttribute('d', d);
+      $('moontext').textContent = `${phaseText[0].toUpperCase()}${phaseText.slice(1)}\u00a0· ${Math.round(moon.illum * 100)}%`;
+      line.hidden = false;
+    }
   }
 
   // A layer that can't run here at all (Asteroids without the NASA key) leaves the chips and the mixer.

@@ -74,9 +74,11 @@ button{font:inherit;color:inherit}
   .mark .verse blockquote{font-size:15px}
   .mark .verse blockquote span:first-child{text-indent:0}
   .key{grid-area:1/3;justify-self:end;gap:6px}
-  .key b{font-size:12px;line-height:1.25}
-  .key div>span{font-size:11px;line-height:1.3;font-variant-numeric:tabular-nums}
-  .key svg{width:16px;height:16px}
+  /* The two short lines sit close and are optically centred on the wordmark, as is the Moon glyph. */
+  .key b{font-size:12px;line-height:1.05}
+  .key div>span{font-size:11px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .key div{position:relative;top:1px}
+  .key svg{width:16px;height:16px;position:relative;top:.8px}
   .key .long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .key .short{display:inline}
 }
@@ -89,6 +91,13 @@ button{font:inherit;color:inherit}
 #listen:disabled{background:#2a3244;color:var(--mute);cursor:default;animation:none}
 /* Phones: the invitation shares the header's centre line. */
 @media(max-width:600px){.start .in{margin:0 auto;text-align:center}.start .in p{margin-left:auto;margin-right:auto}}
+/* Phones: the Moon's phase in a small status line above the headline ("Waning crescent · 34%"), in
+   place of the Moon that floats beside the globe on wider screens. */
+.moonline{display:none}
+@media(max-width:600px){
+  .start .in .moonline:not([hidden]){display:flex;justify-content:center;align-items:center;gap:7px;margin:0 auto 12px;max-width:none;font-size:13px;line-height:1.3;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .moonline svg{flex:none;width:14px;height:14px}
+}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,196,107,.45)}100%{box-shadow:0 0 0 18px rgba(255,196,107,0)}}
 .bottom{position:fixed;left:0;right:0;bottom:0;display:none;padding:40px max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(3,5,11,.9) 30%,rgba(3,5,11,0));pointer-events:none}
 .playing .start{display:none}
@@ -194,6 +203,7 @@ body.kiosk{cursor:none}
 
 <section class="start" id="start">
   <div class="in">
+    <p class="moonline" id="moonline" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1a2030"/><path fill="#e9ecf2" d=""/></svg><span id="moontext"></span></p>
     <h1>A planet declaring His&nbsp;handiwork.</h1>
     <button id="listen" disabled>Loading…</button>
     <p class="small" id="loadmsg">Loading cities and coastlines</p>
@@ -253,6 +263,6 @@ body.kiosk{cursor:none}
 </aside>
 
 <noscript><p style="position:fixed;top:40%;left:0;right:0;text-align:center">Worldsong needs JavaScript to listen to the planet.</p></noscript>
-<script src="app.js?v=a30e36dba1"></script>
+<script src="app.js?v=fb3e9db3bd"></script>
 </body>
 </html>

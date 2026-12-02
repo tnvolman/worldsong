@@ -358,7 +358,14 @@ export class GlobeView {
 
   setMoon(m) {
     this.moon.position.set(...toXYZ(m.lat, m.lon, 2.35));
-    this.moon.visible = true;
+    this.moonPlaced = true;
+    this.moon.visible = this.moonShown !== false;
+  }
+
+  // Phones show the Moon in the status line above the headline instead of beside the globe.
+  showMoon(on) {
+    this.moonShown = on;
+    this.moon.visible = on && !!this.moonPlaced;
   }
 
   // Stereo pan and level for a point on Earth, from the current camera.

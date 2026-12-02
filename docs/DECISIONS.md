@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.25 · 2026-12-02
+Version 1.26 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -264,4 +264,17 @@ Done, on the `centered-header` preview branch, on every screen size (the copy sh
 - The headline is "A planet declaring His handiwork." in the same Instrument Serif and size, balanced: two lines on phones ("A planet declaring / His handiwork."), one line from 600 px up and on phones held sideways.
 - The tagline is gone from the header. It stays in the meta description, og:title and og:description, and the page title, which was just "Worldsong", is now "Worldsong · An instrument declaring His handiwork". The share image is unchanged.
 - Psalm 19:1 sits directly under the wordmark: centred on phones, at the top left on desktop.
+- Checked: no single-word last lines from 300 to 1440 px; the CSP check is clean on all 13 pages; 55 tests pass.
+
+**2026-12-02 · The Moon moves into a status line on phones; the readout centres on the wordmark.** Michael, word for word:
+> Worldsong mobile, centered-header preview:
+> 1. Keep the moon. Move the floating moon icon off the globe's lower right and into a centered status line just above "A planet declaring His handiwork.": [moon icon] Waning crescent · 34%  (small, muted, same live data as now).
+> 2. Top-right readout keeps "E♭ major / Kp"; vertically align it with the wordmark.
+> 3. Redeploy the preview and send a 390px screenshot. Rebase on main and wait for Michael's yes before pushing.
+
+Done, on the `centered-header` preview branch (phones, 600 px and narrower; desktop keeps the Moon beside the globe):
+- The Moon that floated beside the globe is hidden on phones. In its place, a centred status line just above the headline: the Moon's phase glyph, then "Waning crescent · 34%", in 13 px muted type. It uses the same data as the readout and updates with it.
+- The readout keeps "E♭ major" over "Kp 1.2" and its small Moon. Its two lines sit closer and are optically centred on the wordmark, within a quarter of a pixel at 390 px; the Days page matches. Until NOAA answers it shows the key alone (it used to show "Moon 34%", which the status line now covers).
+- Days keeps its Moon beside the globe.
+- Nothing goes to main until Michael says yes.
 - Checked: no single-word last lines from 300 to 1440 px; the CSP check is clean on all 13 pages; 55 tests pass.

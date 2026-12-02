@@ -485,6 +485,11 @@ class SunSource {
     try {
       if (KIOSK === 'audio') throw new Error('audio-only kiosk');
       globe = new GlobeView(document.getElementById('globe'), { cities: cities.rows, coast: coast.lines });
+      // On phones the Moon moves from beside the globe into the status line above the headline.
+      const phone = matchMedia('(max-width: 600px)');
+      const syncMoon = () => { if (globe) globe.showMoon(!phone.matches); };
+      if (phone.addEventListener) phone.addEventListener('change', syncMoon); else phone.addListener(syncMoon);
+      syncMoon();
     } catch (e) {
       globe = null;
       document.body.classList.add('noglobe');
