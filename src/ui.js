@@ -96,14 +96,14 @@ export class UI {
   }
 
   // The same live data in three places: the readout at the top right (wide screens), and on phones
-  // the line under the wordmark ("Playing in E♭ major · Kp 0.6") and the Moon's line above the headline.
+  // the line under the wordmark ("Playing in E♭ major") and the Moon's line.
   setKey(key, moon, phaseText, moodText, kp = null) {
     $('keyname').textContent = `Key of ${key.name} ${key.modeName}`;
     // Lines break only between the parts, never inside "waning crescent" or "Sun calm (Kp 0.6)".
     const keep = t => String(t).replace(/ /g, '\u00a0');
     $('keywhy').textContent = [keep(`Moon ${Math.round(moon.illum * 100)}%`), keep(phaseText), moodText ? keep(`Sun ${moodText}`) : null].filter(Boolean).join('\u00a0· ');
     const keyline = $('keyline');
-    if (keyline) keyline.textContent = `Playing in ${key.name}\u00a0${key.modeName}${kp == null ? '' : `\u00a0· Kp\u00a0${kp.toFixed(1)}`}`;
+    if (keyline) keyline.textContent = `Playing in ${key.name}\u00a0${key.modeName}`;
     const k = moon.illum, r = 11, c = 12, rx = (Math.abs(1 - 2 * k) * r).toFixed(2);
     const waxing = ((moon.phase % 360) + 360) % 360 < 180;
     const d = waxing

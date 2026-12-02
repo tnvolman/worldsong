@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.29 · 2026-12-02
+Version 1.30 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -341,3 +341,8 @@ Done, on the `centered-header` preview branch (phones, 600 px and narrower; desk
 - The verse appears in two places in the page, the header for wide screens and above the button for phones; each screen shows one, so screen readers hear it once.
 - Days keeps its previous header spacing.
 - Checked at 375 × 667, 393 × 852 (with and without iPhone 15 Pro's safe area), 320 × 568, 568 × 320 and 1280 × 800: one screen, no scrolling either way, the lockup 19 px below the Dynamic Island, no single-word last lines from 300 to 1440 px; the CSP check is clean on all 13 pages; 56 tests pass.
+
+**2026-12-02 · "Playing in E♭ major" without Kp; the centred header goes live.** Michael, word for word:
+> On the centered-header branch, remove " · Kp x.x" from the after-tap line so it reads just "Playing in E♭ major". Change nothing else. Run the tests, redeploy the preview, and send me after-tap screenshots at 375×667 and 393×852. Then rebase on main and push to production (worldsong.si). Michael approved this at 3:24 PM ET on Dec 2. After it's live, send me the live URL and the commit SHA.
+
+Done: the line under the wordmark after the tap reads "Playing in E♭ major" (the key and mode only). Nothing else changed. The `centered-header` branch, with every change since "Centred header on phones", was rebased onto main and pushed to production.
