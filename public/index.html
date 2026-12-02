@@ -121,6 +121,8 @@ details a{color:var(--iss)}
   .mark{font-size:28px}
   .tickrow{flex-wrap:wrap}
   .now{flex-basis:100%}
+  .btns{flex:1 1 100%;flex-wrap:wrap;gap:6px}
+  .btns>.logbtn,.btns>.mixbtn{flex:1 1 auto;justify-content:center;padding:0 10px}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(18px,env(safe-area-inset-right))) 0 calc(-1 * max(18px,env(safe-area-inset-left)));padding:0 max(18px,env(safe-area-inset-right)) 2px max(18px,env(safe-area-inset-left))}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:none}
@@ -131,6 +133,7 @@ details a{color:var(--iss)}
 a.mixbtn{text-decoration:none;display:inline-flex;align-items:center}
 body.kiosk .tickrow,body.kiosk .chips,body.kiosk .drawer,body.kiosk.playing .top,body.kiosk.playing .start,body.kiosk.playing .bottom{display:none!important}
 body.kiosk{cursor:none}
+@media(max-width:380px){.btns>.logbtn,.btns>.mixbtn{font-size:13px}}
 </style>
 </head>
 <body>
@@ -160,6 +163,7 @@ body.kiosk{cursor:none}
       <button class="logbtn" id="logbtn" aria-expanded="false" aria-controls="log">What was that?</button>
       <button class="mixbtn" id="mixbtn" aria-expanded="false" aria-controls="mixer">Mixer</button>
       <a class="mixbtn" id="daysbtn" href="/day/">Days</a>
+      <a class="mixbtn" id="donatebtn" href="https://ko-fi.com/worldsong" target="_blank" rel="noopener">Donate</a>
     </div>
   </div>
   <div class="chips" role="group" aria-label="Layers: tap to mute or unmute">
