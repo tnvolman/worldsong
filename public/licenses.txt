@@ -30,10 +30,10 @@ Historical solar wind: NASA/GSFC Space Physics Data Facility, OMNI hourly data (
 Asteroid close approaches: NASA/JPL Solar System Dynamics (SBDB Close-Approach Data API), and NASA's Near Earth
   Object Web Service through api.nasa.gov with this site's own API key, within its rate limits. NASA and JPL
   data, credited here; their names don't imply endorsement.
-Space station orbital elements: CelesTrak (https://celestrak.org/), freely available under CelesTrak's usage
-  policy: this site's server asks at most once every two hours per location and stops at any error answer
-  (keeping it for two hours). Visitors' browsers never call CelesTrak, and the elements aren't republished:
-  archived days keep only the computed path.
+Space station orbital elements: CelesTrak (https://celestrak.org/). CelesTrak's usage policy:
+  https://celestrak.org/usage-policy.php. This site's server asks at most once every two hours per location
+  and stops at any error answer (keeping it for two hours). Visitors' browsers never call CelesTrak, and the
+  elements aren't republished: archived days keep only the computed path.
 Space station fallback: "Where the ISS at?" (https://wheretheiss.at/). When the relay can't answer, your
   browser asks its API once for the station's orbit (its rate limit is about one request a second).
 Wikipedia edits: Wikimedia EventStreams (Wikimedia Foundation), used under the Wikimedia Terms of Use and its

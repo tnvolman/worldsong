@@ -62,6 +62,8 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
 .chips li.on{color:var(--ink)}
 .chips li.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c,#9fb);margin-right:6px;vertical-align:1px}
 .chips li.off{text-decoration:line-through;text-decoration-color:rgba(163,174,195,.5)}
+.chips li.busy{border-style:dashed;color:var(--ink)}
+.retry{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-6px 0 10px;font-size:14px;text-wrap:pretty}
 #status{color:var(--mute);font-size:14px;min-height:21px;margin:4px 0 0}
 .days{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
 .days a{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;background:rgba(255,255,255,.03)}
@@ -87,6 +89,6 @@ form.pick input{min-height:44px;padding:0 12px;border-radius:12px;border:1px sol
   </div>
   <p id="status" role="status" aria-live="polite"></p>
 </main>
-<script src="/day.js?v=837bd349f4"></script>
+<script src="/day.js?v=ac16b39989"></script>
 </body>
 </html>

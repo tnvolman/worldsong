@@ -83,7 +83,8 @@ async function showDay(date) {
     // Current elements (through the relay) only help within a few days of today.
     const near = Math.abs(H.dayStart(date) - Date.now()) < 4 * H.DAY_MS;
     const live = near ? await getJSON('/api/iss').catch(() => null) : null;
-    const data = await loadDayData(date, { issElements: live && live.omm ? [live.omm] : [] });
+    const onRetry = ms => status(`A source is busy. Trying again in ${Math.round(ms / 1000)} seconds…`);
+    const data = await loadDayData(date, { issElements: live && live.omm ? [live.omm] : [], onRetry });
     status('Composing the day…');
     await new Promise(r => setTimeout(r, 30));
     score = composeDay(data, cities.rows);
@@ -115,16 +116,24 @@ function renderDay(score, origin) {
   if (n.kp) dl.push(['Geomagnetic', `Kp reached ${n.kp.max}${n.aurora ? `; the aurora oval reached ${n.aurora.southmostNorthEdge}°N` : ''}`]);
   if (n.iss) dl.push(['Space station', `${n.iss.orbits} orbits`]);
   if (n.asteroids) dl.push(['Asteroids', n.asteroids.count ? `${n.asteroids.count} passed within 97 lunar distances; closest ${esc(n.asteroids.closest.name)} at ${n.asteroids.closest.missLunar} LD` : 'none within 97 lunar distances']);
+  // A busy source (rate limit, or the source didn't answer) isn't the same as no data for the date.
+  const busy = new Set(score.busy || []);
   const chips = Object.entries(LAYER_NAMES).map(([k, [label, c]]) => {
-    const v = a[k];
-    const title = v ? (typeof v === 'string' ? v : 'available') : 'not available for this date';
-    return `<li class="${v ? 'on' : 'off'}" style="--c:var(${c})" title="${esc(title)}">${label}${v ? '' : ' · not available'}</li>`;
+    const v = a[k], b = !v && busy.has(k);
+    const title = v ? (typeof v === 'string' ? v : 'available') : b ? 'the source was busy; try again in a moment' : 'not available for this date';
+    return `<li class="${v ? 'on' : b ? 'busy' : 'off'}" style="--c:var(${c})" title="${esc(title)}">${label}${v ? '' : b ? ' · busy, try again' : ' · not available'}</li>`;
   }).join('');
+  const busyNames = Object.entries(LAYER_NAMES).filter(([k]) => busy.has(k)).map(([, [label]]) => label.toLowerCase().replace(/ /g, '\u00a0'));
+  const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+  const retry = busyNames.length
+    ? `<p class="retry" role="status">${busyNames.length > 1 ? 'Some sources were' : 'A source was'} busy, so the ${esc(andList(busyNames))} layer${busyNames.length > 1 ? 's are' : ' is'} silent. <a class="btn" href="/day/${score.date}">Try again</a></p>`
+    : '';
   const sources = Object.values(a).filter((x, i, arr) => typeof x === 'string' && x !== 'from Kp' && arr.indexOf(x) === i).map(esc).join(' · ');
   const prev = H.utcDate(H.dayStart(score.date) - H.DAY_MS), next = H.nextDay(score.date);
   $('view').innerHTML = `
     <h1>${esc(longDate(score.date))}</h1>
     <p class="sub">${esc(bits.join(' · '))}. Three minutes; one second is eight minutes of the day.</p>
+    ${retry}
     <div class="transport">
       <button class="btn primary" id="play" type="button">Play the day</button>
       <input type="range" id="scrub" min="0" max="${SECONDS}" step="0.1" value="0" aria-label="Time of day">

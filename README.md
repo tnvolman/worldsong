@@ -10,8 +10,8 @@ An instrument only the planet can play. A night globe turns live planetary event
 - [x] Phase 2, step 2: mixer (volume, mute, solo) + Now playing line
 - [x] Phase 2, step 3: aurora shimmer + Wikipedia plucks (human edits only, at most 3 a second)
 - [x] Phase 2, step 4: asteroid gong
-- [x] Cloudflare setup: live at https://worldsong-3jc.pages.dev, locked to Michael (see `docs/SETUP.md`)
-- [x] worldsong.si: connected, locked to Michael until he says public
+- [x] Cloudflare Pages: deploys from this repo (see `docs/SETUP.md`)
+- [x] worldsong.si: connected; behind Cloudflare Access until launch
 - [x] Phase 3: Day of Earth — hourly recording by a GitHub Action, a 3-minute score per finished day, player at /day/
 - [x] Phase 4: Time Machine — any date from 1900, rebuilt from the records each source has (USGS and JPL from 1900, GFZ Kp from 1932, NASA OMNI from late 1963)
 - [x] Phase 5: Hear the Earth ring (real seismograms after M6.5+), Listening Stone kiosk mode

@@ -58,6 +58,7 @@ button{font:inherit;color:inherit}
 .tickrow{display:flex;align-items:center;gap:12px;margin:0 0 10px;pointer-events:auto}
 .now{flex:1 1 auto;min-height:24px;font-size:16px;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nw{white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}
 .btns{display:flex;gap:8px;flex:none}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,15,28,.72);cursor:pointer;font-size:14px;white-space:nowrap}
@@ -196,12 +197,12 @@ body.kiosk{cursor:none}
     <p><b>Wikipedia</b> is the live stream of edits from Wikimedia, filtered to human edits (bots excluded) on every language’s Wikipedia, at most 3 notes a second. Bigger edits ring longer; new articles sound an octave up; language sets the stereo position. The sparks in the atmosphere are not locations. The stream uses about 150 MB an hour, so muting the layer disconnects it.</p>
     <p><b>Asteroids</b> come from NASA’s Near Earth Object Web Service, read on this site’s server. At the exact minute of each close approach, one low gong: bigger rocks sound lower, closer passes louder.</p>
     <p><b>Days:</b> every day is recorded hourly and becomes a three-minute piece at <a href="/day/">worldsong.si/day</a>. The Time Machine rebuilds older days from the records, each from the year it begins: earthquakes from USGS and asteroid close approaches from NASA/JPL back to 1900, the Kp index from GFZ Potsdam (CC BY 4.0) from 1932, and NASA’s OMNI solar wind from late 1963. Dawn and the Moon are computed for any date. The space station has flown since 1998, but only its current orbit is on hand, so it plays on the last few days only.</p>
-    <p><b>Free for everyone.</b> If Worldsong brings you joy, you can help keep it playing: <a href="https://ko-fi.com/worldsong" target="_blank" rel="noopener">Support Worldsong</a> on Ko-fi.</p>
+    <p><b>Free for everyone.</b> If Worldsong brings you joy, you can help keep it playing: <span class="nw"><a href="https://ko-fi.com/worldsong" target="_blank" rel="noopener">Support Worldsong</a> on Ko-fi.</span></p>
     <p>Worldsong v1.4, December 1, 2026. © 2026 Michael McClanahan. Built with three.js, Tone.js, satellite.js and astronomy-engine. Coastlines from Natural Earth; places from GeoNames (CC BY 4.0). <a href="/licenses.txt">Credits and licenses</a> · <a href="/privacy">Privacy</a>.</p>
   </details>
 </aside>
 
 <noscript><p style="position:fixed;top:40%;left:0;right:0;text-align:center">Worldsong needs JavaScript to listen to the planet.</p></noscript>
-<script src="app.js?v=bdad823ee7"></script>
+<script src="app.js?v=9c49651b58"></script>
 </body>
 </html>

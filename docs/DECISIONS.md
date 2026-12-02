@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.15 · 2026-12-02
+Version 1.16 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -165,3 +165,19 @@ How each was done:
 > Keeping the hero paragraph removed is fine for now; Lily will check it in the re-review.
 
 Done: the address is a constant in `src/history.js` used by the relay and `scripts/days.mjs` (the `CONTACT` and `WORLDSONG_CONTACT` variables are dropped), and `/privacy` 1.1 has a Contact section. Claude stays out of the Cloudflare dashboard. For the rate limit: one listening tab calls `/api/*` about 85 times an hour, about 6 at once when the page opens, and each Time Machine date adds 3.
+
+**2026-12-02 · Second review fixes (at f2f618e).** Michael, word for word:
+> Final pre-unlock fixes from the team's second review (at f2f618e). Repo stays private, Access stays on, and stay out of the Cloudflare dashboard (Rhea already turned on HTTPS redirects and edge caching for /api).
+> 1. /privacy typography: at 360px "Ko-fi" hyphenates across lines and "Time Machine" splits; at 320px the Support paragraph ends on a lone "Ko-fi." Keep those phrases together (non-breaking hyphen/space) and rebalance the last line.
+> 2. licenses.txt: stop saying CelesTrak data is "freely available under" its usage policy; link https://celestrak.org/usage-policy.php instead.
+> 3. Time Machine: a 429 or 424 currently shows "not available for this date" (src/day-sources.js:8-14, 22-27). Add a distinct "busy, try again" state and one automatic retry.
+> 4. Stagger the 5 /api calls on page load about 1 second apart so a few people on one shared network don't hit the rate limit (10 per 10s per IP).
+> 5. README.md:13-14 still says "locked to Michael"; update it.
+> Run npm test and the build, push, and send me the new commit.
+
+How each was done:
+1. `/privacy` 1.2: "Ko-fi", "Ko-fi’s" and "Time Machine’s" sit in no-wrap spans rather than using U+2011, so find-in-page and copying still match "Ko-fi". "to Ko-fi." stays together, and "applies there" keeps the last line from being one word. The live page's "Support Worldsong on Ko-fi." ended on a lone "Ko-fi." at 360 px; that phrase now stays whole. Checked with the real fonts from 300 to 1280 px.
+2. `/licenses.txt` links CelesTrak's usage policy (https://celestrak.org/usage-policy.php) and no longer calls the data "freely available".
+3. Time Machine: 429, 424 and 502–504 answers, timeouts and dropped connections count as busy. A busy source is retried once: after Retry-After if the answer has one, otherwise after 10 s for the rate limit (Cloudflare's free plan blocks for 10 s) and 3 s for the rest; a timeout isn't retried. Still busy: its layers show "busy, try again" (dashed chip), and a line above the player names them with a Try again button. A 404 or an empty answer is still "not available for this date". Tests cover the retry, Retry-After, and busy versus not available.
+4. Live page: Kp goes first and is the only call the Listen button waits for (it sets the mood, and so the key); the space station, solar wind, aurora and asteroids follow at 1, 2, 3 and 4 s, and later polls keep that spacing. The start screen's feed note fills in once the last of them is back. A 10-second window still holds all 5 calls, so the stagger spreads a page load out but doesn't lower its count.
+5. README: "Cloudflare Pages: deploys from this repo" and "worldsong.si: connected; behind Cloudflare Access until launch".

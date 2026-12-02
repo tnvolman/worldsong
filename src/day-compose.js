@@ -34,7 +34,8 @@ export function latest(rows, t, maxAge = Infinity) {
 /**
  * data = { date, quakes:[{id,t,lat,lon,depth,mag,place,url}], wind:[[t,speed,density,bz,bt]],
  *          kp:[[t,kp]], aurora:[[t,max,northEdge,southEdge]], iss:[omm], rocks:[{t,name,diameterM,missLunar,speedKms}],
- *          sources:{layer:label} }  (any part may be missing → that layer is "not available")
+ *          sources:{layer:label}, busy:['quakes'|'kp'|'wind'|'rocks'] }
+ *        (any part may be missing → that layer is "not available"; listed in busy → "busy, try again")
  * cities = rows [geonameId, name, country, lat, lon, population]
  */
 export function composeDay(data, cities) {
@@ -239,11 +240,14 @@ export function composeDay(data, cities) {
   } else avail.asteroid = false;
 
   events.sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  // Layers missing only because their source was busy (Time Machine): the page says "try again".
+  const busyLayer = { quakes: 'quake', kp: 'aurora', wind: 'solarwind', rocks: 'asteroid' };
+  const busy = [...new Set((data.busy || []).map(k => busyLayer[k]).filter(l => l && avail[l] === false))];
   const noon = moonState(t0 + DAY / 2);
   return {
     v: SCORE_VERSION, date, seconds: SECONDS, speed: SPEED,
     composedAt: data.composedAt || null,
-    sources: src, availability: avail,
+    sources: src, availability: avail, ...(busy.length ? { busy } : {}),
     notes: {
       dawn: { places: dawnPlaces, of: n, people: dawnPeople },
       quakes: quakeNotes,

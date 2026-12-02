@@ -20,9 +20,9 @@ const safeWikiUrl = u => typeof u === 'string' && /^https:\/\/[a-z0-9-]+(\.m)?\.
 
 // OVATION aurora map through the relay, every 5 minutes.
 class AuroraSource {
-  constructor() { this.mode = 'loading'; this.at = 0; this.busy = false; this.data = null; }
+  constructor() { this.mode = 'loading'; this.at = 0; this.busy = false; this.data = null; this.notBefore = 0; }
   async poll(now) {
-    if (this.busy || now - this.at < 300000) return;
+    if (this.busy || now < this.notBefore || now - this.at < 300000) return;
     this.at = now; this.busy = true;
     try {
       const j = await tryJSON('api/aurora', 10000);
@@ -34,9 +34,9 @@ class AuroraSource {
 
 // NASA close approaches through the relay (the key stays on the server), hourly.
 class AsteroidSource {
-  constructor(now) { this.mode = 'loading'; this.at = 0; this.busy = false; this.list = []; this.cursor = now; }
+  constructor(now) { this.mode = 'loading'; this.at = 0; this.busy = false; this.list = []; this.cursor = now; this.notBefore = 0; }
   async poll(now) {
-    if (this.busy || now - this.at < 3600000) return;
+    if (this.busy || now < this.notBefore || now - this.at < 3600000) return;
     this.at = now; this.busy = true;
     try {
       let j = null, noKey = false;
@@ -105,11 +105,11 @@ class WikiSource {
 
 // Solar wind + Kp come through the site's own relay (/api/…), which trims NOAA's large files.
 class SunSource {
-  constructor() { this.mode = 'loading'; this.kpMode = 'loading'; this.windAt = 0; this.kpAt = 0; this.busy = false; this.wind = null; this.kp = null; }
+  constructor() { this.mode = 'loading'; this.kpMode = 'loading'; this.windAt = 0; this.kpAt = 0; this.busy = false; this.wind = null; this.kp = null; this.windNotBefore = 0; }
   async poll(now) {
     if (this.busy) return;
     const jobs = [];
-    if (now - this.windAt >= 60000) jobs.push(this.fetchWind(now));
+    if (now >= this.windNotBefore && now - this.windAt >= 60000) jobs.push(this.fetchWind(now));
     if (now - this.kpAt >= 300000) jobs.push(this.fetchKp(now));
     if (!jobs.length) return;
     this.busy = true;
@@ -146,7 +146,7 @@ class SunSource {
     issTrackAt: 0, moonAt: 0, statusAt: 0, nowAt: 0, windLogAt: 0, auroraLogAt: 0, lastFrame: 0,
     sun: new SunSource(), aurora: new AuroraSource(), rocks: new AsteroidSource(Date.now()), wiki: new WikiSource(),
     wikiCap: new C.RateCap(C.WIKI_MAX_PER_SEC), wikiWin: { since: Date.now(), human: 0, played: 0, latest: null },
-    rocksSummarised: false, seismoAsked: new Set(),
+    rocksSummarised: false, seismoAsked: new Set(), noted: false,
   };
 
   const fmtPop = p => p >= 1e6 ? (p / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : Math.round(p / 1000) + 'k';
@@ -226,7 +226,8 @@ class SunSource {
       : q.mode === 'ended' ? ['replay ended', 'down'] : ['down', 'down'];
     ui.setStatus('quake', ...qs);
     const i = ctx.iss, old = i.ageDays(now) > 10;
-    ui.setStatus('iss', i.mode === 'down' ? 'down' : old ? 'orbit stale' : 'live', i.mode === 'down' || old ? 'down' : 'live');
+    if (i.mode === 'loading') ui.setStatus('iss', '…', 'loading');
+    else ui.setStatus('iss', i.mode === 'down' ? 'down' : old ? 'orbit stale' : 'live', i.mode === 'down' || old ? 'down' : 'live');
     const s = ctx.sun.mode;
     ui.setStatus('solarwind', s === 'loading' ? '…' : s, s === 'live' ? 'live' : s === 'stale' ? 'stale' : s === 'loading' ? 'loading' : 'down');
     const a = ctx.aurora.mode;
@@ -384,6 +385,8 @@ class SunSource {
 
     if (now - ctx.moonAt > 60000) updateMoon(now);
     if (now - ctx.statusAt > 5000) updateStatuses(now);
+    // The start screen's feed note, once the last staggered first call is back (not after Listen).
+    if (!ctx.noted && !ui.listen.disabled) { const n = feedNote(); if (n) { ctx.noted = true; ui.loading(n); updateStatuses(now); } }
     if (ctx.listening && now - ctx.nowAt > 1000) { ctx.nowAt = now; ui.setNow(nowLine(now)); }
   }
 
@@ -463,6 +466,17 @@ class SunSource {
       .catch(err => ui.fail(`Sound couldn’t start here (${err && err.message ? err.message : 'unknown error'}).`));
   }
 
+  // What the start screen says about the feeds; null while a staggered first call is still out.
+  function feedNote() {
+    const modes = { 'Earthquakes': ctx.quakes.mode, 'the solar wind': ctx.sun.mode, 'the aurora': ctx.aurora.mode, 'the asteroids': ctx.rocks.mode };
+    if (Object.values(modes).includes('loading')) return null;
+    const notLive = Object.entries(modes).filter(([, m]) => m !== 'live');
+    return !notLive.length ? 'Every layer is live. Headphones bring out the low notes.'
+      : ctx.quakes.mode === 'delayed' && ctx.sun.mode === 'down'
+        ? 'This viewer can’t reach live feeds, so earthquakes replay USGS’s past 24 hours, one day late, and the space-weather, Wikipedia and asteroid layers are off. Dawn, the space station and the Moon are live.'
+        : `${notLive.map(([k, m]) => `${k[0].toUpperCase()}${k.slice(1)}: ${m}`).join(' · ')}. Everything else is live. Headphones bring out the low notes.`;
+  }
+
   async function boot() {
     const onP = b => ui.loading(`Loading cities and coastlines · ${Math.round(b / 1024)} KB`);
     const [cities, coast] = await Promise.all([loadJSON('data/cities.json', onP), loadJSON('data/coast.json', onP)]);
@@ -479,10 +493,21 @@ class SunSource {
     const now = Date.now();
     ctx.quakes = new QuakeSource();
     ctx.iss = new IssSource();
-    await Promise.all([ctx.quakes.init(now, 'data/quakes.json'), ctx.iss.init(), ctx.sun.poll(now), ctx.aurora.poll(now), ctx.rocks.poll(now)]);
-    if (ctx.aurora.fresh && globe) globe.setAurora(ctx.aurora.data.cells);
+    // The five relay calls go out about a second apart instead of all at once, easing the /api
+    // rate limit (10 per 10 s per IP) for listeners who share one address. Kp goes first and is
+    // awaited (it sets the mood, and so the key); the space station, solar wind, aurora and
+    // asteroids follow while the Listen button is already up. Later polls keep the spacing.
+    const GAP = 1000;
+    setTimeout(() => ctx.iss.init().catch(() => { ctx.iss.mode = 'down'; }).then(() => {
+      const epoch = document.getElementById('issepoch');
+      if (epoch && ctx.iss.epochMs) epoch.textContent = new Date(ctx.iss.epochMs).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+      updateStatuses(Date.now());
+    }), GAP);
+    ctx.sun.windNotBefore = now + 2 * GAP;
+    ctx.aurora.notBefore = now + 3 * GAP;
+    ctx.rocks.notBefore = now + 4 * GAP;
+    await Promise.all([ctx.quakes.init(now, 'data/quakes.json'), ctx.sun.poll(now)]);
     if (ctx.sun.kpFresh) { ctx.sun.kpFresh = false; ctx.mood = C.moodFromKp(ctx.sun.kp, 'calm'); }
-    ctx.sun.fresh = false;
     ctx.dawn = new DawnDetector(cities.rows);
     const sun = subsolar(now);
     if (globe) {
@@ -501,18 +526,10 @@ class SunSource {
     updateStatuses(now);
     const snap = document.getElementById('snapinfo');
     if (snap && ctx.quakes.generated) snap.textContent = new Date(ctx.quakes.generated).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
-    const epoch = document.getElementById('issepoch');
-    if (epoch && ctx.iss.epochMs) epoch.textContent = new Date(ctx.iss.epochMs).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
     step();
     setInterval(step, 250);
     requestAnimationFrame(frame);
-    const modes = { 'Earthquakes': ctx.quakes.mode, 'the solar wind': ctx.sun.mode, 'the aurora': ctx.aurora.mode, 'the asteroids': ctx.rocks.mode };
-    const notLive = Object.entries(modes).filter(([, m]) => m !== 'live');
-    const note = !notLive.length ? 'Every layer is live. Headphones bring out the low notes.'
-      : ctx.quakes.mode === 'delayed' && ctx.sun.mode === 'down'
-        ? 'This viewer can’t reach live feeds, so earthquakes replay USGS’s past 24 hours, one day late, and the space-weather, Wikipedia and asteroid layers are off. Dawn, the space station and the Moon are live.'
-        : `${notLive.map(([k, m]) => `${k[0].toUpperCase()}${k.slice(1)}: ${m}`).join(' · ')}. Everything else is live. Headphones bring out the low notes.`;
-    ui.ready(onListen, note);
+    ui.ready(onListen, feedNote() || 'Still checking a few feeds. Headphones bring out the low notes.');
     if (KIOSK !== null) startKiosk();
     window.__worldsong = { ctx, perf, mix, get globe() { return globe; } };
   }

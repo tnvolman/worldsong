@@ -100,3 +100,74 @@ test('space station replay follows the stored path; scores and archive keep no o
   }
   assert.ok(!fsDay.existsSync(new URL('../public/data/iss.json', import.meta.url)), 'no elements shipped with the page');
 });
+
+// ---- Time Machine: a busy source (rate limit 429, relay 424) is "busy, try again", not "no data".
+import { loadDayData } from '../src/day-sources.js';
+
+// Scripted answers per source; each call takes the next one (the last repeats).
+function fakeFetch(script) {
+  const calls = {};
+  const fn = async url => {
+    const key = url.includes('usgs.gov') ? 'usgs' : url.match(/\/api\/(\w+)/)[1];
+    const list = script[key] || [{ status: 200, body: {} }];
+    const n = (calls[key] = (calls[key] || 0) + 1);
+    const a = list[Math.min(n, list.length) - 1];
+    if (a.throws) throw new TypeError('Failed to fetch');
+    return new Response(JSON.stringify(a.body || {}), { status: a.status, headers: a.headers || {} });
+  };
+  return { fn, calls };
+}
+const usgsDay = { features: [{ id: 'q1', properties: { time: Date.parse('2011-03-11T05:46:24Z'), mag: 9.1, place: 'near the east coast of Honshu, Japan', url: 'u' }, geometry: { coordinates: [142.4, 38.3, 29] } }] };
+
+async function withFetch(script, f) {
+  const real = globalThis.fetch, fake = fakeFetch(script);
+  globalThis.fetch = fake.fn;
+  try { return await f(fake.calls); } finally { globalThis.fetch = real; }
+}
+
+test('Time Machine: a 429 is retried once after the 10 s block, and the data comes through', async () => {
+  const waits = [];
+  await withFetch({
+    usgs: [{ status: 200, body: usgsDay }],
+    kphist: [{ status: 429 }, { status: 200, body: { kp: [[Date.parse('2011-03-11T00:00:00Z'), 2.3]] } }],
+    omni: [{ status: 200, body: { rows: [] } }],
+    cad: [{ status: 200, body: { approaches: [] } }],
+  }, async calls => {
+    const d = await loadDayData('2011-03-11', { relay: '/api/', wait: async ms => { waits.push(ms); }, onRetry: () => {} });
+    assert.equal(calls.kphist, 2, 'one retry');
+    assert.equal(waits.length, 1);
+    assert.ok(waits[0] >= 10000 && waits[0] <= 11000, `waited ${waits[0]} ms`);
+    assert.deepEqual(d.kp, [[Date.parse('2011-03-11T00:00:00Z'), 2.3]]);
+    assert.deepEqual(d.busy, []);
+    assert.equal(d.quakes.length, 1);
+  });
+});
+
+test('Time Machine: a source still busy after the retry is listed as busy; real "no data" is not', async () => {
+  const told = [];
+  await withFetch({
+    usgs: [{ throws: true }],
+    kphist: [{ status: 424 }],
+    omni: [{ status: 404 }],
+    cad: [{ status: 429, headers: { 'Retry-After': '4' } }],
+  }, async calls => {
+    const d = await loadDayData('2011-03-11', { relay: '/api/', wait: async () => {}, onRetry: ms => told.push(ms) });
+    assert.equal(calls.usgs, 2);
+    assert.equal(calls.kphist, 2);
+    assert.equal(calls.cad, 2);
+    assert.equal(calls.omni, 1, 'a 404 is an answer: no retry');
+    assert.deepEqual(d.busy, ['quakes', 'kp', 'rocks']);
+    assert.ok(told.includes(4000), 'Retry-After is honoured');
+    assert.equal(d.wind, null);
+    const s = composeDay(d, cities);
+    assert.deepEqual(s.busy, ['quake', 'aurora', 'asteroid']);
+    assert.equal(s.availability.solarwind, false, 'OMNI said nothing: plain "not available"');
+    assert.ok(!s.busy.includes('solarwind'));
+  });
+});
+
+test('a day with no busy source keeps the score unchanged (no busy field)', () => {
+  assert.equal('busy' in composeDay(full, cities), false);
+  assert.equal('busy' in composeDay({ ...full, busy: [] }, cities), false);
+  assert.equal('busy' in composeDay({ ...full, busy: ['kp'] }, cities), false, 'Kp present after all: not busy');
+});
