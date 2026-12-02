@@ -6,9 +6,9 @@
 // - NASA NeoWs is read with the NASA_API_KEY secret, which never leaves the server.
 // - CelesTrak (space station elements) is asked at most once per two hours per Cloudflare
 //   location, and an error answer is kept just as long, as CelesTrak's usage policy asks.
-// Every upstream request carries a descriptive User-Agent (contact from the CONTACT variable).
+// Every upstream request carries a descriptive User-Agent with the project's contact address.
 
-import { isDate, nextDay, SOURCES, OMNI_ID, FIRST, gfzUrl, parseGfz, pickOmniParams, omniDataUrl, parseHapiCsv, hapiStatus, cadUrl, parseCad, CELESTRAK_ISS, pickIssOmm, userAgent } from '../../src/history.js';
+import { isDate, nextDay, SOURCES, OMNI_ID, FIRST, gfzUrl, parseGfz, pickOmniParams, omniDataUrl, parseHapiCsv, hapiStatus, cadUrl, parseCad, CELESTRAK_ISS, pickIssOmm, USER_AGENT } from '../../src/history.js';
 
 const SWPC = 'https://services.swpc.noaa.gov';
 // Subrequest caching by status: keep good answers, never keep an upstream error
@@ -256,8 +256,7 @@ export async function onRequestGet(context) {
     if (hit) return hit;
   }
   try {
-    const ua = userAgent(env && env.CONTACT);
-    const fetchUA = (url, init = {}) => fetch(url, { ...init, headers: { 'user-agent': ua, ...(init.headers || {}) } });
+    const fetchUA = (url, init = {}) => fetch(url, { ...init, headers: { 'user-agent': USER_AGENT, ...(init.headers || {}) } });
     const body = await handler({ base: (env && env.SWPC_BASE) || SWPC, env, query, fetchImpl: fetchUA, now });
     if (body.cacheFor) { ttl = Math.min(ttl, body.cacheFor); delete body.cacheFor; }
     body.relayedAt = now;

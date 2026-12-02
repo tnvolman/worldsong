@@ -1,5 +1,5 @@
 # WORLDSONG — Cloudflare setup
-Version 1.4 · 2026-12-02
+Version 1.5 · 2026-12-02
 
 Everything here is in the Cloudflare dashboard, on free plans. The code lives in a private GitHub repository.
 
@@ -22,15 +22,14 @@ In the project: **Settings** → **Variables and Secrets**, with **Production** 
 | Name | Type | What it is |
 |---|---|---|
 | `NASA_API_KEY` | Secret | Key for NASA's Near Earth Object Web Service. Typed in by Michael; never in code, the repo or chat. |
-| `CONTACT` | Text, optional | An email address or URL added to the relay's User-Agent, so data providers can reach the project. |
 
 After changing either: **Deployments** → latest production deployment → **⋯** → **Retry deployment**. Without the NASA key everything else works, and the Asteroids chip says "needs key".
 
-The hourly recorder can carry the same contact: in GitHub, **Settings** → **Secrets and variables** → **Actions** → **Variables** → `WORLDSONG_CONTACT`.
+The relay and the hourly recorder identify themselves to data providers as `Worldsong/1.4 (+https://worldsong.si; worldsong@worldsong.si)` (set in `src/history.js`; the address forwards to Michael).
 
 ## 3. Domain and one public address
 - [x] `worldsong.si` is a **Custom domain** on the Pages project; Cloudflare runs its DNS and certificate.
-- [ ] A **Bulk Redirect** (account level: **Bulk redirects** → a list with source `worldsong-3jc.pages.dev`, target `https://worldsong.si`, 301, subpath matching, path suffix and query string kept, subdomains not included, then a rule that enables the list) sends every path on the pages.dev address to worldsong.si. Preview links (`<id>.worldsong-3jc.pages.dev`) aren't redirected.
+- [ ] **pages.dev redirect and `/api/*` rate limit:** Rhea is setting these up in Cloudflare. The redirect sends every path on `worldsong-3jc.pages.dev` to `https://worldsong.si` (Cloudflare's documented way is an account-level Bulk Redirect; preview links stay as they are). For the rate limit: one listening tab calls `/api/*` about 85 times an hour, about 6 at once when the page opens, and each Time Machine date adds 3.
 
 ## 4. Visitor counts
 Web Analytics is on (project → **Metrics**). Counts: **Analytics** → **Web analytics** → `worldsong-3jc.pages.dev` (+ worldsong.si). No cookies.

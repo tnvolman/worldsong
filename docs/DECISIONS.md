@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.14 · 2026-12-02
+Version 1.15 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -148,11 +148,20 @@ How each was done:
 
 How each was done:
 1. `public/_headers` sets HSTS (one year, subdomains), nosniff, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, the referrer policy, a Permissions-Policy that turns off camera, microphone, location, motion sensors, payment, USB and Topics, and an enforced CSP: scripts from the site and Cloudflare Web Analytics; styles from the site and Google Fonts (inline styles allowed); fonts from Google; connections only to the site, USGS, EarthScope, Wikimedia EventStreams, "Where the ISS at?" and Cloudflare's analytics endpoint. Checked in headless Chromium (live page while listening, kiosk, Days, an archived day and a Time Machine day while playing, privacy page): no violations. Relay answers carry nosniff too.
-2. Cloudflare's documented way is an account-level Bulk Redirect: `worldsong-3jc.pages.dev` → `https://worldsong.si`, 301, path and query kept, preview links left alone. It is set in the dashboard, not the repo; pending until Michael signs Claude's browser back in to Cloudflare.
+2. Handed to Rhea (see the next entry).
 3. New relay source `/api/iss`: the server asks CelesTrak at most once per two hours per Cloudflare location and keeps an error answer as long (CelesTrak's policy: at most hourly, stop at any error). The live page and the Time Machine use it; "Where the ISS at?" is the only fallback. Scores keep only the computed path, the day player replays from it, the eight archived days lost their `issElements`, and the bundled `public/data/iss.json` is gone (it was the same raw elements; it lives on as a test fixture). The recorder asks CelesTrak on even UTC hours only, once, with no retry after an error.
-4. One User-Agent for the relay and the recorder: `Worldsong/1.4 (+https://worldsong.si) live Earth data turned into music`. An email or URL is added from the `CONTACT` Cloudflare variable and the `WORLDSONG_CONTACT` GitHub variable, so no personal address sits in the code; none is set yet.
+4. One User-Agent for the relay and the recorder, `Worldsong/1.4 (+https://worldsong.si; worldsong@worldsong.si) live Earth data turned into music` (contact added in the next entry).
 5. `/licenses.txt` states each source's terms and credits, including "NSF award 2435260", the network DOIs, SPDF's acknowledgement sentence, CelesTrak's usage policy, Wikimedia's Terms of Use, and "Where the ISS at?". The Ko-fi line no longer says how tips are paid out.
 6. `/privacy` (version 1.0): visit counts, fonts, live data, what stays on the device (mixer levels), Ko-fi. Linked from the sources panel and the day pages.
 7. Icons from one drawing (`scripts/icons.mjs`): night globe with the line of dawn. Line breaks: balanced tagline; the moon line breaks only between its parts; the hero is one line again ("The planet is playing."), as the first-screen spec says; archive dates keep "December 1, 2026" together and phone rows stack; "any date" stays together. `og.png` re-rendered with "solar wind" together.
 8. Docs no longer carry the personal email, the lock setup, registrar and DNS notes or the repo's name; SETUP.md is rewritten; PROMPT.md 1.1 names the real stack and files; the Ko-fi entry keeps Michael's words without the payout details.
 9. Tests and build run before the push.
+
+**2026-12-02 · Contact address; the redirect goes to Rhea.** Michael, word for word:
+> Use worldsong@worldsong.si as the contact address, in the relay and recorder User-Agent and as a contact line on /privacy. It already forwards to my Gmail, so don't set up hello@.
+>
+> Skip item 2. Rhea is setting up the pages.dev redirect and the /api/* rate limit in Cloudflare, so stay out of the Cloudflare dashboard.
+>
+> Keeping the hero paragraph removed is fine for now; Lily will check it in the re-review.
+
+Done: the address is a constant in `src/history.js` used by the relay and `scripts/days.mjs` (the `CONTACT` and `WORLDSONG_CONTACT` variables are dropped), and `/privacy` 1.1 has a Contact section. Claude stays out of the Cloudflare dashboard. For the rate limit: one listening tab calls `/api/*` about 85 times an hour, about 6 at once when the page opens, and each Time Machine date adds 3.

@@ -19,8 +19,7 @@ const SWPC = env.SWPC_BASE || 'https://services.swpc.noaa.gov';
 const CELESTRAK = env.CELESTRAK_URL || H.CELESTRAK_ISS;
 const base = (url, key) => (env[key] ? url.replace(H.SOURCES[key.split('_')[0].toLowerCase()], env[key]) : url);
 const NOW = env.DAYS_NOW ? Date.parse(env.DAYS_NOW) : Date.now();
-// Contact (email or URL) from the WORLDSONG_CONTACT repository variable; none is kept in the code.
-const HEADERS = { 'user-agent': H.userAgent(env.WORLDSONG_CONTACT) };
+const HEADERS = { 'user-agent': H.USER_AGENT };
 const log = (...a) => console.log('[days]', ...a);
 
 // attempts: 1 for sources that ask clients to stop at the first error (CelesTrak).

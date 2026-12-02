@@ -21,13 +21,11 @@ export const OMNI_ID = 'OMNI2_H0_MRG1HR';
 export const CELESTRAK_ISS = 'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON';
 
 // Who is asking, sent with every server-side request (relay and hourly recorder) so data
-// providers can see the project and reach it. The contact (an email or URL) comes from the
-// environment, so no personal address sits in the code. Keep the version in step with package.json.
+// providers can see the project and reach it. worldsong@worldsong.si forwards to Michael.
+// Keep the version in step with package.json (a test checks).
 export const UA_VERSION = '1.4';
-export function userAgent(contact) {
-  const c = typeof contact === 'string' && /^[\w.+@:/%-]{3,120}$/.test(contact.trim()) ? `; ${contact.trim()}` : '';
-  return `Worldsong/${UA_VERSION} (+https://worldsong.si${c}) live Earth data turned into music`;
-}
+export const CONTACT = 'worldsong@worldsong.si';
+export const USER_AGENT = `Worldsong/${UA_VERSION} (+https://worldsong.si; ${CONTACT}) live Earth data turned into music`;
 
 // The space station's elements from a CelesTrak OMM answer, or null.
 export function pickIssOmm(j) {

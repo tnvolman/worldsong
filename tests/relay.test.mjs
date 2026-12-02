@@ -266,7 +266,7 @@ test('relay answers 400 for a malformed date', async () => {
 
 
 import { iss } from '../functions/api/[source].js';
-import { userAgent, pickIssOmm, UA_VERSION } from '../src/history.js';
+import { USER_AGENT, pickIssOmm, UA_VERSION } from '../src/history.js';
 import fsPkg from 'node:fs';
 
 test('CelesTrak: elements through the relay, error answers kept two hours, never retried here', async () => {
@@ -281,19 +281,17 @@ test('CelesTrak: elements through the relay, error answers kept two hours, never
   assert.equal(pickIssOmm({ EPOCH: 'x' }), null);
 });
 
-test('every upstream request carries the Worldsong User-Agent; contact only from the environment', async () => {
-  assert.equal(userAgent(), 'Worldsong/' + UA_VERSION + ' (+https://worldsong.si) live Earth data turned into music');
-  assert.match(userAgent('hello@worldsong.si'), /\(\+https:\/\/worldsong\.si; hello@worldsong\.si\)/);
-  assert.doesNotMatch(userAgent('two words'), /two/);
+test('every upstream request carries the Worldsong User-Agent with the contact address', async () => {
+  assert.equal(USER_AGENT, 'Worldsong/' + UA_VERSION + ' (+https://worldsong.si; worldsong@worldsong.si) live Earth data turned into music');
   const pkg = JSON.parse(fsPkg.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(pkg.version.split('.').slice(0, 2).join('.'), UA_VERSION, 'UA_VERSION in src/history.js follows package.json');
   const realFetch = globalThis.fetch, agents = [];
   try {
     globalThis.fetch = async (url, init = {}) => { agents.push(init.headers && init.headers['user-agent']); return new Response('[]', { status: 200 }); };
-    await onRequestGet({ params: { source: 'kp' }, env: { CONTACT: 'hello@worldsong.si' }, request: new Request('https://x/api/kp'), waitUntil() {} });
+    await onRequestGet({ params: { source: 'kp' }, env: {}, request: new Request('https://x/api/kp'), waitUntil() {} });
   } finally { globalThis.fetch = realFetch; }
-  assert.ok(agents.length && agents.every(a => a === userAgent('hello@worldsong.si')));
+  assert.ok(agents.length && agents.every(a => a === USER_AGENT));
   const src = fsPkg.readFileSync(new URL('../scripts/days.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /private art project/);
-  assert.match(src, /H\.userAgent\(env\.WORLDSONG_CONTACT\)/);
+  assert.match(src, /'user-agent': H\.USER_AGENT/);
 });

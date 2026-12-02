@@ -51,7 +51,7 @@ npx wrangler pages dev public
 ```
 
 ## Hosting
-Cloudflare Pages, connected to this private repo: build command empty, output directory `public`. `functions/api/[source].js` is the relay (a Pages Function) for `solarwind`, `kp`, `aurora`, `asteroids` and `iss` (live) and `kphist`, `omni` and `cad` (Time Machine) only. The pages.dev address is to redirect to worldsong.si (a Cloudflare Bulk Redirect, see `docs/SETUP.md`). The NASA key lives only in a Cloudflare secret named `NASA_API_KEY`. Security headers and the Content-Security-Policy are in `public/_headers`; the privacy notice is `public/privacy.html`. Step-by-step: `docs/SETUP.md`.
+Cloudflare Pages, connected to this private repo: build command empty, output directory `public`. `functions/api/[source].js` is the relay (a Pages Function) for `solarwind`, `kp`, `aurora`, `asteroids` and `iss` (live) and `kphist`, `omni` and `cad` (Time Machine) only. The pages.dev address will redirect to worldsong.si (being set up in Cloudflare, see `docs/SETUP.md`). The NASA key lives only in a Cloudflare secret named `NASA_API_KEY`. Security headers and the Content-Security-Policy are in `public/_headers`; the privacy notice is `public/privacy.html`. Step-by-step: `docs/SETUP.md`.
 
 ## Layout
 - `src/composer.js`: pure, deterministic music rules (no Tone, no DOM, no clock)
