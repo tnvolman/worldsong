@@ -71,7 +71,7 @@ Cloudflare Pages, connected to this private repo: build command empty, output di
 - `scripts/build-data.mjs`: builds `public/data/*`
 - `scripts/stamp.mjs`, `scripts/licenses.mjs`: run by `npm run build`; version the bundle URLs and write `public/licenses.txt` (data credits and the license of every bundled package)
 - `scripts/og-image.mjs`: renders `public/og.png`, the link-preview picture (run by hand when the look changes)
-- `scripts/icons.mjs`: renders `public/favicon.svg`, `favicon.ico` and `apple-touch-icon.png` (run by hand)
+- `scripts/icons.mjs`: draws the mark (`public/logo.svg`) and renders the icons `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` (run by hand)
 - `src/iss-track.js`: replays the space station on archived days from the stored path (no orbital elements are republished)
 - `tests/`: logic and relay tests (`npm test`), offline audio levels (`tests/audio_check.py`), headless page checks (`tests/browser_check.py`, `tests/day_check.py`)
 - `data/days/`: the hourly recordings (written by the Action)

@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.17 · 2026-12-02
+Version 1.18 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -191,3 +191,6 @@ How each was done:
 > Run npm test and the build, push, and send me the new commit.
 
 Done: the drawers' paragraphs use `text-wrap: pretty`, and every paragraph in the sources panel, the mixer and log hints, and the "can't draw the globe" line has no-break spaces between its last words ("can hear.", "keys a month.", "licenses · Privacy."), so a last line keeps at least two words, in browsers without `pretty` too. A sweep with the real fonts (every 10 px from 300 to 1440 plus common phone widths, with and without a classic scrollbar) found 13 such endings in the sources panel and a few elsewhere, all fixed the same way: the mixer and log hints, the start screen's feed note, two `/privacy` lines (version 1.3), and the day player's liner notes, where numbers now keep their units (km/s, nT, LD, UTC, "billion people"). After the fix the sweep finds none on the main page, `/privacy`, `/day/`, two recorded days or a Time Machine day. SETUP.md 1.7 and the README say the pages.dev redirect is live; it keeps the path and query.
+
+**2026-12-02 · The logo.** Michael, word for word: "Adequate logo for it?", then "WorldSong logo should say both", "Soften A so they look more like sound waves" and "Let’s go with A."
+Done: the mark is "Dawn chorus": the night globe with the line of dawn (the old icon), with soft sound waves spreading from its sunrise side, so it says both world and song. `scripts/icons.mjs` draws it and writes `public/logo.svg`, `favicon.svg` (a bolder cut for tab sizes: no city lights, two waves), `favicon.ico` (16 and 32 px) and `apple-touch-icon.png`; the share picture `og.png` shows the mark beside the name. The name stays "Worldsong": asked "What would you do about the name?", Claude recommended keeping it, and no change was asked for. The other two options, B (Planet note) and C (Staff globe), stay on the "Worldsong logo options" design canvas.

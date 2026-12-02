@@ -1,34 +1,63 @@
-// Writes the site icons from one drawing: public/favicon.svg, public/favicon.ico (16 and 32 px)
-// and public/apple-touch-icon.png (180 px). Run by hand when the mark changes:
+// Writes the Worldsong mark and the site icons from one drawing: public/logo.svg (the mark),
+// public/favicon.svg (a bolder cut for tab sizes), public/favicon.ico (16 and 32 px) and
+// public/apple-touch-icon.png (180 px). Run by hand when the mark changes:
 //   CHROME_PATH=/path/to/chrome node scripts/icons.mjs   (CHROME_PATH optional)
 import fs from 'node:fs';
 import { chromium } from 'playwright';
 
-// The night globe with the line of dawn, as on the start screen and the link-preview picture.
-const globe = (bg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <radialGradient id="g" cx="38%" cy="34%" r="72%">
-      <stop offset="0" stop-color="#1a2b4d"/><stop offset=".7" stop-color="#08101f"/><stop offset="1" stop-color="#03050b"/>
-    </radialGradient>
-    <linearGradient id="d" x1="0" x2="1"><stop offset="0" stop-color="#3b5f96"/><stop offset="1" stop-color="#1c2f52"/></linearGradient>
-    <clipPath id="c"><circle cx="32" cy="32" r="29"/></clipPath>
-    <filter id="b" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
-  </defs>
-  ${bg ? `<rect width="64" height="64" fill="${bg}"/>` : ''}
-  <circle cx="32" cy="32" r="29" fill="url(#g)"/>
-  <g clip-path="url(#c)" fill="#ffc46b">
-    <circle cx="19" cy="22" r="1.1" opacity=".85"/><circle cx="24" cy="28" r=".9" opacity=".7"/>
-    <circle cx="15" cy="33" r=".9" opacity=".6"/><circle cx="22" cy="40" r="1.1" opacity=".8"/><circle cx="28" cy="46" r=".8" opacity=".6"/>
-  </g>
-  <g clip-path="url(#c)">
-    <path d="M35 1 C52 13 52 51 35 63 L66 63 L66 1 Z" fill="url(#d)" opacity=".75"/>
-    <path d="M35 1 C52 13 52 51 35 63" fill="none" stroke="#ffc46b" stroke-width="5" opacity=".8" filter="url(#b)"/>
-    <path d="M35 1 C52 13 52 51 35 63" fill="none" stroke="#ffe2a6" stroke-width="1.8" stroke-linecap="round"/>
-  </g>
-  <circle cx="32" cy="32" r="29" fill="none" stroke="#a6ecff" stroke-opacity=".35" stroke-width="1.2"/>
-</svg>`;
+const P = { night0: '#26426f', night1: '#0d1830', night2: '#05080f', day: '#2c4d82', gold: '#ffc46b', gold2: '#ffe2a6', rim: '#a6ecff' };
+const f = n => +n.toFixed(2);
 
-fs.writeFileSync('public/favicon.svg', globe(null) + '\n');
+// The mark ("Dawn chorus"): the night globe with the line of dawn, sounding. Soft waves spread from
+// its sunrise side; each is a lens (thick in the middle, pointed at the tips) that fades out at both
+// ends. `small` is the cut for 16–48 px: no city lights, two bolder waves, thicker lines.
+// `pad` widens the view (in units of the 128 drawing) and `bg` fills it, for the home-screen icon.
+function mark({ small = false, pad = 0, bg = null } = {}) {
+  const cx = small ? 44 : 42, cy = 64, r = small ? 40 : 38;
+  const lens = (R, a, w) => {
+    const h = R * Math.sin(a), xt = cx + R * Math.cos(a);
+    const rad = s => (h * h + s * s) / (2 * s);
+    const so = cx + R + w / 2 - xt, si = cx + R - w / 2 - xt;
+    return `M${f(xt)} ${f(cy - h)} A${f(rad(so))} ${f(rad(so))} 0 0 1 ${f(xt)} ${f(cy + h)} A${f(rad(si))} ${f(rad(si))} 0 0 0 ${f(xt)} ${f(cy - h)} Z`;
+  };
+  const set = small
+    ? [[r + 12, 0.72, 10, 1], [r + 27, 0.66, 8, .7]]
+    : [[r + 10, 0.74, 6, 1], [r + 20.5, 0.71, 5, .78], [r + 31, 0.68, 4, .56], [r + 41.5, 0.65, 3.2, .36]];
+  const fade = small ? [.45, .2, .8] : [0, .3, .7];
+  const waves = set.map(([R, a, w, o]) => `<path d="${lens(R, a, w)}" fill="url(#w)" opacity="${o}"/>`).join('');
+  const lights = small ? '' : `<g clip-path="url(#c)" fill="${P.gold}">${[[-20, -16, 1.9, .85], [-11, -5, 1.6, .7], [-25, 3, 1.6, .6], [-14, 15, 1.9, .8], [-4, 25, 1.4, .6]]
+    .map(([x, y, s, o]) => `<circle cx="${cx + x}" cy="${cy + y}" r="${s}" opacity="${o}"/>`).join('')}</g>`;
+  const dawn = `M${f(cx + r * 0.05)} ${cy - r - 2} C${f(cx + r * 0.62)} ${f(cy - r * 0.55)} ${f(cx + r * 0.62)} ${f(cy + r * 0.55)} ${f(cx + r * 0.05)} ${cy + r + 2}`;
+  const box = `${-pad} ${-pad} ${128 + 2 * pad} ${128 + 2 * pad}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">
+  <defs>
+    <radialGradient id="n" cx="${f((cx - r * 0.3) / 128 * 100)}%" cy="${f((cy - r * 0.35) / 128 * 100)}%" r="${f(r * 1.45 / 128 * 100)}%">
+      <stop offset="0" stop-color="${P.night0}"/><stop offset=".62" stop-color="${P.night1}"/><stop offset="1" stop-color="${P.night2}"/>
+    </radialGradient>
+    <clipPath id="c"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
+    <filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(r / 20)}"/></filter>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${P.gold}" stop-opacity="${fade[0]}"/><stop offset="${fade[1]}" stop-color="${P.gold}"/>
+      <stop offset=".5" stop-color="${P.gold2}"/><stop offset="${fade[2]}" stop-color="${P.gold}"/><stop offset="1" stop-color="${P.gold}" stop-opacity="${fade[0]}"/>
+    </linearGradient>
+    <filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>
+  </defs>
+  ${bg ? `<rect x="${-pad}" y="${-pad}" width="${128 + 2 * pad}" height="${128 + 2 * pad}" fill="${bg}"/>` : ''}
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#n)"/>
+  ${lights}
+  <g clip-path="url(#c)">
+    <path d="${dawn} L${cx + r + 4} ${cy + r + 4} L${cx + r + 4} ${cy - r - 4} Z" fill="${P.day}" opacity=".75"/>
+    <path d="${dawn}" fill="none" stroke="${P.gold}" stroke-width="${small ? 10 : 9}" opacity=".5" filter="url(#b)"/>
+    <path d="${dawn}" fill="none" stroke="${P.gold2}" stroke-width="${small ? 6 : 3.6}" stroke-linecap="round"/>
+  </g>
+  <circle cx="${cx}" cy="${cy}" r="${r - 0.8}" fill="none" stroke="${P.rim}" stroke-opacity=".4" stroke-width="${small ? 3 : 1.6}"/>
+  ${small ? '' : `<g filter="url(#g)" opacity=".55">${waves}</g>`}
+  ${waves}
+</svg>`;
+}
+
+fs.writeFileSync('public/logo.svg', mark() + '\n');
+fs.writeFileSync('public/favicon.svg', mark({ small: true }) + '\n');
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const png = async (svg, size) => {
@@ -39,11 +68,10 @@ const png = async (svg, size) => {
   return buf;
 };
 try {
-  // Home-screen icon: square and full-bleed (the phone rounds the corners), globe slightly inset.
-  const touch = globe('#03050b').replace('viewBox="0 0 64 64"', 'viewBox="-6 -6 76 76"').replace('<rect width="64" height="64"', '<rect x="-6" y="-6" width="76" height="76"');
-  fs.writeFileSync('public/apple-touch-icon.png', await png(touch, 180));
-  // favicon.ico holding 16 and 32 px PNGs (the ICO format allows PNG entries).
-  const imgs = [await png(globe(null), 16), await png(globe(null), 32)];
+  // Home-screen icon: square and full-bleed (the phone rounds the corners), the mark inset.
+  fs.writeFileSync('public/apple-touch-icon.png', await png(mark({ pad: 14, bg: '#03050b' }), 180));
+  // favicon.ico holding 16 and 32 px PNGs of the small cut (the ICO format allows PNG entries).
+  const imgs = [await png(mark({ small: true }), 16), await png(mark({ small: true }), 32)];
   const head = Buffer.alloc(6 + 16 * imgs.length);
   head.writeUInt16LE(0, 0); head.writeUInt16LE(1, 2); head.writeUInt16LE(imgs.length, 4);
   let offset = head.length;
@@ -55,7 +83,7 @@ try {
     offset += buf.length;
   });
   fs.writeFileSync('public/favicon.ico', Buffer.concat([head, ...imgs]));
-  console.log('wrote public/favicon.svg, public/favicon.ico (16, 32), public/apple-touch-icon.png (180)');
+  console.log('wrote public/logo.svg, public/favicon.svg, public/favicon.ico (16, 32), public/apple-touch-icon.png (180)');
 } finally {
   await browser.close();
 }

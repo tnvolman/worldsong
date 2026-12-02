@@ -1,4 +1,5 @@
-// Renders public/og.png (1200×630), the picture shown when a Worldsong link is shared.
+// Renders public/og.png (1200×630), the picture shown when a Worldsong link is shared: the mark
+// (public/logo.svg, from scripts/icons.mjs) and the name over the live globe.
 // Run by hand when the look changes:  node scripts/og-image.mjs <fonts-dir>
 // (CHROME_PATH=/path/to/chrome picks a browser other than Playwright's own.)
 // <fonts-dir> holds instrument-serif-latin-400-normal.woff2 and instrument-sans-latin-500-normal.woff2
@@ -10,7 +11,7 @@ import { chromium } from 'playwright';
 
 const ROOT = path.resolve('public');
 const FONTS = path.resolve(process.argv[2] || 'fonts');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -40,7 +41,8 @@ try {
     #globe{transform:translateX(23%) scale(1.12)}
     #og{position:fixed;inset:0;z-index:9;pointer-events:none;
       background:linear-gradient(90deg,rgba(3,5,11,.96) 0%,rgba(3,5,11,.85) 34%,rgba(3,5,11,0) 62%)}
-    #og h1{position:absolute;left:72px;top:176px;margin:0;font:400 112px/1 "OG Serif",serif;color:#eef2fa;letter-spacing:-.01em}
+    #og img{position:absolute;left:64px;top:178px;width:112px;height:112px}
+    #og h1{position:absolute;left:190px;top:176px;margin:0;font:400 112px/1 "OG Serif",serif;color:#eef2fa;letter-spacing:-.01em}
     #og p{position:absolute;left:76px;margin:0;font:500 30px/1.3 "OG Sans",sans-serif;color:#eef2fa}
     #og .sub{top:312px}
     #og .list{top:366px;font-size:21px;color:#a3aec3;max-width:520px}
@@ -48,7 +50,7 @@ try {
   await page.evaluate(() => {
     const d = document.createElement('div');
     d.id = 'og';
-    d.innerHTML = '<h1>Worldsong</h1><p class="sub">The planet, played live.</p>'
+    d.innerHTML = '<img src="/logo.svg" alt=""><h1>Worldsong</h1><p class="sub">The planet, played live.</p>'
       + '<p class="list">Sunrises, earthquakes, the space station, the solar&nbsp;wind and the Moon, turned into&nbsp;music.</p>'
       + '<p class="url">worldsong.si</p>';
     document.body.appendChild(d);
