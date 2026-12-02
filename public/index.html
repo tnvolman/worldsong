@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Worldsong</title>
 <meta name="description" content="A live instrument played by the planet: dawn, earthquakes, the space station and the Moon, turned into music.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Worldsong">
+<meta property="og:title" content="Worldsong · the planet, played live">
+<meta property="og:description" content="Sunrises, earthquakes, the space station, the solar wind and the Moon, turned into music as they happen.">
+<meta property="og:url" content="https://worldsong.si/">
+<meta property="og:image" content="https://worldsong.si/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Earth at night with city lights and the line of dawn, beside the word Worldsong">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://worldsong.si/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
@@ -169,15 +180,17 @@ body.kiosk{cursor:none}
   <details>
     <summary>Where the sounds come from</summary>
     <p><b>Dawn</b> is computed live from the Sun’s position over the 10,000 most populous places (GeoNames, CC BY 4.0). Each 2.5 seconds, the largest city to reach sunrise rings; the soft tone underneath swells with how many people the dawn is touching.</p>
-    <p><b>Earthquakes</b> come from the USGS Earthquake Hazards Program. Hosted on its own, this page reads USGS live. The claude.ai viewer blocks outside requests, so here it replays USGS’s past-day feed (generated <span id="snapinfo">at build time</span>) at the same time of day, one day later. Magnitude sets loudness and length, depth sets pitch, and waves from M5+ quakes spread across the globe at the real surface-wave speed of about 3.5 km/s.</p>
+    <p><b>Earthquakes</b> come live from the USGS Earthquake Hazards Program. Magnitude sets loudness and length, depth sets pitch, and waves from M5+ quakes spread across the globe at the real surface-wave speed of about 3.5 km/s.</p>
+    <p><b>The Earth ringing:</b> after a quake of magnitude 6.5 or more, the recording from the nearest seismometer (EarthScope, global networks IU, II, CU and IC) is played 1,000 times faster, so an hour of ground motion becomes about four seconds you can hear.</p>
     <p><b>The ISS</b> is computed live with SGP4 from CelesTrak orbital elements (epoch <span id="issepoch">at build time</span>). Its pitch follows its latitude, so each 92-minute orbit is one phrase. Chimes mark its sunrises and sunsets.</p>
     <p><b>The Moon</b> is computed live. Its phase picks the key, stepping around the circle of fifths: twelve keys a month.</p>
     <p><b>The solar wind</b> comes from NOAA’s real-time feed (the active spacecraft at the L1 point, a million miles sunward), relayed by this site every minute. Faster wind brightens the pad, denser wind thickens it, and a southward magnetic field (negative Bz) adds tension; the glow around the globe follows it too.</p>
     <p><b>The Sun picks the mood</b> from NOAA’s planetary Kp index, averaged over the last 30 minutes: below 3 the scale is major, from 3 it turns Dorian, and in a geomagnetic storm (5 and up) it turns Phrygian. Mood and key change only between phrases.</p>
     <p><b>The aurora</b> comes from NOAA’s OVATION forecast, relayed every 5 minutes: the green ovals at the poles are its probability map, brightest on the night side. The high shimmer swells with Kp and the oval’s brightness.</p>
     <p><b>Wikipedia</b> is the live stream of edits from Wikimedia, filtered to human edits (bots excluded) on every language’s Wikipedia, at most 3 notes a second. Bigger edits ring longer; new articles sound an octave up; language sets the stereo position. The sparks in the atmosphere are not locations. The stream uses about 150 MB an hour, so muting the layer disconnects it.</p>
-    <p><b>Asteroids</b> come from NASA’s Near Earth Object Web Service, read with your own key on the server. At the exact minute of each close approach, one low gong: bigger rocks sound lower, closer passes louder.</p>
-    <p>Worldsong v1.2 (Phase 2 complete), December 1, 2026. Built with three.js, Tone.js, satellite.js and astronomy-engine. Coastlines from Natural Earth.</p>
+    <p><b>Asteroids</b> come from NASA’s Near Earth Object Web Service, read on this site’s server. At the exact minute of each close approach, one low gong: bigger rocks sound lower, closer passes louder.</p>
+    <p><b>Days:</b> every day is recorded hourly and becomes a three-minute piece at <a href="/day/">worldsong.si/day</a>. The Time Machine rebuilds any date back to 1900 from USGS earthquakes, the Kp index from GFZ Potsdam (CC BY 4.0), NASA’s OMNI solar-wind data and NASA/JPL close-approach records.</p>
+    <p>Worldsong v1.3, December 1, 2026. Built with three.js, Tone.js, satellite.js and astronomy-engine. Coastlines from Natural Earth; places from GeoNames (CC BY 4.0). <a href="/licenses.txt">Credits and licenses</a>.</p>
   </details>
 </aside>
 

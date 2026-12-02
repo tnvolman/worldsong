@@ -69,6 +69,8 @@ Cloudflare Pages, connected to this private repo: build command empty, output di
 - `scripts/days.mjs`, `.github/workflows/days.yml`: hourly recording and daily scores
 - `scripts/earth-radio.mjs`: the 24/7 stream (see `docs/PHASE5.md`)
 - `scripts/build-data.mjs`: builds `public/data/*`
+- `scripts/stamp.mjs`, `scripts/licenses.mjs`: run by `npm run build`; version the bundle URLs and write `public/licenses.txt` (data credits and the license of every bundled package)
+- `scripts/og-image.mjs`: renders `public/og.png`, the link-preview picture (run by hand when the look changes)
 - `tests/`: logic and relay tests (`npm test`), offline audio levels (`tests/audio_check.py`), headless page checks (`tests/browser_check.py`, `tests/day_check.py`)
 - `data/days/`: the hourly recordings (written by the Action)
 - `docs/`: decisions, feed checks, Cloudflare setup
