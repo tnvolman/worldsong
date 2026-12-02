@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { feedNote } from '../src/feed-note.js';
+import { feedNote, outageNote } from '../src/feed-note.js';
 
 const live = { quakes: 'live', sun: 'live', aurora: 'live', rocks: 'live' };
 const note = over => feedNote({ ...live, ...over }).replace(/ /g, ' ');
@@ -31,4 +31,17 @@ test('visitors never see a mode name like "needs key", "down" or "stale"', () =>
     const t = note({ quakes: q, sun: s, rocks: r });
     assert.doesNotMatch(t, /needs key|\bkey\b|: (down|stale|off)\b/);
   }
+});
+
+test('phones name only a feed that is unreachable, in one short line, and nothing when all answer', () => {
+  const all = { quakes: 'live', sun: 'live', aurora: 'live', iss: 'live', wiki: 'live', rocks: 'live' };
+  const out = over => { const t = outageNote({ ...all, ...over }); return t && t.replace(/\u00a0/g, ' '); };
+  assert.equal(out({}), null);
+  assert.equal(out({ aurora: 'down' }), 'Aurora feed is offline right now.');
+  assert.equal(out({ sun: 'down' }), 'Solar wind feed is offline right now.');
+  assert.equal(out({ quakes: 'delayed' }), 'Earthquake feed is offline right now.');
+  assert.equal(out({ aurora: 'down', wiki: 'down' }), 'Aurora and Wikipedia feeds are offline right now.');
+  assert.equal(out({ sun: 'down', aurora: 'down', iss: 'down' }), 'Solar wind, aurora and space station feeds are offline right now.');
+  // behind, keyless, muted or still loading: not unreachable
+  assert.equal(out({ sun: 'stale', aurora: 'stale', rocks: 'off', wiki: 'off', iss: 'loading', quakes: 'loading' }), null);
 });

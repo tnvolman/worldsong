@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.28 · 2026-12-02
+Version 1.29 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -308,3 +308,36 @@ Done, on the `centered-header` preview branch:
 4. The globe isn't sized with 100vh: it is a fixed layer filling the screen, which already follows the visible area, so nothing changed.
 5. Safari can't be run from Claude's workspace, so the check used Chromium with iPhone safe areas emulated and the island drawn in its place. iPhone 15 Pro (safe area 59 px top, 34 px bottom): the logo starts at 81 px, 33 px below the island, and the footnote ends 16 px above the home indicator. iPhone 16 Pro (62 px): 36 px below the island. The final check is on an iPhone.
 - Checked: no single-word last lines; the CSP check is clean on all 13 pages; 55 tests pass. Nothing goes to main until Michael says yes.
+
+**2026-12-02 · The phone opening screen: wordmark, globe, verse, button.** Michael, word for word:
+> Update the Worldsong (worldsong.si) mobile opening screen. Change only this screen. Keep the audio, the globe rendering, the data feeds and the desktop layout exactly as they are.
+>
+> BEFORE THE TAP, show only these, top to bottom:
+> 1. The WORLDSONG wordmark (Marcellus small caps with the Dawn chorus A mark), unchanged.
+> 2. The globe, using the space the removed text frees up.
+> 3. The verse, in the current muted italic:
+>    "The heavens declare the glory of God; and the firmament sheweth his handywork."
+>    Under it, on its own line: "— Psalm 19:1" (no "KJV"; use a non-breaking space so "Psalm 19:1" never splits).
+> 4. The "Tap to listen" button.
+>
+> REMOVE from the first screen:
+> - The headline "A planet declaring His handiwork." (the verse replaces it).
+> - "Playing in E♭ major", the moon line, and the long status note.
+>
+> AFTER THE TAP:
+> - Fade in "Playing in E♭ major" and the moon line (live data).
+> - Show an outage note only when a feed is actually unreachable: one short line naming just that feed, e.g. "Aurora feed is offline right now." Show nothing when every feed is live.
+> - The headphones tip can show once after the tap as one short line.
+>
+> LAYOUT:
+> - Top padding = env(safe-area-inset-top) + 8px. Undo the extra push-down from the last change.
+> - Fits on one screen with no scrolling at 375×667 and 393×852 (iPhone 15 Pro), nothing under the camera cutout, no sideways scroll, no single word alone on the verse's last line.
+>
+> FINISH: deploy a preview only (not production), send me screenshots at 375×667 and 393×852 before and after the tap, rebase on main, and wait for my yes before pushing.
+
+Done, on the `centered-header` preview branch (phones, 600 px and narrower; desktop, the audio, the globe and the feeds untouched):
+- Before the tap: the lockup alone at the top, 8 px below the safe area; the globe as it was (same size and place); the verse centred above the button, in the muted italic, a couplet broken at the semicolon at 17 to 19 px, with "— Psalm 19:1" on its own line; the button. The headline stays only as the page's heading for screen readers. The footnote is hidden on phones unless something fails (the button already says "Loading…").
+- After the tap, under the lockup: "Playing in E♭ major · Kp …" and the Moon's line fade in; an outage note appears only while a feed can't be reached ("Aurora feed is offline right now."; several feeds share one line; a feed that is only behind, or Asteroids without a key, isn't mentioned); the headphones tip shows once for about seven seconds. The verse and the button leave with the tap, as the headline did.
+- The verse appears in two places in the page, the header for wide screens and above the button for phones; each screen shows one, so screen readers hear it once.
+- Days keeps its previous header spacing.
+- Checked at 375 × 667, 393 × 852 (with and without iPhone 15 Pro's safe area), 320 × 568, 568 × 320 and 1280 × 800: one screen, no scrolling either way, the lockup 19 px below the Dynamic Island, no single-word last lines from 300 to 1440 px; the CSP check is clean on all 13 pages; 56 tests pass.

@@ -9,7 +9,7 @@ import { QuakeSource, IssSource, loadJSON, tryJSON } from './feeds.js';
 import { subsolar, moonState, toXYZ, D2R } from './astro.js';
 import * as C from './composer.js';
 import { setNowPlaying, keyTitle } from './now-playing.js';
-import { feedNote } from './feed-note.js';
+import { feedNote, outageNote } from './feed-note.js';
 import { seismoForQuake, SEISMO_MIN_MAG } from './seismo.js';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk');
@@ -245,6 +245,7 @@ class SunSource {
     const r = ctx.rocks.mode;
     ui.hideLayer('asteroid', r === 'off');
     ui.setStatus('asteroid', r === 'loading' ? '…' : r, r === 'live' ? 'live' : r === 'stale' ? 'stale' : r === 'loading' ? 'loading' : 'down');
+    ui.setFeedNote(outageNote({ quakes: q.mode, sun: s, aurora: a, iss: i.mode, wiki: w, rocks: r }));
   }
 
   function nowLine(now) {

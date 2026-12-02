@@ -74,9 +74,26 @@ export class UI {
     this.listen.disabled = true;
     this.listen.textContent = 'Can’t start';
     this.loadmsg.textContent = text;
+    this.loadmsg.classList.add('fail');   // phones hide the footnote except to say what went wrong
   }
 
-  started() { document.body.classList.add('playing'); }
+  started() {
+    document.body.classList.add('playing');
+    // Phones show the headphones tip once, for a few seconds, under the live lines.
+    const tip = $('tip');
+    if (tip) {
+      tip.hidden = false;
+      setTimeout(() => { tip.classList.add('out'); setTimeout(() => { tip.hidden = true; }, 900); }, 7000);
+    }
+  }
+
+  // Phones, once listening: one short line when a feed can't be reached, nothing otherwise.
+  setFeedNote(text) {
+    const el = $('feednote');
+    if (!el) return;
+    if (el.textContent !== (text || '')) el.textContent = text || '';
+    el.hidden = !text;
+  }
 
   // The same live data in three places: the readout at the top right (wide screens), and on phones
   // the line under the wordmark ("Playing in E♭ major · Kp 0.6") and the Moon's line above the headline.

@@ -31,3 +31,21 @@ export function feedNote(modes) {
   ].filter(Boolean);
   return parts.length ? `${parts.join(' ')} Everything else is live. ${TAIL}` : `Every layer is live. ${TAIL}`;
 }
+
+// Phones, once listening: one short line naming only a feed that can't be reached at all, or nothing
+// when every feed answers. A feed that is merely behind ('stale') still plays its last reading, and
+// Asteroids without the NASA key ('off') are simply hidden, so neither is mentioned.
+const OUTAGE = [
+  // [key in modes, name in a sentence, offline when]
+  ['quakes', 'earthquake', m => m === 'down' || m === 'delayed' || m === 'ended'],
+  ['sun', 'solar wind', m => m === 'down'],
+  ['aurora', 'aurora', m => m === 'down'],
+  ['iss', 'space station', m => m === 'down'],
+  ['wiki', 'Wikipedia', m => m === 'down'],
+  ['rocks', 'asteroid', m => m === 'down'],
+];
+export function outageNote(modes) {
+  const names = OUTAGE.filter(([k, , off]) => modes[k] != null && off(modes[k])).map(([, name]) => name);
+  if (!names.length) return null;
+  return cap(`${join(names)} ${names.length > 1 ? 'feeds are' : 'feed is'} offline right\u00a0now.`);
+}
