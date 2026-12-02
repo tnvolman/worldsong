@@ -150,7 +150,7 @@ function renderDay(score, origin) {
     <details><summary>Liner notes${origin === 'history' ? ' · rebuilt from the records' : ''}</summary>
       <dl class="notes">${dl.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       <ul class="chips">${chips}</ul>
-      <p class="sub" style="margin-top:8px;font-size:13px">Sources: ${sources}. Wikipedia isn’t replayed: there’s no per-edit history. ${origin === 'archive' ? 'Recorded hourly as it happened.' : 'Rebuilt today from historical records.'} <a href="/licenses.txt">Credits and licenses</a> · <a href="/privacy">Privacy</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support Worldsong</a>.</p>
+      <p class="sub" style="margin-top:8px;font-size:13px">Sources: ${sources}. Wikipedia isn’t replayed: there’s no per-edit history. ${origin === 'archive' ? 'Recorded hourly as it happened.' : 'Rebuilt today from historical records.'} <a href="/licenses.txt">Credits and licenses</a> · <a href="/privacy">Privacy</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support&nbsp;Worldsong</a>.</p>
     </details>`;
 }
 
