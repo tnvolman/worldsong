@@ -9,8 +9,8 @@
     "test": "node --test tests/*.test.mjs"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Michael McClanahan (@tnvolman)",
+  "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "all-the-cities": "^3.1.0",
     "astronomy-engine": "^2.1.19",

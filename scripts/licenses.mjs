@@ -27,6 +27,7 @@ Wikipedia edits: Wikimedia EventStreams (Wikimedia Foundation).
 Places and populations: GeoNames (https://www.geonames.org/), CC BY 4.0. Changes: reduced to the 10,000 most populous places.
 Coastlines: Natural Earth (public domain).
 Fonts: Instrument Sans and Instrument Serif, SIL Open Font License 1.1, served by Google Fonts.
+Tips: Ko-fi (https://ko-fi.com/worldsong), paid out through Stripe. Tips are optional; Worldsong is free for everyone.
 `;
 
 const LICENSE_FILES = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'LICENCE', 'LICENCE.md', 'license', 'license.md', 'License.md', 'LICENSE-MIT'];
@@ -64,6 +65,8 @@ for (const [name, dir] of [...used].sort((a, b) => a[0].localeCompare(b[0]))) {
 
 const text = `WORLDSONG - CREDITS AND LICENSES
 Version ${VERSION} · generated with each build
+
+Worldsong © 2026 Michael McClanahan (@tnvolman). All rights reserved.
 
 ${DATA}
 SOFTWARE
