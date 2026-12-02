@@ -1,5 +1,5 @@
 # WORLDSONG — Decisions
-Version 1.26 · 2026-12-02
+Version 1.27 · 2026-12-02
 
 **2026-12-01 · three.js directly, not globe.gl.** The terminator, city lights and true-speed quake rings are custom shaders. Writing them on plain three.js gave full control and a smaller bundle (845 KB minified, 235 KB gzipped, including Tone.js).
 
@@ -276,5 +276,19 @@ Done, on the `centered-header` preview branch (phones, 600 px and narrower; desk
 - The Moon that floated beside the globe is hidden on phones. In its place, a centred status line just above the headline: the Moon's phase glyph, then "Waning crescent · 34%", in 13 px muted type. It uses the same data as the readout and updates with it.
 - The readout keeps "E♭ major" over "Kp 1.2" and its small Moon. Its two lines sit closer and are optically centred on the wordmark, within a quarter of a pixel at 390 px; the Days page matches. Until NOAA answers it shows the key alone (it used to show "Moon 34%", which the status line now covers).
 - Days keeps its Moon beside the globe.
+- Nothing goes to main until Michael says yes.
+- Checked: no single-word last lines from 300 to 1440 px; the CSP check is clean on all 13 pages; 55 tests pass.
+
+**2026-12-02 · Phones: the readout becomes one line under the wordmark.** Michael, word for word:
+> Worldsong mobile, centered-header preview:
+> 1. Remove the top-right readout entirely.
+> 2. Under the WORLDSONG wordmark, add one centered, small, muted line with the same live data: "Playing in E♭ major · Kp 0.0".
+> 3. Verse stays below that line; moon line stays above the headline.
+> 4. Redeploy the preview and send a 390px screenshot. Rebase on main and wait for Michael's yes before pushing.
+
+Done, on the `centered-header` preview branch (phones, 600 px and narrower):
+- The top-right readout is gone on phones. Under the wordmark, one centred 13 px muted line: "Playing in E♭ major · Kp 0.0", from the same data and updated with it ("Finding the key…" until the first answer; just the key until NOAA answers). The verse follows, and the Moon's line stays above the headline.
+- With nothing beside it, the lockup is exactly centred at every phone width, 300 px included.
+- Desktop keeps its readout; the Days page keeps its phone readout.
 - Nothing goes to main until Michael says yes.
 - Checked: no single-word last lines from 300 to 1440 px; the CSP check is clean on all 13 pages; 55 tests pass.

@@ -29,7 +29,7 @@
    PICTURE the night globe full-bleed: gold dawn line, city lights, quake rings, the ISS and its orbit
    COLOUR deep space #03050b, ink #eef2fa, dawn gold #ffc46b, quake coral #ff8a6a, ISS ice #a6ecff, moon silver #dfe3ec, solar wind violet #c3aaff, aurora green #7dffb0, Wikipedia parchment #eadfc8, asteroid rose #ff9fce
    TYPE Instrument Serif for the name and invitation, Instrument Sans for everything that works
-   LAYOUT globe fills the screen; name and Psalm 19:1 top-left (centred on phones, as is the invitation), key top-right; invitation, then the Now playing line, layer chips and Mixer along the bottom; log and mixer are drawers (bottom sheets on phones) */
+   LAYOUT globe fills the screen; name and Psalm 19:1 top-left (centred on phones, as is the invitation), key top-right (on phones, a line under the name); invitation, then the Now playing line, layer chips and Mixer along the bottom; log and mixer are drawers (bottom sheets on phones) */
 :root{color-scheme:dark;--bg:#03050b;--ink:#eef2fa;--mute:#a3aec3;--line:rgba(190,205,235,.16);--panel:rgba(6,10,20,.88);--dawn:#ffc46b;--quake:#ff8a6a;--iss:#a6ecff;--moon:#dfe3ec;--sun:#c3aaff;--aurora:#7dffb0;--wiki:#eadfc8;--rock:#ff9fce;--focus:#ffe2a6}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -57,30 +57,21 @@ button{font:inherit;color:inherit}
 .key b{display:block;font-weight:500;font-size:16px;line-height:1.2}
 .key div>span{display:block;color:var(--mute);font-size:13px;line-height:1.35;text-wrap:balance}
 .key svg{flex:none;width:28px;height:28px}
-/* The readout's short form ("E♭ major", "Kp 0.6") is for phones; screen readers always get the long one. */
-.key .short{display:none}
-/* Phones: the lockup sits on the page's centre line with the tagline on one line under it, and the
-   readout stays small at the top right. The side columns are equal, so the lockup is centred; the
-   readout's column never narrows past its text, so nothing can overlap. At 390 px even the longest
-   key (D♭ Phrygian) fits beside the lockup without moving it (5.4vw: 21 px, 155 px wide). */
+/* On phones the readout gives way to one small line under the wordmark: "Playing in E♭ major · Kp 0.6". */
+.keyline{display:none}
+/* Phones: the lockup sits on the page's centre line, then the line of live data, then the verse. */
 @media(max-width:600px){
   /* A soft scrim keeps the verse legible where a short screen brings the globe's rim up behind it. */
-  .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);grid-template-rows:minmax(30px,auto) auto;align-items:center;gap:2px 10px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:28px;background:linear-gradient(to bottom,rgba(3,5,11,.9),rgba(3,5,11,.75) 70%,rgba(3,5,11,0))}
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(30px,auto) auto auto;align-items:center;gap:2px 10px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:28px;background:linear-gradient(to bottom,rgba(3,5,11,.9),rgba(3,5,11,.75) 70%,rgba(3,5,11,0))}
   .mark{display:contents;font-size:clamp(20px,5.4vw,26px)}
   .mark .wm{grid-area:1/2;margin:0}
-  .mark .verse{grid-area:2/1/3/-1;margin:6px 0 0;text-align:center}
-  /* The verse takes the full width without widening the readout's column. */
-  .mark .verse{contain:inline-size}
+  .mark .keyline{display:block;grid-area:2/1/3/-1;margin:2px 0 0;text-align:center;font:400 13px/1.35 "Instrument Sans",system-ui,sans-serif;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .mark .verse{grid-area:3/1/4/-1;margin:8px 0 0;text-align:center}
+  /* The rows under the lockup take the full width without widening a column. */
+  .mark .keyline,.mark .verse{contain:inline-size}
   .mark .verse blockquote{font-size:15px}
   .mark .verse blockquote span:first-child{text-indent:0}
-  .key{grid-area:1/3;justify-self:end;gap:6px}
-  /* The two short lines sit close and are optically centred on the wordmark, as is the Moon glyph. */
-  .key b{font-size:12px;line-height:1.05}
-  .key div>span{font-size:11px;line-height:1.1;font-variant-numeric:tabular-nums}
-  .key div{position:relative;top:1px}
-  .key svg{width:16px;height:16px;position:relative;top:.8px}
-  .key .long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .key .short{display:inline}
+  .key{display:none}
 }
 .start{position:fixed;left:0;right:0;bottom:0;padding:56px max(18px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(3,5,11,.96) 40%,rgba(3,5,11,0))}
 .start .in{max-width:600px}
@@ -190,13 +181,14 @@ body.kiosk{cursor:none}
 <header class="top">
   <div class="mark">
     <img class="wm" src="/lockup.svg" alt="Worldsong" width="736" height="85">
+    <p class="keyline" id="keyline">Finding the key…</p>
     <figure class="verse">
       <blockquote><span>“The heavens declare the glory of God;</span> <span>and the firmament sheweth his&nbsp;handywork.”</span></blockquote>
       <figcaption>— Psalm&nbsp;19:1</figcaption>
     </figure>
   </div>
   <div class="key" aria-live="polite">
-    <div><b id="keyname"><span class="long">Finding the </span>Moon…</b><span id="keywhy"><span class="long">it sets the key</span></span></div>
+    <div><b id="keyname">Finding the Moon…</b><span id="keywhy">it sets the key</span></div>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1a2030"/><path id="moonlit" fill="#e9ecf2" d=""/></svg>
   </div>
 </header>
@@ -263,6 +255,6 @@ body.kiosk{cursor:none}
 </aside>
 
 <noscript><p style="position:fixed;top:40%;left:0;right:0;text-align:center">Worldsong needs JavaScript to listen to the planet.</p></noscript>
-<script src="app.js?v=fb3e9db3bd"></script>
+<script src="app.js?v=00bcad69ba"></script>
 </body>
 </html>
