@@ -19,7 +19,7 @@ export const LAYER_INFO = [
   { key: 'moon', name: 'Moon' },
   { key: 'solarwind', name: 'Solar wind' },
   { key: 'aurora', name: 'Aurora' },
-  { key: 'humanity', name: 'Wikipedia', note: 'Streams about 150 MB an hour while on. Mute it to disconnect.' },
+  { key: 'humanity', name: 'Wikipedia', note: 'Streams about 150 MB an hour while on. Mute it to\u00a0disconnect.' },
   { key: 'asteroid', name: 'Asteroids' },
 ];
 
