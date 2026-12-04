@@ -130,6 +130,46 @@ const MOON_F = `uniform vec3 uSun; varying vec3 vN; void main(){ float b = smoot
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const additive = { transparent: true, depthWrite: false, blending: AdditiveBlending };
 
+
+export function measureCanvasSize(canvas, win = globalThis) {
+  const vv = win.visualViewport;
+  const w = Math.round(canvas.clientWidth || (vv && vv.width) || win.innerWidth || 0);
+  const h = Math.round(canvas.clientHeight || (vv && vv.height) || win.innerHeight || 0);
+  return { w, h };
+}
+
+export function applyMeasuredSize(view, w, h, win = globalThis) {
+  if (!(w > 0 && h > 0)) return;
+  const px = Math.min(win.devicePixelRatio || 1, 2);
+  if (px !== view.px) {
+    view.px = px;
+    view.renderer.setPixelRatio(px);
+    if (view.uPx) view.uPx.value = px;
+  }
+  view.renderer.setSize(w, h, false);
+  view.camera.aspect = w / h;
+  // on tall screens lift the globe so the bottom controls don't cover it
+  if (w / h < 0.8) view.camera.setViewOffset(w, h, 0, Math.round(h * 0.05), w, h);
+  else view.camera.clearViewOffset();
+  view.camera.updateProjectionMatrix();
+  const half = Math.min(19 * D2R, Math.atan(Math.tan(19 * D2R) * view.camera.aspect));
+  view.fit = 1.08 / Math.sin(half);
+  view.uScale.value = view.fit - 1;
+  view.controls.minDistance = 1.45;
+  view.controls.maxDistance = view.fit * 1.7;
+  if (!view.placed) return;
+  // Keep the designed framing after a rotation: pulling in for landscape and
+  // leaving the camera there made portrait a clipped close-up.
+  view.camera.position.setLength(view.fit);
+}
+
+export function scheduleResizeFollowups(apply, hook) {
+  if (hook.rafId) hook.cancelAnimationFrame(hook.rafId);
+  hook.rafId = hook.requestAnimationFrame(() => { hook.rafId = 0; apply(); });
+  if (hook.timeoutId) hook.clearTimeout(hook.timeoutId);
+  hook.timeoutId = hook.setTimeout(() => { hook.timeoutId = 0; apply(); }, 300);
+}
+
 export class GlobeView {
   constructor(canvas, { cities, coast }) {
     this.canvas = canvas;
@@ -239,26 +279,32 @@ export class GlobeView {
     c.addEventListener('start', () => { c.autoRotate = false; clearTimeout(idle); });
     c.addEventListener('end', () => { clearTimeout(idle); if (!this.reduced) idle = setTimeout(() => { c.autoRotate = true; }, 20000); });
 
+    this._resizeHook = {
+      requestAnimationFrame: (fn) => requestAnimationFrame(fn),
+      cancelAnimationFrame: (id) => cancelAnimationFrame(id),
+      setTimeout: (fn, ms) => setTimeout(fn, ms),
+      clearTimeout: (id) => clearTimeout(id),
+    };
     this.resize();
-    window.addEventListener('resize', () => this.resize());
+    const onResize = () => this.resize();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+    if (typeof ResizeObserver === 'function') {
+      this._ro = new ResizeObserver(onResize);
+      this._ro.observe(this.canvas.parentElement || this.canvas);
+    }
   }
 
   resize() {
-    const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
-    this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
-    // on tall screens lift the globe so the bottom controls don't cover it
-    if (w / h < 0.8) this.camera.setViewOffset(w, h, 0, Math.round(h * 0.05), w, h);
-    else this.camera.clearViewOffset();
-    this.camera.updateProjectionMatrix();
-    const half = Math.min(19 * D2R, Math.atan(Math.tan(19 * D2R) * this.camera.aspect));
-    this.fit = 1.08 / Math.sin(half);
-    this.uScale.value = this.fit - 1;
-    this.controls.minDistance = 1.45;
-    this.controls.maxDistance = this.fit * 1.7;
-    if (!this.placed) return;
-    const d = this.camera.position.length();
-    if (d > this.controls.maxDistance) this.camera.position.setLength(this.fit);
+    const { w, h } = measureCanvasSize(this.canvas);
+    applyMeasuredSize(this, w, h);
+    // iOS Safari often reports the old innerHeight on the first resize / orientationchange.
+    // Re-measure on the next frame and again after layout has settled.
+    scheduleResizeFollowups(() => {
+      const box = measureCanvasSize(this.canvas);
+      applyMeasuredSize(this, box.w, box.h);
+    }, this._resizeHook);
   }
 
   lookAt(lat, lon) {
