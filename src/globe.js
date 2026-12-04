@@ -139,8 +139,10 @@ export function measureCanvasSize(canvas, win = globalThis) {
 }
 
 export function applyMeasuredSize(view, w, h, win = globalThis) {
-  if (!(w > 0 && h > 0)) return;
+  if (!(w > 0 && h > 0)) return false;
   const px = Math.min(win.devicePixelRatio || 1, 2);
+  // Cheap no-op: the safety rAF / 300 ms remesures, and most animation frames, hit this.
+  if (view._appliedW === w && view._appliedH === h && view.px === px) return false;
   if (px !== view.px) {
     view.px = px;
     view.renderer.setPixelRatio(px);
@@ -157,10 +159,19 @@ export function applyMeasuredSize(view, w, h, win = globalThis) {
   view.uScale.value = view.fit - 1;
   view.controls.minDistance = 1.45;
   view.controls.maxDistance = view.fit * 1.7;
-  if (!view.placed) return;
-  // Keep the designed framing after a rotation: pulling in for landscape and
-  // leaving the camera there made portrait a clipped close-up.
+  view._appliedW = w;
+  view._appliedH = h;
+  if (!view.placed) return true;
+  // Instantly: do not lerp the camera in or out after a rotation.
   view.camera.position.setLength(view.fit);
+  return true;
+}
+
+// three.js resizeRendererToDisplaySize: if the canvas box changed, fix the
+// drawing buffer and camera before the next pixel is drawn.
+export function syncRendererToCanvas(view, win = globalThis) {
+  const { w, h } = measureCanvasSize(view.canvas, win);
+  return applyMeasuredSize(view, w, h, win);
 }
 
 export function scheduleResizeFollowups(apply, hook) {
@@ -300,7 +311,7 @@ export class GlobeView {
     const { w, h } = measureCanvasSize(this.canvas);
     applyMeasuredSize(this, w, h);
     // iOS Safari often reports the old innerHeight on the first resize / orientationchange.
-    // Re-measure on the next frame and again after layout has settled.
+    // Re-measure on the next frame and again after layout has settled; apply is a no-op if the size is unchanged.
     scheduleResizeFollowups(() => {
       const box = measureCanvasSize(this.canvas);
       applyMeasuredSize(this, box.w, box.h);
@@ -438,6 +449,7 @@ export class GlobeView {
       if (r.autoWidth) u.uWidth.value = Math.max(0.0025, Math.min(0.012, a * 0.18));
       u.uOpacity.value = a < 0 ? 0 : r.opacity * Math.pow(1 - a / r.maxAngle, 1.3);
     }
+    syncRendererToCanvas(this);
     this.controls.update(dt);
     this.renderer.render(this.scene, this.camera);
   }
