@@ -1,7 +1,7 @@
 WORLDSONG - CREDITS AND LICENSES
 Version 1.4.0 · generated with each build
 
-Worldsong © 2026 Michael McClanahan (@tnvolman). All rights reserved.
+Worldsong © 2026 Michael McClanahan (@tnvolman). Source code is under the MIT License; artwork, sound design, the Worldsong name and logo, and original story text are all rights reserved. See LICENSE and ASSETS-LICENSE.
 
 DATA AND SERVICES
 

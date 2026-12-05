@@ -10,7 +10,7 @@
   },
   "keywords": [],
   "author": "Michael McClanahan (@tnvolman)",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "dependencies": {
     "all-the-cities": "^3.1.0",
     "astronomy-engine": "^2.1.19",

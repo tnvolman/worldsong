@@ -1,0 +1,64 @@
+Worldsong assets — all rights reserved
+Copyright (c) 2026 Michael McClanahan
+
+The MIT License in LICENSE covers the source code only. The items below are
+not licensed under MIT. No permission is granted to copy, modify, publish,
+distribute, sublicense, or sell them, or to use them as the brand or identity
+of another project, without Michael McClanahan's written permission.
+
+You may run and modify the code under MIT. You may not reuse the Worldsong
+name, logo, artwork, or sound design as your own.
+
+1. Name and logo
+   The Worldsong name, wordmark, mark, and lockups:
+   - public/logo.svg
+   - public/lockup.svg
+   - public/favicon.svg
+   - public/favicon.ico
+   - public/apple-touch-icon.png
+   - public/artwork-512.png
+   - public/og.png
+   - public/brand/avatar-dark.png
+   - public/brand/avatar-dark.svg
+   - public/brand/avatar-light.png
+   - public/brand/avatar-light.svg
+   - public/brand/lockup-light.svg
+
+   The generator scripts (scripts/icons.mjs, scripts/wordmark.mjs,
+   scripts/og-image.mjs) are source code under MIT. Their output files listed
+   above are reserved. The Marcellus SC font used to letter the wordmark stays
+   under the SIL Open Font License 1.1; the lettered mark itself is reserved.
+
+2. Artwork and images
+   All images in this repository that are not third-party material, including
+   the files listed above. There is no separate artwork folder beyond
+   public/brand/ and the root public/ icon and share images.
+
+3. Sound design, music, and audio
+   There are no recorded audio or sound-pack files in this repository. The
+   music is generated at run time. The original sound design and musical
+   mappings are reserved, including as expressed in:
+   - src/composer.js
+   - src/performer.js
+   - src/dawn.js
+   - src/feed-note.js
+   - src/day-compose.js
+   - src/now-playing.js
+   - src/wav.js
+   - scripts/earth-radio.mjs
+
+   The software that implements those rules is still source code under MIT.
+   The musical design itself is not.
+
+4. Story and original copy
+   Original writing for Worldsong, including the site tagline and visitor-facing
+   copy in:
+   - public/index.html
+   - public/day.html
+   - public/privacy.html
+   - user-facing strings in src/ui.js, src/card.js, and src/now-playing.js
+
+   Quoted scripture (Psalm 19:1, King James Bible, 1769) is public domain.
+
+Third-party software, fonts, and data are not Worldsong assets. They keep
+their own licenses, which are listed in public/licenses.txt.

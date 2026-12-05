@@ -89,7 +89,7 @@ for (const [name, dir] of [...used].sort((a, b) => a[0].localeCompare(b[0]))) {
 const text = `WORLDSONG - CREDITS AND LICENSES
 Version ${VERSION} · generated with each build
 
-Worldsong © 2026 Michael McClanahan (@tnvolman). All rights reserved.
+Worldsong © 2026 Michael McClanahan (@tnvolman). Source code is under the MIT License; artwork, sound design, the Worldsong name and logo, and original story text are all rights reserved. See LICENSE and ASSETS-LICENSE.
 
 ${DATA}
 SOFTWARE

@@ -1,9 +1,28 @@
-Copyright (c) 2026 Michael McClanahan (@tnvolman). All rights reserved.
+MIT License
 
-Worldsong, its source code, its sound design and its artwork are the property of
-Michael McClanahan. No permission is granted to copy, modify, publish, distribute,
-sublicense or sell any part of it without his written permission.
+Copyright (c) 2026 Michael McClanahan
 
-Third-party software and data used by Worldsong stay under their own licenses
-and terms. They are listed, with their license texts, in public/licenses.txt
-(served at https://worldsong.si/licenses.txt).
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+This license covers the source code in this repository. It does not cover the
+Worldsong artwork, sound design, music, images, name, logo, or original story
+text. Those remain all rights reserved; see ASSETS-LICENSE.
+
+Third-party software and data stay under their own licenses and terms, listed
+in public/licenses.txt (served at https://worldsong.si/licenses.txt).

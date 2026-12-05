@@ -51,7 +51,7 @@ npx wrangler pages dev public
 ```
 
 ## Hosting
-Cloudflare Pages, connected to this private repo: build command empty, output directory `public`. `functions/api/[source].js` is the relay (a Pages Function) for `solarwind`, `kp`, `aurora`, `asteroids` and `iss` (live) and `kphist`, `omni` and `cad` (Time Machine) only. The pages.dev address redirects to worldsong.si (see `docs/SETUP.md`). The NASA key lives only in a Cloudflare secret named `NASA_API_KEY`. Security headers and the Content-Security-Policy are in `public/_headers`; the privacy notice is `public/privacy.html`. Step-by-step: `docs/SETUP.md`.
+Cloudflare Pages, connected to this repo: build command empty, output directory `public`. `functions/api/[source].js` is the relay (a Pages Function) for `solarwind`, `kp`, `aurora`, `asteroids` and `iss` (live) and `kphist`, `omni` and `cad` (Time Machine) only. The pages.dev address redirects to worldsong.si (see `docs/SETUP.md`). The NASA key lives only in a Cloudflare secret named `NASA_API_KEY`. Security headers and the Content-Security-Policy are in `public/_headers`; the privacy notice is `public/privacy.html`. Step-by-step: `docs/SETUP.md`.
 
 ## Layout
 - `src/composer.js`: pure, deterministic music rules (no Tone, no DOM, no clock)
@@ -81,3 +81,7 @@ Cloudflare Pages, connected to this private repo: build command empty, output di
 
 ## Credits
 USGS Earthquake Hazards Program · EarthScope (formerly IRIS) · GFZ Potsdam (Kp, CC BY 4.0) · NASA CDAWeb (OMNI) · NASA/JPL SBDB · CelesTrak · NOAA Space Weather Prediction Center · NASA Near Earth Object Web Service (JPL) · Wikimedia EventStreams · GeoNames (CC BY 4.0) · Natural Earth · three.js · Tone.js · satellite.js · astronomy-engine
+
+## License
+
+The source code is under the MIT License (see `LICENSE`). The artwork, sound design, music, images, the Worldsong name and logo, and original story text are all rights reserved (see `ASSETS-LICENSE`). Third-party software and data keep their own terms, listed in `public/licenses.txt`.
