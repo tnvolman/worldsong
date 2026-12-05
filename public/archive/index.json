@@ -1,6 +1,14 @@
 {
- "updated": 1796346703876,
+ "updated": 1796431275516,
  "days": [
+  {
+   "date": "2026-12-04",
+   "key": "B♭ major",
+   "quakes": 321,
+   "largest": 6.4,
+   "kpMax": 3.67,
+   "peakWind": 606
+  },
   {
    "date": "2026-12-03",
    "key": "E♭ major",
