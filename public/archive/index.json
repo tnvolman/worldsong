@@ -1,6 +1,14 @@
 {
- "updated": 1797467818593,
+ "updated": 1797554250518,
  "days": [
+  {
+   "date": "2026-12-17",
+   "key": "D major",
+   "quakes": 230,
+   "largest": 5.1,
+   "kpMax": 2.33,
+   "peakWind": 405
+  },
   {
    "date": "2026-12-16",
    "key": "D major",
