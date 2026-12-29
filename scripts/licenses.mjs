@@ -97,5 +97,5 @@ SOFTWARE
 The site's code bundles these open-source packages (${used.size}). Their licenses follow.
 
 ${parts.join('\n')}`;
-fs.writeFileSync('public/licenses.txt', text);
+fs.writeFileSync('public/licenses.txt', text.replace(/\r\n?/g, '\n'));
 console.log(`public/licenses.txt: ${used.size} packages (${[...used.keys()].join(', ')})`);

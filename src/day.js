@@ -56,7 +56,7 @@ async function showIndex() {
     <p class="sub">Any date back to 1900, rebuilt from the records: earthquakes from USGS, the Kp index from GFZ (from 1932), the solar wind from NASA’s OMNI data (from late 1963). Dawn and the Moon are computed for any&nbsp;date.</p>
     <form class="pick" id="pick"><label for="when">Date</label><input type="date" id="when" min="1900-01-01" max="${max}" value="${max}" required><button class="btn primary" type="submit">Play this day</button></form>
     <div class="quick"><a class="btn" href="/day/1969-07-20">Apollo 11 landing · 1969-07-20</a><a class="btn" href="/day/2011-03-11">Tōhoku earthquake · 2011-03-11</a><a class="btn" href="/day/2003-10-29">Halloween solar storm · 2003-10-29</a><a class="btn" href="/">Live</a></div>
-    <p class="sub" style="margin-top:22px;font-size:13px"><a href="/licenses.txt">Credits and licenses</a> · <a href="/privacy">Privacy</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support&nbsp;Worldsong</a></p>`;
+    <p class="sub" style="margin-top:22px;font-size:13px"><a href="/licenses.txt">Credits&nbsp;and&nbsp;licenses</a> · <a href="/privacy">Privacy</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support&nbsp;Worldsong</a></p>`;
   $('pick').addEventListener('submit', e => {
     e.preventDefault();
     const d = $('when').value;
@@ -100,7 +100,7 @@ function renderDay(score, origin) {
   const n = score.notes, a = score.availability;
   const bits = [];
   if (n.quakes) bits.push(n.quakes.count ? `${fmt(n.quakes.count)} earthquakes` : 'no catalogued earthquakes');
-  if (n.solarWind && n.solarWind.peak) bits.push(`solar wind up to ${n.solarWind.peak.speed} km/s`);
+  if (n.solarWind && n.solarWind.peak) bits.push(`solar wind up to ${n.solarWind.peak.speed}\u00a0km/s`);
   if (n.kp) bits.push(`Kp ${n.kp.max}`);
   bits.push(`${n.moon.name} Moon`);
   const dl = [];
@@ -151,7 +151,7 @@ function renderDay(score, origin) {
     <details><summary>Liner notes${origin === 'history' ? ' · rebuilt from the records' : ''}</summary>
       <dl class="notes">${dl.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       <ul class="chips">${chips}</ul>
-      <p class="sub" style="margin-top:8px;font-size:13px">Sources: ${sources}. Wikipedia isn’t replayed: there’s no per-edit history. ${origin === 'archive' ? 'Recorded hourly as it happened.' : 'Rebuilt today from historical records.'} <a href="/licenses.txt">Credits and licenses</a> · <a href="/privacy">Privacy</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support&nbsp;Worldsong</a>.</p>
+      <p class="sub" style="margin-top:8px;font-size:13px">Sources: ${sources}. Wikipedia isn’t replayed: there’s no per-edit history. ${origin === 'archive' ? 'Recorded hourly as it happened.' : 'Rebuilt today from historical records.'} <a href="/licenses.txt">Credits&nbsp;and&nbsp;licenses</a> · <a href="/privacy">Privacy</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support&nbsp;Worldsong</a>.</p>
     </details>`;
 }
 
