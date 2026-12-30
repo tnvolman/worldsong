@@ -6,6 +6,7 @@
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=public/app.js && esbuild src/day.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=public/day.js && node scripts/stamp.mjs && node scripts/licenses.mjs",
     "data": "node scripts/build-data.mjs",
+    "check:build": "node scripts/check-build.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "keywords": [],
@@ -14,7 +15,7 @@
   "dependencies": {
     "all-the-cities": "^3.1.0",
     "astronomy-engine": "^2.1.19",
-    "esbuild": "^0.24.0",
+    "esbuild": "^0.25.0",
     "satellite.js": "^6.0.0",
     "three": "^0.170.0",
     "tone": "^15.0.4",
